@@ -3,21 +3,9 @@ const Testimonial = require("../models/Testimonial");
 const { requireAdmin } = require("../middleware/auth");
 const uploadMemory = require("../middleware/uploadMemory");
 const cloudinary = require("../utils/cloudinary");
+const { uploadImage } = require("../services/sarees");
 
 const router = express.Router();
-
-function uploadToCloudinary(buffer) {
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      { folder: "sahanvi/client-diaries" },
-      (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-      }
-    );
-    stream.end(buffer);
-  });
-}
 
 router.get("/", async (req, res, next) => {
   try {
@@ -35,7 +23,7 @@ router.post("/", requireAdmin, uploadMemory.single("image"), async (req, res, ne
       return;
     }
 
-    const result = await uploadToCloudinary(req.file.buffer);
+    const result = await uploadImage(req.file.buffer, "sahanvi/client-diaries");
 
     const testimonial = await Testimonial.create({
       imageUrl: result.secure_url,

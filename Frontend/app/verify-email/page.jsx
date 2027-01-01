@@ -5,16 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { apiUrl } from "../lib/api";
-
-function movePendingItemToCart() {
-  const pendingItem = JSON.parse(localStorage.getItem("sahanvi-pending-cart-item") || "null");
-  if (!pendingItem) return false;
-  const existingCart = JSON.parse(localStorage.getItem("sahanvi-cart") || "[]");
-  const nextCart = [...existingCart.filter((item) => item.code !== pendingItem.code), pendingItem];
-  localStorage.setItem("sahanvi-cart", JSON.stringify(nextCart));
-  localStorage.removeItem("sahanvi-pending-cart-item");
-  return true;
-}
+import { safeReturnTo, saveSession } from "../lib/session";
 
 function VerifyEmailPanel() {
   const searchParams = useSearchParams();
@@ -22,6 +13,7 @@ function VerifyEmailPanel() {
 
   const [status, setStatus] = useState("Verifying your email…");
   const [done, setDone] = useState(false);
+  const [next, setNext] = useState("/");
 
   useEffect(() => {
     if (!token) {
@@ -39,9 +31,11 @@ function VerifyEmailPanel() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || "Verification failed.");
 
-        localStorage.setItem("sahanvi-auth", JSON.stringify({ token: data.token, user: data.user }));
-        localStorage.setItem("sahanvi-customer-profile", JSON.stringify(data.user));
-        movePendingItemToCart();
+        saveSession(data);
+        // Sellers often open the email on another device, so the link itself says.
+        const fromLink = searchParams.get("for") === "seller" ? "/sell#apply" : "";
+        setNext(fromLink || safeReturnTo(localStorage.getItem("sahanvi-return-to")) || "/");
+        localStorage.removeItem("sahanvi-return-to");
         setDone(true);
         setStatus("Your email has been verified.");
       } catch (error) {
@@ -59,7 +53,7 @@ function VerifyEmailPanel() {
       <p className="auth-subtitle">{status}</p>
       {done && (
         <div className="auth-success">
-          <a className="hero-button" href="/profile">Continue</a>
+          <a className="hero-button" href={next}>{next.startsWith("/sell") ? "Continue to your seller application" : "Continue"}</a>
         </div>
       )}
     </section>

@@ -98,6 +98,34 @@ const sareeSchema = new mongoose.Schema(
       trim: true,
       default: ""
     },
+    vendor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Vendor",
+      default: null,
+      index: true
+    },
+    // Vendor uploads start as "pending"; Sahanvi's own are approved on save.
+    reviewStatus: {
+      type: String,
+      enum: ["pending", "approved", "rejected"],
+      default: "approved"
+    },
+    reviewNote: {
+      type: String,
+      trim: true,
+      default: ""
+    },
+    // Empty only on sarees added before this was asked.
+    kind: {
+      type: String,
+      enum: ["", "Handloom", "Premium fancy"],
+      default: ""
+    },
+    colour: {
+      type: String,
+      trim: true,
+      default: ""
+    },
     fallPico: {
       type: Boolean,
       default: false

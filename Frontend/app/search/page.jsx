@@ -1,51 +1,27 @@
-"use client";
-
-import { useEffect, useMemo, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import ProductCard from "../components/ProductCard";
-import { products } from "../data/products";
+import CollectionShop from "../components/CollectionShop";
+import { fetchSarees } from "../lib/shop";
 
-export default function SearchPage() {
-  const [query, setQuery] = useState("");
+export const metadata = { title: "Search | Sahanvi Handloom Sarees" };
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    setQuery(params.get("q") || "");
-  }, []);
+const one = (value) => (typeof value === "string" ? value : "");
 
-  const results = useMemo(() => {
-    const cleanQuery = query.trim().toLowerCase();
-    if (!cleanQuery) return products;
-    return products.filter(([name, price]) => `${name} ${price}`.toLowerCase().includes(cleanQuery));
-  }, [query]);
-
+export default async function SearchPage({ searchParams }) {
+  const params = await searchParams;
+  const [q, price, occasion] = [one(params.q).trim(), one(params.price), one(params.occasion)];
   return (
-    <div className="next-page">
+    <div className="sv-page">
       <Header />
-      <main className="listing-page search-page">
-        <section className="search-hero">
-          <p className="listing-kicker">Find Your Saree</p>
-          <h1>Search Sahanvi</h1>
-          <form className="site-search-form" onSubmit={(event) => event.preventDefault()}>
-            <input
-              aria-label="Search sarees"
-              placeholder="Search by saree name, code, weave, or price"
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+      <main>
+        <div className="sv-title">
+          <h1>{q ? `Results for “${q}”` : "All sarees"}</h1>
+          <form className="sv-searchform" action="/search">
+            <input name="q" type="search" defaultValue={q} placeholder="Weave, colour, seller or saree code" aria-label="Search sarees" />
+            <button className="sv-btn" type="submit">Search</button>
           </form>
-          <p>{results.length} matching saree{results.length === 1 ? "" : "s"} found.</p>
-        </section>
-
-        <section className="listing-section">
-          <div className="product-grid">
-            {results.map(([name, price, image]) => (
-              <ProductCard key={name} name={name} price={price} image={image} />
-            ))}
-          </div>
-        </section>
+        </div>
+        <CollectionShop key={`${q}|${price}|${occasion}`} initial={await fetchSarees()} query={q} price={price} occasion={occasion} />
       </main>
       <Footer />
     </div>

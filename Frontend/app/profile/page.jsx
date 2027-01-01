@@ -1,276 +1,106 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { apiUrl } from "../lib/api";
+import { api, getSession, signOut } from "../lib/session";
+import { imageSrc, money } from "../lib/shop";
 
-const returnReasons = [
-  "Damaged product",
-  "Wrong product received",
-  "Quality concern",
-  "Colour mismatch",
-  "Other"
-];
+const reasons = ["Damaged product", "Wrong product received", "Quality concern", "Colour mismatch", "Other"];
+const day = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-function priceNumber(value) {
-  return Number(String(value || "").replace(/[^\d.]/g, "")) || 0;
+function Parcel({ part, onChange }) {
+  const [asking, setAsking] = useState(false);
+  const [message, setMessage] = useState("");
+  const returned = part.returnRequest?.status;
+  const canReturn = part.status === "delivered" && !returned && new Date(part.returnUntil) > new Date();
+
+  async function send(path, body) {
+    try {
+      setMessage((await api(`/api/payments/fulfilments/${part._id}/${path}`, { method: "POST", body })).message);
+      setAsking(false);
+      onChange();
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  const steps = ["to_dispatch", "dispatched", "delivered"];
+  const reached = part.status === "returned" ? 2 : steps.indexOf(part.status);
+  return (
+    <div className="sv-parcel">
+      {part.items.map((item) => (
+        <div className="sv-mini" key={item.code}>
+          <img src={imageSrc(item.image)} alt="" />
+          <div><b>{item.name}</b><span>{item.code}{item.quantity > 1 ? `, quantity ${item.quantity}` : ""}</span><span>{part.vendor?.shopName ? `Sold by ${part.vendor.shopName}` : "Sold by Sahanvi"}</span></div>
+          <b>{money(item.unitPrice * item.quantity)}</b>
+        </div>
+      ))}
+      <ol className="sv-track">{["Packing", "On its way", "Delivered"].map((label, index) => <li key={label} className={index <= reached ? "is-done" : ""} aria-current={index === reached ? "step" : undefined}>{label}</li>)}</ol>
+      {part.trackingNumber ? <p>{part.courierName}, tracking number <b>{part.trackingNumber}</b></p> : null}
+      {part.status === "dispatched" ? <button type="button" className="sv-btn" onClick={() => window.confirm("Confirm that this parcel has reached you?") && send("received")}>I have received this</button> : null}
+      {returned ? <p>{{ requested: `Return requested. If approved, we refund you by ${day(part.refund?.dueBy)}.`, approved: part.refund?.refundedAt ? `Refunded on ${day(part.refund.refundedAt)}.` : `Return approved. Your refund will reach you by ${day(part.refund?.dueBy)}.`, rejected: "Return not approved." }[returned]} {part.returnRequest.note}</p> : null}
+      {canReturn && !asking ? <p>Something wrong? You can ask for a return until {new Date(part.returnUntil).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.</p> : null}
+      {canReturn && !asking ? <button type="button" className="sv-link" onClick={() => setAsking(true)}>Request a return</button> : null}
+      {asking ? (
+        <form className="sv-form" onSubmit={(event) => { event.preventDefault(); send("return", Object.fromEntries(new FormData(event.currentTarget))); }}>
+          <label>Reason<select name="reasonType" required>{reasons.map((reason) => <option key={reason}>{reason}</option>)}</select></label>
+          <label>What happened?<textarea name="reason" rows="3" required /></label>
+          <div className="sv-row"><button className="sv-btn" type="submit">Send request</button><button type="button" className="sv-link" onClick={() => setAsking(false)}>Cancel</button></div>
+        </form>
+      ) : null}
+      <p role="status" className="sv-status">{message}</p>
+    </div>
+  );
 }
 
 export default function ProfilePage() {
-  const [auth, setAuth] = useState(null);
-  const [orders, setOrders] = useState([]);
-  const [returnOpen, setReturnOpen] = useState("");
+  const [session, setSession] = useState(null);
+  const [orders, setOrders] = useState(null);
+  const [error, setError] = useState("");
 
-  function signOut() {
-    localStorage.removeItem("sahanvi-auth");
-    localStorage.removeItem("sahanvi-customer-profile");
-    localStorage.removeItem("sahanvi-admin-session");
-    window.location.href = "/login";
-  }
+  const load = () =>
+    api("/api/payments/orders")
+      .then(setOrders)
+      .catch((problem) => (problem.status === 401 ? signOut("/login?returnTo=/profile") : setError(problem.message)));
 
   useEffect(() => {
-    const currentAuth = JSON.parse(localStorage.getItem("sahanvi-auth") || "null");
-    const localOrders = JSON.parse(localStorage.getItem("sahanvi-orders") || "[]");
-
-    if (!currentAuth?.token) {
-      window.location.href = "/login";
+    const current = getSession();
+    if (!current) {
+      window.location.href = "/login?returnTo=/profile";
       return;
     }
-
-    // Verify token is still valid
-    fetch(apiUrl("/api/auth/me"), {
-      headers: { Authorization: `Bearer ${currentAuth.token}` }
-    })
-      .then((res) => {
-        if (!res.ok) {
-          localStorage.removeItem("sahanvi-auth");
-          window.location.href = "/login";
-        }
-      })
-      .catch(() => {});
-
-    setAuth(currentAuth);
-    setOrders(localOrders);
-
-    const phone = currentAuth?.user?.phone;
-    const email = currentAuth?.user?.email;
-    if (!phone && !email) return;
-
-    const query = email
-      ? `email=${encodeURIComponent(email)}`
-      : `phone=${encodeURIComponent(phone)}`;
-
-    fetch(apiUrl(`/api/payments/orders?${query}`))
-      .then((response) => (response.ok ? response.json() : []))
-      .then((dbOrders) => {
-        if (!Array.isArray(dbOrders) || !dbOrders.length) return;
-
-        const normalized = dbOrders.map((order) => ({
-          id: order._id,
-          createdAt: order.createdAt,
-          delivery: {
-            name: order.customerName,
-            email: order.customerEmail,
-            phone: order.customerPhone,
-            address: order.address
-          },
-          items: order.items,
-          subtotal: order.subtotal,
-          status: order.status,
-          dispatchStatus: order.dispatchStatus || "pending",
-          courierName: order.courierName || "",
-          trackingNumber: order.trackingNumber || "",
-          dispatchedAt: order.dispatchedAt || "",
-          paymentStatus: "Paid",
-          payment: {
-            razorpayOrderId: order.razorpayOrderId,
-            razorpayPaymentId: order.razorpayPaymentId,
-            razorpaySignature: order.razorpaySignature
-          }
-        }));
-
-        const dbPaymentIds = new Set(normalized.map((order) => order.payment.razorpayPaymentId));
-        const localOnly = localOrders.filter((order) => !dbPaymentIds.has(order.payment?.razorpayPaymentId));
-
-        setOrders([...normalized, ...localOnly]);
-      })
-      .catch(() => {});
+    setSession(current);
+    load();
   }, []);
 
-  function submitReturn(event, orderId) {
-    event.preventDefault();
-    const order = orders.find((item) => item.id === orderId);
-    const request = {
-      id: `RT-${Date.now()}`,
-      orderId,
-      createdAt: new Date().toISOString(),
-      ...Object.fromEntries(new FormData(event.currentTarget).entries()),
-      pickupAddress: order?.delivery?.address || "",
-      status: "Return request submitted"
-    };
-    const requests = JSON.parse(localStorage.getItem("sahanvi-return-requests") || "[]");
-    localStorage.setItem("sahanvi-return-requests", JSON.stringify([request, ...requests]));
-    setOrders((currentOrders) => {
-      const nextOrders = currentOrders.map((order) => (
-        order.id === orderId ? { ...order, returnRequest: request, status: "Return requested" } : order
-      ));
-      localStorage.setItem("sahanvi-orders", JSON.stringify(nextOrders));
-      return nextOrders;
-    });
-    setReturnOpen("");
-    alert("Return request submitted. Sahanvi team will review it.");
-  }
-
-  if (!auth?.user) {
-    return (
-      <div className="next-page">
-        <Header />
-        <main className="profile-page">
-          <section className="profile-empty">
-            <h1>Sign in to view your profile</h1>
-            <p>Your orders, delivery details, and return requests will appear here after login.</p>
-            <a className="hero-button" href="/login">Sign In</a>
-          </section>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  const orderItems = orders.flatMap((order) => order.items || []);
-  const orderValue = orderItems.reduce((sum, item) => sum + priceNumber(item.price), 0);
-  const returnCount = orders.filter((order) => order.returnRequest).length;
-
   return (
-    <div className="next-page">
+    <div className="sv-page">
       <Header />
-      <main className="profile-page">
-        <section className="profile-hero">
-          <p className="listing-kicker">Customer Profile</p>
-          <h1>Welcome, {auth.user.name || "Customer"}</h1>
-          <p>Track your orders, delivery information, and return requests in one place.</p>
-          <div className="profile-user-meta">
-            {auth.user.email && <span>{auth.user.email}</span>}
-            {auth.user.phone && <span>{auth.user.phone}</span>}
-            <button className="text-action" type="button" onClick={signOut}>Sign Out</button>
-          </div>
-          <div className="profile-summary">
-            <article>
-              <span>{orders.length}</span>
-              <p>Orders</p>
-            </article>
-            <article>
-              <span>{orderItems.length}</span>
-              <p>Sarees</p>
-            </article>
-            <article>
-              <span>₹{orderValue.toLocaleString("en-IN")}</span>
-              <p>Order Value</p>
-            </article>
-            <article>
-              <span>{returnCount}</span>
-              <p>Returns</p>
-            </article>
-          </div>
-        </section>
-
-        <section className="profile-layout">
-          <aside className="profile-card">
-            <h2>Profile Details</h2>
-            <dl>
-              <div><dt>Name</dt><dd>{auth.user.name || "-"}</dd></div>
-              <div><dt>Email</dt><dd>{auth.user.email || "-"}</dd></div>
-              <div><dt>Phone</dt><dd>{auth.user.phone || "-"}</dd></div>
-              <div><dt>Address</dt><dd>{auth.user.address || "Address will be saved after order placement."}</dd></div>
-            </dl>
-          </aside>
-
-          <section className="order-listing" id="orders">
-            <div className="order-listing-head">
-              <h2>My Orders</h2>
-              <span>{orders.length} order{orders.length === 1 ? "" : "s"}</span>
+      <main>
+        <div className="sv-title"><h1>My orders</h1>{session ? <p>{session.user.name}, {session.user.email} <button type="button" className="sv-link" onClick={() => signOut()}>Sign out</button></p> : null}</div>
+        {error ? <div className="sv-empty"><h2>Your orders did not load</h2><p>{error}</p><button type="button" className="sv-btn" onClick={() => { setError(""); load(); }}>Try again</button></div>
+          : !orders ? <div className="sv-empty" aria-busy="true"><p>Loading your orders…</p></div>
+          : !orders.length ? <div className="sv-empty"><h2>No orders yet</h2><p>When you buy a saree you can follow it here.</p><Link className="sv-btn" href="/new-arrivals">See new arrivals</Link></div>
+          : (
+            <div className="sv-orders">
+              {orders.map((order) => (
+                <article className="sv-order" key={order._id}>
+                  <header><h2>{order.orderNumber || order.razorpayOrderId}</h2><p>{day(order.createdAt)}, {money(order.total || order.subtotal)}</p></header>
+                  {order.paymentStatus === "needs_refund" ? <p className="sv-note">This saree sold out before your payment arrived. We will refund you in full.</p> : null}
+                  {order.fulfilments.map((part) => <Parcel key={part._id} part={part} onChange={load} />)}
+                  {!order.fulfilments.length ? (
+                    <div className="sv-parcel">
+                      {order.items.map((item) => <div className="sv-mini" key={item.code || item.name}><img src={imageSrc(item.image)} alt="" /><div><b>{item.name}</b><span>{item.code}</span></div><b>{item.price}</b></div>)}
+                      {order.paymentStatus === "paid" ? <p>{order.dispatchStatus === "dispatched" ? `Dispatched with ${order.courierName}, tracking number ${order.trackingNumber}` : "Being packed"}</p> : null}
+                    </div>
+                  ) : null}
+                  <p className="sv-order-address">Delivering to {order.customerName}, {order.address}</p>
+                </article>
+              ))}
             </div>
-
-            {!orders.length ? (
-              <div className="empty-cart profile-empty-order">
-                <h2>No orders yet</h2>
-                <p>Your saree orders will appear here after checkout.</p>
-                <a className="hero-button" href="/new-arrivals">Shop New Arrivals</a>
-              </div>
-            ) : orders.map((order) => (
-              <article className="order-card" key={order.id}>
-                <div className="order-card-head">
-                  <div>
-                    <p>Order ID</p>
-                    <h3>{order.id}</h3>
-                  </div>
-                  <div className="order-dispatch-status">
-                    {order.dispatchStatus === "dispatched" ? (
-                      <>
-                        <strong className="dispatch-badge dispatch-badge-done">Dispatched</strong>
-                        <p>Courier: {order.courierName} · Tracking Number: {order.trackingNumber}</p>
-                      </>
-                    ) : (
-                      <strong className="dispatch-badge dispatch-badge-pending">Processing</strong>
-                    )}
-                  </div>
-                </div>
-
-                <div className="order-items">
-                  {order.items.map((item) => (
-                    <div className="order-item" key={`${order.id}-${item.code || item.name}`}>
-                      <img src={item.image} alt={item.name} />
-                      <div>
-                        <strong>{item.name}</strong>
-                        <span>{item.code}</span>
-                        <span>{item.price}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="order-delivery">
-                  <h4>Delivery Address</h4>
-                  <p>{order.delivery?.address}</p>
-                </div>
-
-                {order.returnRequest ? (
-                  <div className="return-status">
-                    <strong>{order.returnRequest.status}</strong>
-                    <p>{order.returnRequest.reasonType}: {order.returnRequest.reason}</p>
-                    <p>Pickup Address: {order.returnRequest.pickupAddress || order.delivery?.address}</p>
-                  </div>
-                ) : (
-                  <button className="return-toggle" type="button" onClick={() => setReturnOpen(returnOpen === order.id ? "" : order.id)}>
-                    Request Return
-                  </button>
-                )}
-
-                {returnOpen === order.id ? (
-                  <form className="return-form" onSubmit={(event) => submitReturn(event, order.id)}>
-                    <div className="return-pickup-note">
-                      <strong>Return Pickup Address</strong>
-                      <p>{order.delivery?.address}</p>
-                    </div>
-                    <label>
-                      <span>Reason Type</span>
-                      <select name="reasonType" required>
-                        <option value="">Select reason</option>
-                        {returnReasons.map((reason) => <option key={reason}>{reason}</option>)}
-                      </select>
-                    </label>
-                    <label>
-                      <span>Reason Details</span>
-                      <textarea name="reason" rows="4" placeholder="Tell us what happened" required></textarea>
-                    </label>
-                    <button className="checkout-primary" type="submit">Submit Return Request</button>
-                  </form>
-                ) : null}
-              </article>
-            ))}
-          </section>
-        </section>
+          )}
       </main>
       <Footer />
     </div>

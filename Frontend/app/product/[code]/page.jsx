@@ -1,79 +1,39 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { notFound } from "next/navigation";
+import { cache } from "react";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import ProductDetail from "../../components/ProductDetail";
 import { apiUrl } from "../../lib/api";
 
-function toProduct(saree) {
+// undefined: the API could not be reached. null: there is no such saree.
+const getSaree = cache(async (code) => {
+  try {
+    const response = await fetch(apiUrl(`/api/sarees/code/${encodeURIComponent(code)}`), { cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (response.status === 404) return null;
+    return response.ok ? await response.json() : undefined;
+  } catch {
+    return undefined;
+  }
+});
+
+export async function generateMetadata({ params }) {
+  const saree = await getSaree(decodeURIComponent((await params).code));
+  if (!saree) return { title: "Saree | Sahanvi Handloom Sarees" };
   return {
-    code: saree.code || "",
-    name: saree.name || "",
-    price: saree.price ? `₹${Number(saree.price).toLocaleString("en-IN")}` : "₹0",
-    image: saree.imageUrl || "",
-    palluImageUrl: saree.palluImageUrl || "",
-    borderImageUrl: saree.borderImageUrl || "",
-    bodyImageUrl: saree.bodyImageUrl || "",
-    fabric: saree.fabric || "",
-    occasion: saree.occasion || ""
+    title: `${saree.name} | Sahanvi Handloom Sarees`,
+    description: saree.description || `${saree.type} saree from Sahanvi`,
+    openGraph: { images: [saree.imageUrl] }
   };
 }
 
-export default function ProductPage() {
-  const params = useParams();
-  const router = useRouter();
-  const code = decodeURIComponent(params.code || "");
-  const [product, setProduct] = useState(null);
-  const [notFound, setNotFound] = useState(false);
-
-  useEffect(() => {
-    setNotFound(false);
-
-    let stored = null;
-    try {
-      stored = JSON.parse(sessionStorage.getItem("sahanvi-active-product") || "null");
-    } catch {
-      stored = null;
-    }
-
-    if (stored && stored.code === code) {
-      setProduct(stored);
-    }
-
-    // The stored snapshot can be stale (captured whenever the listing card
-    // was last rendered), so always refresh from the backend by code.
-    fetch(apiUrl(`/api/sarees/code/${encodeURIComponent(code)}`))
-      .then((response) => (response.ok ? response.json() : null))
-      .then((saree) => {
-        if (saree) {
-          setProduct(toProduct(saree));
-        } else if (!stored) {
-          setNotFound(true);
-        }
-      })
-      .catch(() => {
-        if (!stored) setNotFound(true);
-      });
-  }, [code]);
-
+export default async function ProductPage({ params }) {
+  const code = decodeURIComponent((await params).code);
+  const saree = await getSaree(code);
+  if (saree === null) notFound();
   return (
-    <div className="next-page">
+    <div className="sv-page">
       <Header />
-      <main className="product-detail-page">
-        <button type="button" className="product-detail-back" onClick={() => router.back()}>
-          &larr; Back
-        </button>
-
-        {product ? (
-          <ProductDetail product={product} />
-        ) : notFound ? (
-          <p>
-            We couldn&apos;t find that saree here &mdash; please go back and open it from the collection page.
-          </p>
-        ) : null}
-      </main>
+      <main><ProductDetail code={code} initial={saree || null} /></main>
       <Footer />
     </div>
   );

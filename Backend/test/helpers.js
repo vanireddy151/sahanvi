@@ -1,0 +1,169 @@
+// Every test file gets its own throwaway database. Nothing here reads .env,
+// so tests can never reach real data, real payments or real email.
+const crypto = require("crypto");
+const mongoose = require("mongoose");
+const { MongoMemoryServer } = require("mongodb-memory-server-core");
+
+Object.assign(process.env, {
+  AUTH_SECRET: "test-auth-secret",
+  BANK_DATA_KEY: "test-bank-key-that-is-long-enough-32",
+  RAZORPAY_KEY_ID: "rzp_test",
+  RAZORPAY_KEY_SECRET: "rzp-secret",
+  RAZORPAY_WEBHOOK_SECRET: "hook-secret",
+  RESEND_API_KEY: "",
+  RETURN_WINDOW_HOURS: "24"
+});
+
+const { Writable } = require("stream");
+const cloudinary = require("../src/utils/cloudinary");
+const User = require("../src/models/User");
+const Saree = require("../src/models/Saree");
+const { hashPassword } = require("../src/utils/password");
+const { signToken } = require("../src/utils/token");
+
+// Stand-in for Cloudinary. The demo replaces `photo` with a real picture.
+const uploads = { photo: "https://example.com/a.jpg", count: 0 };
+cloudinary.uploader.upload_stream = (options, done) =>
+  new Writable({
+    write: (chunk, encoding, next) => next(),
+    final: (next) => {
+      const id = `${options.folder}/file${(uploads.count += 1)}`;
+      done(null, { public_id: id, format: "jpg", secure_url: `${uploads.photo}?${id}` });
+      next();
+    }
+  });
+cloudinary.utils.private_download_url = (id) => `${uploads.photo}?private=${id}`;
+
+const realFetch = globalThis.fetch;
+const razorpayOrders = [];
+// Tests change `mode` to act out Razorpay refusing, or timing out after paying.
+const route = { transfers: [], refunds: [], mode: "processed" };
+globalThis.fetch = async (url, options) => {
+  if (!String(url).startsWith("https://api.razorpay.com/")) return realFetch(url, options);
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
+  const refunding = /\/payments\/([^/]+)\/refund(s?)$/.exec(url);
+  if (refunding?.[2]) return reply({ items: route.refunds.filter((item) => item.payment_id === refunding[1]) });
+  if (refunding) {
+    if (route.mode === "refused") return reply({ error: { description: "Not enough balance" } }, 400);
+    const refund = { ...JSON.parse(options.body), id: `rfnd_${route.refunds.length + 1}`, payment_id: refunding[1], status: route.mode === "pending" ? "pending" : "processed" };
+    route.refunds.push(refund);
+    if (route.mode === "timeout") throw new Error("timed out");
+    return reply(refund);
+  }
+  const payment = /\/payments\/([^/]+)\/transfers$/.exec(url)?.[1];
+  if (payment && options.method === "GET") return reply({ items: route.transfers.filter((item) => item.source === payment) });
+  if (payment) {
+    if (route.mode === "refused") return reply({ error: { description: "Account not activated" } }, 400);
+    const transfer = { ...JSON.parse(options.body).transfers[0], id: `trf_${route.transfers.length + 1}`, source: payment, status: route.mode === "pending" ? "pending" : "processed" };
+    if (route.mode !== "lost") route.transfers.push(transfer);
+    if (["timeout", "lost"].includes(route.mode)) throw new Error("timed out");
+    return reply({ items: [transfer] });
+  }
+  const order = { id: `order_${crypto.randomBytes(6).toString("hex")}`, currency: "INR", ...JSON.parse(options.body) };
+  razorpayOrders.push(order);
+  return new Response(JSON.stringify(order), { status: 200 });
+};
+
+async function start(port = 0) {
+  const mongo = await MongoMemoryServer.create({ binary: { version: "7.0.24" }, instance: { launchTimeout: 60000 } });
+  await mongoose.connect(mongo.getUri());
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+  const server = require("../src/app").listen(port);
+  await new Promise((resolve) => server.once("listening", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+
+  async function call(method, path, { token, body, raw, headers } = {}) {
+    const response = await realFetch(base + path, {
+      method,
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), ...headers },
+      body: raw ?? (body ? JSON.stringify(body) : undefined)
+    });
+    return { status: response.status, data: await response.json() };
+  }
+
+  return {
+    call,
+    async stop() {
+      server.close();
+      server.closeAllConnections();
+      await mongoose.disconnect();
+      await mongo.stop();
+    }
+  };
+}
+
+let count = 0;
+async function makeUser(role = "customer") {
+  count += 1;
+  const user = await User.create({ name: `${role} ${count}`, email: `${role}${count}@example.com`, role, ...hashPassword("password1") });
+  return { user, token: signToken({ id: user._id, role }) };
+}
+
+const shop = {
+  shopName: "Gadwal Weavers",
+  contactName: "Lakshmi",
+  phone: "9876543210",
+  craft: "Gadwal",
+  pickupAddress: { line: "1 Loom Street", city: "Gadwal", state: "Telangana", pincode: "509125" }
+};
+const applicationFor = (user, overrides = {}) => ({
+  ...shop,
+  businessType: "Individual weaver",
+  source: "We weave the sarees ourselves",
+  years: 12,
+  kinds: ["Handloom"],
+  sareeTypes: ["Gadwal Pattu"],
+  lowestPrice: 8000,
+  highestPrice: 45000,
+  monthlyStock: "11 to 50",
+  pan: "ABCDE1234F",
+  panName: "Lakshmi",
+  samplePhotos: [`${uploads.photo}?sahanvi/applications/${user._id}/sample`],
+  panCard: { id: `sahanvi/applications/${user._id}/pan`, format: "jpg" },
+  bankProof: { id: `sahanvi/applications/${user._id}/bank`, format: "jpg" },
+  bank: { accountHolder: "Lakshmi", accountNumber: "111122223333", confirmAccountNumber: "111122223333", ifsc: "SBIN0001234" },
+  agreed: true,
+  ...overrides
+});
+const delivery = { name: "Asha", email: "asha@example.com", phone: "9876500000", line: "2 Lake Road", city: "Hyderabad", state: "Telangana", pincode: "500035" };
+const listing = { kind: "Handloom", category: "Heritage Sarees", type: "Gadwal Pattu", name: "Gadwal Silk", price: 10000, stock: 1, imageUrl: "https://example.com/a.jpg" };
+
+async function verifyBank(call, admin, id) {
+  const { data } = await call("GET", `/api/admin/vendors/${id}/bank`, { token: admin.token });
+  return call("POST", `/api/admin/vendors/${id}/bank/verify`, { token: admin.token, body: { updatedAt: data.updatedAt } });
+}
+
+async function makeVendor(call, admin, overrides = {}) {
+  const account = await makeUser();
+  const { data: vendor } = await call("POST", "/api/vendors/apply", { token: account.token, body: applicationFor(account.user, overrides) });
+  await verifyBank(call, admin, vendor._id);
+  await call("PATCH", `/api/admin/vendors/${vendor._id}`, { token: admin.token, body: { status: "approved", checks: ["phone", "identity", "address", "craft"] } });
+  return { ...account, vendor };
+}
+
+async function makeLiveSaree(call, admin, seller, overrides = {}) {
+  const { data: saree } = await call("POST", "/api/vendors/me/sarees", { token: seller.token, body: { ...listing, ...overrides } });
+  await call("PATCH", `/api/admin/sarees/${saree._id}`, { token: admin.token, body: { reviewStatus: "approved" } });
+  return saree;
+}
+
+const makeOwnSaree = (overrides = {}) => Saree.create({ ...listing, code: `OWN${(count += 1)}`, ...overrides });
+
+function signedPayment(razorpayOrderId, paymentId = "pay_1") {
+  return {
+    razorpay_order_id: razorpayOrderId,
+    razorpay_payment_id: paymentId,
+    razorpay_signature: crypto.createHmac("sha256", "rzp-secret").update(`${razorpayOrderId}|${paymentId}`).digest("hex")
+  };
+}
+
+async function buy(call, customer, codes) {
+  const checkout = await call("POST", "/api/payments/checkout", {
+    token: customer.token,
+    body: { delivery, items: codes.map((code) => ({ code, quantity: 1 })) }
+  });
+  const paid = await call("POST", "/api/payments/verify", { token: customer.token, body: signedPayment(checkout.data.order.id) });
+  return { checkout: checkout.data, paid };
+}
+
+module.exports = { start, uploads, applicationFor, verifyBank, makeUser, makeVendor, makeLiveSaree, makeOwnSaree, signedPayment, buy, shop, delivery, listing, razorpayOrders, route };

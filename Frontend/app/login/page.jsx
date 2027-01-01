@@ -4,16 +4,7 @@ import { useState } from "react";
 import Header from "../components/Header";
 import PasswordInput from "../components/PasswordInput";
 import { apiUrl } from "../lib/api";
-
-function movePendingItemToCart() {
-  const pendingItem = JSON.parse(localStorage.getItem("sahanvi-pending-cart-item") || "null");
-  if (!pendingItem) return false;
-  const existingCart = JSON.parse(localStorage.getItem("sahanvi-cart") || "[]");
-  const nextCart = [...existingCart.filter((item) => item.code !== pendingItem.code), pendingItem];
-  localStorage.setItem("sahanvi-cart", JSON.stringify(nextCart));
-  localStorage.removeItem("sahanvi-pending-cart-item");
-  return true;
-}
+import { safeReturnTo, saveSession } from "../lib/session";
 
 export default function LoginPage() {
   const [status, setStatus] = useState("");
@@ -44,14 +35,9 @@ export default function LoginPage() {
         return;
       }
 
-      localStorage.setItem("sahanvi-auth", JSON.stringify({ token: data.token, user: data.user }));
-      localStorage.setItem("sahanvi-customer-profile", JSON.stringify(data.user));
-      if (data.user.role === "admin") {
-        localStorage.setItem("sahanvi-admin-session", JSON.stringify({ token: data.token, user: data.user }));
-      }
-      const hasPendingCart = movePendingItemToCart();
-      const returnTo = new URLSearchParams(window.location.search).get("returnTo");
-      window.location.href = returnTo || (hasPendingCart ? "/cart" : data.user.role === "admin" ? "/admin" : "/profile");
+      saveSession(data);
+      const returnTo = safeReturnTo(new URLSearchParams(window.location.search).get("returnTo"));
+      window.location.href = returnTo || { admin: "/admin", vendor: "/vendor" }[data.user.role] || "/profile";
     } catch {
       setStatus("Unable to connect. Please try again.");
       setLoading(false);
@@ -93,7 +79,8 @@ export default function LoginPage() {
             <button className="checkout-primary" type="submit" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}
             </button>
-            <p className="member-copy">New customer? <a href="/signup">Create an account</a></p>
+            <p className="member-copy">New here? <a href="/signup">Register as a buyer</a></p>
+            <p className="member-copy">Have sarees to sell? <a href="/sell/register">Register as a seller</a></p>
           </form>
           {status && <p className="auth-status">{status}</p>}
           {unverifiedEmail && (

@@ -1,13 +1,13 @@
 const express = require("express");
 const crypto = require("crypto");
-const { Resend } = require("resend");
 const User = require("../models/User");
 const { hashPassword, verifyPassword } = require("../utils/password");
 const { signToken } = require("../utils/token");
 const { getAuthUser } = require("../middleware/auth");
+const rateLimit = require("../middleware/rateLimit");
+const { sendEmail, frontendUrl } = require("../utils/email");
 
 const router = express.Router();
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 const publicUser = (user) => ({
   id: user._id,
@@ -23,53 +23,29 @@ function createVerificationToken() {
   return { rawToken, hashedToken };
 }
 
-function sendVerificationEmail(user, rawToken) {
-  const frontendUrl = process.env.FRONTEND_URL || "https://www.sahanvi.com";
-  const verifyLink = `${frontendUrl}/verify-email?token=${rawToken}`;
-
-  return resend.emails.send({
-    from: "Sahanvi Handloom <no-reply@sahanvi.com>",
+const sendVerificationEmail = (user, rawToken, isSeller) =>
+  sendEmail({
     to: user.email,
     subject: "Verify your Sahanvi account",
-    html: `
-      <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;color:#2a1a0e;">
-        <h2 style="color:#5a2f1d;">Confirm your email</h2>
-        <p>Hello ${user.name},</p>
-        <p>Thanks for creating a Sahanvi account. Please confirm your email address to activate it:</p>
-        <p style="margin:24px 0;">
-          <a href="${verifyLink}" style="background:#5a2f1d;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-family:Inter,sans-serif;">Verify Email</a>
-        </p>
-        <p style="color:#9c8677;font-size:13px;">This link expires in 24 hours. If you did not create this account, you can safely ignore this email.</p>
-        <hr style="border:none;border-top:1px solid #eadbd0;margin:24px 0;" />
-        <p style="color:#9c8677;font-size:12px;">Sahanvi Handloom Sarees &mdash; Cherished Traditions, Timeless Elegance</p>
-      </div>
-    `
-  }).catch((err) => console.error("Verification email send failed:", err));
-}
+    heading: "Confirm your email",
+    paragraphs: [`Hello ${user.name}, please confirm your email address to activate your account.`, "This link expires in 24 hours."],
+    button: { url: `${frontendUrl()}/verify-email?token=${rawToken}${isSeller ? "&for=seller" : ""}`, label: "Verify email" }
+  });
 
-function sendResetEmail(user, rawToken) {
-  const frontendUrl = process.env.FRONTEND_URL || "https://www.sahanvi.com";
-  const resetLink = `${frontendUrl}/reset-password?token=${rawToken}`;
-
-  return resend.emails.send({
-    from: "Sahanvi Handloom <no-reply@sahanvi.com>",
+const sendResetEmail = (user, rawToken) =>
+  sendEmail({
     to: user.email,
     subject: "Reset your Sahanvi password",
-    html: `
-      <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;color:#2a1a0e;">
-        <h2 style="color:#5a2f1d;">Password Reset Request</h2>
-        <p>Hello ${user.name},</p>
-        <p>We received a request to reset the password for your Sahanvi account. Click the link below to set a new password:</p>
-        <p style="margin:24px 0;">
-          <a href="${resetLink}" style="background:#5a2f1d;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-family:Inter,sans-serif;">Reset Password</a>
-        </p>
-        <p style="color:#9c8677;font-size:13px;">This link expires in 1 hour. If you did not request a password reset, you can safely ignore this email.</p>
-        <hr style="border:none;border-top:1px solid #eadbd0;margin:24px 0;" />
-        <p style="color:#9c8677;font-size:12px;">Sahanvi Handloom Sarees &mdash; Cherished Traditions, Timeless Elegance</p>
-      </div>
-    `
-  }).catch((err) => console.error("Reset email send failed:", err));
-}
+    heading: "Reset your password",
+    paragraphs: [
+      `Hello ${user.name}, use the link below to set a new password. It expires in 1 hour.`,
+      "If you did not ask for this, you can ignore this email."
+    ],
+    button: { url: `${frontendUrl()}/reset-password?token=${rawToken}`, label: "Reset password" }
+  });
+
+// Stops password guessing and email flooding.
+router.use(["/login", "/register", "/forgot-password", "/reset-password", "/resend-verification"], rateLimit({ max: 20, minutes: 15 }));
 
 router.post("/register", async (req, res, next) => {
   try {
@@ -81,7 +57,12 @@ router.post("/register", async (req, res, next) => {
       return;
     }
 
-    const passwordFields = hashPassword(password);
+    if (String(password).length < 8) {
+      res.status(400).json({ message: "Password must be at least 8 characters." });
+      return;
+    }
+
+    const passwordFields = hashPassword(String(password));
     const { rawToken, hashedToken } = createVerificationToken();
     const user = await User.create({
       name: String(name).trim(),
@@ -98,7 +79,7 @@ router.post("/register", async (req, res, next) => {
       user: publicUser(user)
     });
 
-    sendVerificationEmail(user, rawToken);
+    sendVerificationEmail(user, rawToken, req.body.accountType === "seller");
   } catch (error) {
     if (error.code === 11000) {
       res.status(409).json({ message: "This email is already registered." });
@@ -110,7 +91,7 @@ router.post("/register", async (req, res, next) => {
 
 router.post("/verify-email", async (req, res, next) => {
   try {
-    const { token } = req.body;
+    const token = String(req.body.token || "");
     if (!token) {
       res.status(400).json({ message: "Verification token is required." });
       return;
@@ -172,9 +153,9 @@ router.post("/resend-verification", async (req, res, next) => {
 router.post("/login", async (req, res, next) => {
   try {
     const { email, password } = req.body;
-    const user = await User.findOne({ email: String(email || "").toLowerCase() });
+    const user = await User.findOne({ email: String(email || "").trim().toLowerCase() });
 
-    if (!user || !verifyPassword(password || "", user)) {
+    if (!user || !verifyPassword(String(password || ""), user)) {
       res.status(401).json({ message: "Invalid email or password." });
       return;
     }
@@ -221,7 +202,7 @@ router.post("/forgot-password", async (req, res, next) => {
       return;
     }
 
-    const user = await User.findOne({ email: String(email).toLowerCase() });
+    const user = await User.findOne({ email: String(email).trim().toLowerCase() });
     // Always respond with success to avoid user enumeration
     if (!user) {
       res.json({ message: "If that email is registered, a reset link has been sent." });
@@ -246,7 +227,8 @@ router.post("/forgot-password", async (req, res, next) => {
 
 router.post("/reset-password", async (req, res, next) => {
   try {
-    const { token, password } = req.body;
+    const token = String(req.body.token || "");
+    const password = String(req.body.password || "");
     if (!token || !password) {
       res.status(400).json({ message: "Token and new password are required." });
       return;

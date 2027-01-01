@@ -28,7 +28,7 @@ export default function ReturnPage() {
           <p>Customers must email support within 24 hours with order details, clear photographs, and an unboxing video. After approval, the product must be packed securely and shipped through a reliable courier with tracking.</p>
 
           <h2>Refunds & Shipping</h2>
-          <p>Approved refunds or exchanges are processed after inspection within 7 working days. If the issue is not attributable to Sahanvi Saree, return shipping charges are borne by the customer.</p>
+          <p>Approved refunds are paid back to your original payment method within 7 days of your return request. If the issue is not attributable to Sahanvi Saree, return shipping charges are borne by the customer.</p>
         </article>
       </main>
       <Footer />

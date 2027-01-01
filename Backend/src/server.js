@@ -2,16 +2,30 @@ require("dotenv").config();
 
 const app = require("./app");
 const connectDB = require("./config/db");
+const { checkPayouts } = require("./services/payouts");
+const { checkRefunds } = require("./services/refunds");
+
+const MONEY_CHECK_MINUTES = 5;
 
 const port = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
+    if (!process.env.AUTH_SECRET) throw new Error("AUTH_SECRET is missing. Add it to Backend/.env.");
     console.log("Server starting...");
     console.log("MONGODB_URI configured:", Boolean(process.env.MONGODB_URI));
     console.log("AUTH_SECRET configured:", Boolean(process.env.AUTH_SECRET));
 
     await connectDB();
+
+    setInterval(async () => {
+      try {
+        await checkPayouts();
+        await checkRefunds();
+      } catch (error) {
+        console.error("Money check failed:", error.message);
+      }
+    }, MONEY_CHECK_MINUTES * 60 * 1000);
 
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);

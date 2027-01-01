@@ -1,26 +1,31 @@
 const crypto = require("crypto");
 
+const LIFETIME_SECONDS = 7 * 24 * 60 * 60;
+
+function secret() {
+  if (!process.env.AUTH_SECRET) throw new Error("AUTH_SECRET is missing. Add it to Backend/.env.");
+  return process.env.AUTH_SECRET;
+}
+
+const sign = (body) => crypto.createHmac("sha256", secret()).update(body).digest("base64url");
+
 const signToken = (payload) => {
-  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const secret = process.env.AUTH_SECRET || "local-dev-secret";
-  const signature = crypto.createHmac("sha256", secret).update(body).digest("base64url");
-  return `${body}.${signature}`;
+  const exp = Math.floor(Date.now() / 1000) + LIFETIME_SECONDS;
+  const body = Buffer.from(JSON.stringify({ ...payload, exp })).toString("base64url");
+  return `${body}.${sign(body)}`;
 };
 
 const verifyToken = (token) => {
   if (!token || typeof token !== "string" || !token.includes(".")) return null;
 
   const [body, signature] = token.split(".");
-  const secret = process.env.AUTH_SECRET || "local-dev-secret";
-  const expectedSignature = crypto.createHmac("sha256", secret).update(body).digest("base64url");
-
-  const signatureBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expectedSignature);
-  if (signatureBuffer.length !== expectedBuffer.length) return null;
-  if (!crypto.timingSafeEqual(signatureBuffer, expectedBuffer)) return null;
+  const provided = Buffer.from(signature);
+  const expected = Buffer.from(sign(body));
+  if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) return null;
 
   try {
-    return JSON.parse(Buffer.from(body, "base64url").toString());
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString());
+    return payload.exp > Date.now() / 1000 ? payload : null;
   } catch {
     return null;
   }

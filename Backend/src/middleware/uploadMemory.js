@@ -7,7 +7,7 @@ const uploadMemory = multer({
   },
   fileFilter: (req, file, cb) => {
     if (!file.mimetype.startsWith("image/")) {
-      cb(new Error("Only image uploads are allowed."));
+      cb(Object.assign(new Error("Only image uploads are allowed."), { status: 400 }));
       return;
     }
 

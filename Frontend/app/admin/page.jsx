@@ -1,881 +1,319 @@
 "use client";
 
-import Header from "../components/Header";
-import { apiUrl, resolveImageUrl } from "../lib/api";
+import { useEffect, useState } from "react";
+import { Dashboard, DispatchForm, Pill, day, useSection } from "../components/Dashboard";
+import { BandEditor, BandList } from "../components/CommissionBands";
+import { checks } from "../data/application";
+import SareeForm from "../components/SareeForm";
 import { compressImage } from "../lib/imageCompression";
-import { menus } from "../data/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { api, getSession, signOut } from "../lib/session";
+import { imageSrc, money } from "../lib/shop";
 
-const emptyForm = {
-  category: "Heritage Sarees",
-  type: menus["Heritage Sarees"][0],
-  name: "",
-  code: "",
-  price: "",
-  stock: "1",
-  imageUrl: "",
-  palluImageUrl: "",
-  borderImageUrl: "",
-  bodyImageUrl: "",
-  description: "",
-  fabric: "",
-  style: "",
-  zariType: "",
-  occasion: "",
-  length: "6.3 meters with blouse",
-  blouseStatus: "Unstitched",
-  vendorId: "",
-  vendorName: "",
-  fallPico: false,
-  customBlouseStitching: false,
-  material: [],
-  design: [],
-  border: [],
-  blouse: [],
-  zariColour: [],
-  weave: [],
-  palluColour: [],
-  availability: "available"
-};
-
-const stockDetailFields = [
-  ["material", "Material", ["Kanjeevaram Silk", "Pure Zari Kanjeevaram", "2 Gram Kanjeevaram", "Kanjeevaram Linen", "Kanjeevaram Organza", "Tussar Silk", "Kora Silk", "Kota Organza", "Soft Silk Tissue"]],
-  ["design", "Design", ["Checked", "Floral Printed", "Buttas", "Embroidery", "Tissue Brocade", "Bandhini Print", "Shibori", "Kalamkari", "Ajrakh", "Printed Kanjeevaram"]],
-  ["border", "Border", ["Borderless", "Self Border", "Contrast Border", "Korvai Border", "Rettapet Border", "Paithani Border", "Striped Border", "Gold & Silver Zari Border"]],
-  ["blouse", "Blouse", ["With Blouse 0.80 Mtrs", "Running Blouse", "Contrast Blouse", "Kalamkari Blouse", "Ikat Blouse", "Blouse Stitching", "Blouse Detachment"]],
-  ["zariColour", "Zari Colour", ["Pure Gold Zari", "Gold Zari", "Silver Zari", "Gold & Silver Zari", "Antique Zari", "No Zari"]],
-  ["weave", "Weave", ["Handwoven", "Kanjeevaram", "Korvai", "Ikat", "Jamdani", "Brocade", "Tissue", "Crushed"]],
-  ["palluColour", "Pallu Colour", ["Self Pallu", "Contrast Pallu", "Gold Pallu", "Printed Pallu", "Paithani Pallu", "Zari Woven Pallu"]]
-];
-
-function priceNumber(value) {
-  return Number(String(value || "").replace(/[^\d.]/g, "")) || 0;
-}
-
-function toArray(value) {
-  if (Array.isArray(value)) return value.filter(Boolean);
-  if (!value) return [];
-  return String(value)
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function normalizeOrder(order) {
-  return {
-    id: order.razorpayOrderId || order._id,
-    _id: order._id,
-    customer: { name: order.customerName, phone: order.customerPhone, email: order.customerEmail },
-    delivery: { address: order.address },
-    items: order.items || [],
-    status: order.status,
-    dispatchStatus: order.dispatchStatus || "pending",
-    courierName: order.courierName || "",
-    trackingNumber: order.trackingNumber || "",
-    dispatchedAt: order.dispatchedAt || "",
-    total: order.total,
-    createdAt: order.createdAt
-  };
-}
-
-function normalizeSaree(saree) {
-  return {
-    ...saree,
-    id: saree.id || saree._id || `SR-${saree.code || Date.now()}`,
-    stock: saree.stock ?? 1,
-    palluImageUrl: saree.palluImageUrl || "",
-    borderImageUrl: saree.borderImageUrl || "",
-    bodyImageUrl: saree.bodyImageUrl || "",
-    fabric: saree.fabric || "",
-    style: saree.style || "",
-    zariType: saree.zariType || "",
-    occasion: saree.occasion || "",
-    length: saree.length || "6.3 meters with blouse",
-    blouseStatus: saree.blouseStatus || "Unstitched",
-    vendorId: saree.vendorId || "",
-    vendorName: saree.vendorName || "",
-    fallPico: Boolean(saree.fallPico),
-    customBlouseStitching: Boolean(saree.customBlouseStitching),
-    material: toArray(saree.material),
-    design: toArray(saree.design),
-    border: toArray(saree.border),
-    blouse: toArray(saree.blouse),
-    zariColour: toArray(saree.zariColour),
-    weave: toArray(saree.weave),
-    palluColour: toArray(saree.palluColour),
-    availability: saree.availability || "available"
-  };
-}
+const keys = ["orders", "payouts", "sarees", "sellers", "messages", "diaries"];
 
 export default function AdminPage() {
-  const [allowed, setAllowed] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
-  const [activeTab, setActiveTab] = useState("upload");
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState("");
-  const [sarees, setSarees] = useState([]);
-  const [orders, setOrders] = useState([]);
-  const [returns, setReturns] = useState([]);
-  const [inquiries, setInquiries] = useState([]);
-  const [status, setStatus] = useState("");
-  const [expandedOrderId, setExpandedOrderId] = useState("");
-  const [dispatchForm, setDispatchForm] = useState({ courierName: "", trackingNumber: "" });
-  const [dispatching, setDispatching] = useState(false);
-  const [dispatchStatusMessage, setDispatchStatusMessage] = useState("");
-  const [imageUploading, setImageUploading] = useState({});
-  const [imageStage, setImageStage] = useState({});
-  const [imageErrors, setImageErrors] = useState({});
-  const mainImageInputRef = useRef(null);
-  const [testimonials, setTestimonials] = useState([]);
-  const [testimonialFile, setTestimonialFile] = useState(null);
-  const [testimonialCaption, setTestimonialCaption] = useState("");
-  const [testimonialUploading, setTestimonialUploading] = useState(false);
-  const [testimonialStatus, setTestimonialStatus] = useState("");
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState(null);
+  const [bank, setBank] = useState(null);
+  const [bandsFor, setBandsFor] = useState("");
+  const [query, setQuery] = useState("");
+  const section = useSection(keys);
+
+  async function load() {
+    try {
+      const [orders, sarees, sellers, messages, diaries, commission] = await Promise.all([api("/api/admin/orders"), api("/api/admin/sarees"), api("/api/admin/vendors"), api("/api/inquiries"), api("/api/testimonials"), api("/api/admin/commission")]);
+      setData({ orders, sarees, sellers, messages, diaries, commission });
+      setError("");
+    } catch (problem) {
+      if (problem.status === 401) signOut("/login?returnTo=/admin");
+      else setError(problem.message);
+    }
+  }
 
   useEffect(() => {
-    const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-
-    if (!adminSession?.token) {
-      setAllowed(false);
-      setAuthReady(true);
-      window.location.href = "/admin/login";
-      return;
-    }
-
-    fetch(apiUrl("/api/auth/me"), {
-      headers: { Authorization: `Bearer ${adminSession.token}` }
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        const isAdmin = data?.user?.role === "admin";
-        setAllowed(isAdmin);
-        setAuthReady(true);
-        if (!isAdmin) {
-          localStorage.removeItem("sahanvi-admin-session");
-          window.location.href = "/admin/login";
-        }
-      })
-      .catch(() => {
-        setAllowed(false);
-        setAuthReady(true);
-        window.location.href = "/admin/login";
-      });
-
-    setSarees(JSON.parse(localStorage.getItem("sahanvi-admin-sarees") || "[]").map(normalizeSaree));
-    setOrders(JSON.parse(localStorage.getItem("sahanvi-orders") || "[]"));
-    setReturns(JSON.parse(localStorage.getItem("sahanvi-return-requests") || "[]"));
-    setInquiries(JSON.parse(localStorage.getItem("sahanvi-inquiries") || "[]"));
-
-    fetch(apiUrl("/api/sarees"))
-      .then((response) => response.ok ? response.json() : [])
-      .then((items) => {
-        if (Array.isArray(items) && items.length) {
-          const normalized = items.map(normalizeSaree);
-          setSarees(normalized);
-          localStorage.setItem("sahanvi-admin-sarees", JSON.stringify(normalized));
-        }
-      })
-      .catch(() => {});
-
-    fetch(apiUrl("/api/payments/orders/all"), {
-      headers: { Authorization: `Bearer ${adminSession.token}` }
-    })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((backendOrders) => {
-        if (!Array.isArray(backendOrders)) return;
-        const normalized = backendOrders.map(normalizeOrder);
-        const backendIds = new Set(normalized.map((order) => order.id));
-        setOrders((current) => [...normalized, ...current.filter((order) => !backendIds.has(order.id))]);
-      })
-      .catch(() => {});
-
-    fetch(apiUrl("/api/testimonials"))
-      .then((response) => (response.ok ? response.json() : []))
-      .then((items) => setTestimonials(Array.isArray(items) ? items : []))
-      .catch(() => {});
+    if (getSession()?.user.role === "admin") load();
+    else window.location.href = "/login?returnTo=/admin";
   }, []);
 
-  const typeOptions = form.category === "Sahanvi Vintage" ? ["Sahanvi Vintage"] : menus[form.category] || [];
+  useEffect(() => setBank(null), [section]);
 
-  const stats = useMemo(() => {
-    const soldItems = orders.flatMap((order) => order.items || []);
-    return {
-      uploaded: sarees.length,
-      orders: orders.length,
-      sold: soldItems.length,
-      revenue: soldItems.reduce((sum, item) => sum + priceNumber(item.price), 0),
-      returns: returns.length
-    };
-  }, [sarees, orders, returns]);
+  useEffect(() => {
+    if (!message) return undefined;
+    const timer = setTimeout(() => setMessage(""), 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
 
-  const soldCodes = useMemo(() => {
-    return new Set(
-      orders
-        .flatMap((order) => order.items || [])
-        .map((item) => item.code)
-        .filter(Boolean)
-    );
-  }, [orders]);
-
-  const availableSarees = useMemo(() => {
-    return sarees.filter((saree) =>
-      !soldCodes.has(saree.code) &&
-      String(saree.availability || "available").toLowerCase() === "available"
-    );
-  }, [sarees, soldCodes]);
-
-  const soldItems = useMemo(() => {
-    const orderedItems = orders.flatMap((order) =>
-      (order.items || []).map((item) => ({
-        ...item,
-        orderId: order.id,
-        orderMongoId: order._id,
-        customer: order.customer,
-        delivery: order.delivery,
-        status: "Sold",
-        dispatchStatus: order.dispatchStatus || "pending",
-        courierName: order.courierName || "",
-        trackingNumber: order.trackingNumber || "",
-        dispatchedAt: order.dispatchedAt || ""
-      }))
-    );
-    const manuallySold = sarees
-      .filter((saree) =>
-        String(saree.availability || "").toLowerCase() === "sold" &&
-        !soldCodes.has(saree.code)
-      )
-      .map((saree) => ({
-        ...saree,
-        image: saree.imageUrl,
-        status: "Sold",
-        orderId: "Manual"
-      }));
-
-    return [...orderedItems, ...manuallySold];
-  }, [orders, sarees, soldCodes]);
-
-  function groupByType(items) {
-    return items.reduce((groups, saree) => {
-      const key = `${saree.category} / ${saree.type}`;
-      groups[key] = groups[key] || [];
-      groups[key].push(saree);
-      return groups;
-    }, {});
-  }
-
-  const groupedSarees = useMemo(() => groupByType(availableSarees), [availableSarees]);
-
-  const typeCounts = useMemo(() => {
-    return sarees.reduce((counts, saree) => {
-      const key = `${saree.category} / ${saree.type}`;
-      counts[key] = (counts[key] || 0) + 1;
-      return counts;
-    }, {});
-  }, [sarees]);
-
-  function updateField(event) {
-    const { name, value, type, checked } = event.target;
-    if (name === "category") {
-      const nextType = value === "Sahanvi Vintage" ? "Sahanvi Vintage" : menus[value]?.[0] || "";
-      setForm((current) => ({ ...current, category: value, type: nextType }));
-      return;
-    }
-    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
-  }
-
-  function toggleStockDetail(name, option) {
-    setForm((current) => {
-      const selected = toArray(current[name]);
-      const next = selected.includes(option)
-        ? selected.filter((value) => value !== option)
-        : [...selected, option];
-
-      return { ...current, [name]: next };
-    });
-  }
-
-  function toggleExploreOrder(key) {
-    setExpandedOrderId((current) => (current === key ? "" : key));
-    setDispatchForm({ courierName: "", trackingNumber: "" });
-    setDispatchStatusMessage("");
-  }
-
-  async function markDispatched(orderMongoId) {
-    if (!orderMongoId) {
-      setDispatchStatusMessage("This order hasn't synced from the server yet — refresh and try again.");
-      return;
-    }
-    if (!dispatchForm.courierName.trim() || !dispatchForm.trackingNumber.trim()) {
-      setDispatchStatusMessage("Courier name and tracking number are both required.");
-      return;
-    }
-
-    setDispatching(true);
-    setDispatchStatusMessage("");
+  async function act(path, body, method = "POST", success) {
     try {
-      const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-      const response = await fetch(apiUrl(`/api/payments/orders/${orderMongoId}/dispatch`), {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${adminSession?.token}`
-        },
-        body: JSON.stringify(dispatchForm)
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setDispatchStatusMessage(data.error || "Unable to mark this order as dispatched.");
-        setDispatching(false);
-        return;
-      }
-
-      setOrders((current) => current.map((order) => (order._id === orderMongoId ? normalizeOrder(data.order) : order)));
-      setDispatchStatusMessage("Order marked as dispatched. The customer has been emailed the tracking details.");
-    } catch {
-      setDispatchStatusMessage("Unable to connect. Please try again.");
-    } finally {
-      setDispatching(false);
+      const result = await api(path, { method, body });
+      setMessage(success || result.message || "Saved.");
+      await load();
+      return true;
+    } catch (problem) {
+      setMessage(problem.message);
+      return false;
     }
   }
 
-  async function uploadTestimonial(event) {
-    event.preventDefault();
-    if (!testimonialFile) {
-      setTestimonialStatus("Please choose an image to upload.");
-      return;
-    }
+  if (error) return <div className="sv-empty"><h1>Admin did not load</h1><p>{error}</p><button type="button" className="sv-btn" onClick={load}>Try again</button></div>;
+  if (!data) return <div className="sv-empty" aria-busy="true"><p>Loading admin…</p></div>;
 
-    setTestimonialUploading(true);
-    setTestimonialStatus("");
+  const parts = data.orders.flatMap((order) => order.fulfilments.map((part) => ({ ...part, parent: order })));
+  const refundOpen = (part) => part.returnRequest?.status === "approved" && ["", "failed"].includes(part.refund?.state || "");
+  const payouts = parts.filter((part) => part.vendor);
+  const ready = payouts.filter((part) => ["requested", "failed"].includes(part.payoutState));
+  const needsAction = data.orders.filter((order) => order.paymentStatus !== "paid" || order.fulfilments.some((part) => (!part.vendor && part.status === "to_dispatch") || part.returnRequest?.status === "requested" || refundOpen(part)) || (!order.fulfilments.length && order.dispatchStatus !== "dispatched"));
+  const toReview = data.sarees.filter((saree) => saree.reviewStatus === "pending");
+  const applied = data.sellers.filter((seller) => seller.status === "pending");
+  const shown = data.sarees.filter((saree) => [saree.name, saree.code, saree.type, saree.vendor?.shopName].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a, b) => (b.reviewStatus === "pending") - (a.reviewStatus === "pending"));
+  const total = (list, value) => list.reduce((sum, item) => sum + value(item), 0);
+
+  async function saveSaree(form) {
+    await api("/api/sarees", { method: form._id ? "PUT" : "POST", body: form });
+    setEditing(null);
+    setMessage("Saree saved.");
+    load();
+  }
+
+  async function showBank(seller) {
     try {
-      const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-      const formData = new FormData();
-      formData.append("image", testimonialFile);
-      formData.append("caption", testimonialCaption);
-
-      const response = await fetch(apiUrl("/api/testimonials"), {
-        method: "POST",
-        headers: { Authorization: `Bearer ${adminSession?.token}` },
-        body: formData
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        setTestimonialStatus(data.message || "Unable to upload this image.");
-        setTestimonialUploading(false);
-        return;
-      }
-
-      setTestimonials((current) => [...current, data]);
-      setTestimonialFile(null);
-      setTestimonialCaption("");
-      event.target.reset();
-      setTestimonialStatus("Photo added to Client Diaries.");
-    } catch {
-      setTestimonialStatus("Unable to connect. Please try again.");
-    } finally {
-      setTestimonialUploading(false);
+      setBank({ id: seller._id, ...(await api(`/api/admin/vendors/${seller._id}/bank`)) });
+    } catch (problem) {
+      setMessage(problem.message);
     }
   }
 
-  async function removeTestimonial(id) {
-    if (!window.confirm("Remove this photo from Client Diaries?")) return;
-
-    try {
-      const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-      const response = await fetch(apiUrl(`/api/testimonials/${id}`), {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${adminSession?.token}` }
-      });
-      if (!response.ok) return;
-      setTestimonials((current) => current.filter((item) => item._id !== id));
-    } catch {
-      setTestimonialStatus("Unable to remove this photo right now.");
-    }
+  async function saveBands(seller, commissionBands) {
+    const saved = seller
+      ? await act(`/api/admin/vendors/${seller._id}`, { commissionBands }, "PATCH", `Commission saved for ${seller.shopName}. It applies to new orders.`)
+      : await act("/api/admin/commission", { bands: commissionBands }, "PUT", "Standard commission saved. It applies to new orders.");
+    if (saved) setBandsFor("");
   }
 
-  async function uploadSareeImage(field, label, file) {
-    if (!file) return;
-
-    setImageUploading((current) => ({ ...current, [field]: true }));
-    setImageErrors((current) => ({ ...current, [field]: "" }));
-    setImageStage((current) => ({ ...current, [field]: "compressing" }));
-    try {
-      const compressedFile = await compressImage(file, { maxSizeMB: 5 });
-      setImageStage((current) => ({ ...current, [field]: "uploading" }));
-
-      const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-      const formData = new FormData();
-      formData.append("image", compressedFile);
-
-      const response = await fetch(apiUrl("/api/sarees/upload-image"), {
-        method: "POST",
-        headers: adminSession?.token ? { Authorization: `Bearer ${adminSession.token}` } : undefined,
-        body: formData
-      });
-
-      if (response.status === 401) {
-        setImageErrors((current) => ({ ...current, [field]: "Your admin session expired. Please sign in again." }));
-        localStorage.removeItem("sahanvi-admin-session");
-        window.location.href = "/admin/login";
-        return;
-      }
-
-      const data = await response.json().catch(() => null);
-      if (!response.ok) {
-        setImageErrors((current) => ({ ...current, [field]: data?.message || `Unable to upload the ${label}.` }));
-        return;
-      }
-
-      setForm((current) => ({ ...current, [field]: data.url }));
-    } catch {
-      setImageErrors((current) => ({ ...current, [field]: "Unable to connect. Please try again." }));
-    } finally {
-      setImageUploading((current) => ({ ...current, [field]: false }));
-    }
+  function sendBack(saree) {
+    const reviewNote = window.prompt("What should the seller change?");
+    if (reviewNote) act(`/api/admin/sarees/${saree._id}`, { reviewStatus: "rejected", reviewNote }, "PATCH", "Sent back to the seller.");
   }
 
-  async function submit(event) {
-    event.preventDefault();
-    if (Object.values(imageUploading).some(Boolean)) {
-      setStatus("Please wait for the images to finish uploading.");
-      return;
-    }
-    if (!form.imageUrl) {
-      setStatus("Please upload the main saree image before saving.");
-      mainImageInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-      mainImageInputRef.current?.focus();
-      return;
-    }
-    const nextSaree = {
-      ...form,
-      id: editingId || `SR-${Date.now()}`,
-      uploadedAt: editingId ? sarees.find((item) => item.id === editingId)?.uploadedAt : new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
-    const adminSession = JSON.parse(localStorage.getItem("sahanvi-admin-session") || "null");
-    let savedSaree = normalizeSaree(nextSaree);
-
-    try {
-      const formData = new FormData();
-      Object.entries(nextSaree).forEach(([key, value]) => {
-        formData.append(key, Array.isArray(value) ? JSON.stringify(value) : value);
-      });
-      const response = await fetch(apiUrl("/api/sarees"), {
-        method: editingId ? "PUT" : "POST",
-        headers: adminSession?.token ? { Authorization: `Bearer ${adminSession.token}` } : undefined,
-        body: formData
-      });
-
-      if (response.status === 401) {
-        setStatus("Your admin session expired. Please sign in again.");
-        localStorage.removeItem("sahanvi-admin-session");
-        window.location.href = "/admin/login";
-        return;
-      }
-
-      if (response.ok) {
-        savedSaree = normalizeSaree(await response.json());
-      } else {
-        setStatus("Could not save to the server. Please try again.");
-        return;
-      }
-    } catch {
-      setStatus("Could not reach the server. Please try again.");
-      return;
-    }
-
-    const nextSarees = editingId
-      ? sarees.map((item) => (item.id === editingId ? savedSaree : item))
-      : [savedSaree, ...sarees];
-
-    setSarees(nextSarees);
-    localStorage.setItem("sahanvi-admin-sarees", JSON.stringify(nextSarees));
-    setStatus(editingId ? "Saree details updated." : "Saree uploaded and listed in admin.");
-    setActiveTab("available");
-    setEditingId("");
-    setForm(emptyForm);
+  function setStatus(seller, status) {
+    const statusNote = status === "approved" ? "" : window.prompt(`Reason the seller will see (${status}):`);
+    if (statusNote || status === "approved") act(`/api/admin/vendors/${seller._id}`, { status, statusNote }, "PATCH", `${seller.shopName} is now ${status}.`);
   }
 
-  function editSaree(saree) {
-    const normalized = normalizeSaree(saree);
-    setEditingId(normalized.id);
-    setForm({
-      category: normalized.category,
-      type: normalized.type,
-      name: normalized.name,
-      code: normalized.code,
-      price: normalized.price,
-      stock: normalized.stock ?? 1,
-      imageUrl: normalized.imageUrl,
-      palluImageUrl: normalized.palluImageUrl,
-      borderImageUrl: normalized.borderImageUrl,
-      bodyImageUrl: normalized.bodyImageUrl,
-      description: normalized.description,
-      fabric: normalized.fabric,
-      style: normalized.style,
-      zariType: normalized.zariType,
-      occasion: normalized.occasion,
-      length: normalized.length,
-      blouseStatus: normalized.blouseStatus,
-      vendorId: normalized.vendorId,
-      vendorName: normalized.vendorName,
-      fallPico: normalized.fallPico,
-      customBlouseStitching: normalized.customBlouseStitching,
-      material: normalized.material,
-      design: normalized.design,
-      border: normalized.border,
-      blouse: normalized.blouse,
-      zariColour: normalized.zariColour,
-      weave: normalized.weave,
-      palluColour: normalized.palluColour,
-      availability: normalized.availability || "available"
-    });
-    setActiveTab("upload");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function removeSaree(id) {
-    const nextSarees = sarees.filter((item) => item.id !== id);
-    setSarees(nextSarees);
-    localStorage.setItem("sahanvi-admin-sarees", JSON.stringify(nextSarees));
-    if (editingId === id) {
-      setEditingId("");
-      setForm(emptyForm);
-    }
-  }
+  const bankDetails = (seller) =>
+    bank?.id === seller._id ? (
+      <div className="sv-note">
+        {bank.pan ? <>PAN <b>{bank.pan}</b>, {seller.application?.panName}<br /></> : null}
+        {bank.panCard ? <><a className="sv-link" href={bank.panCard} target="_blank" rel="noopener noreferrer">Open PAN card photo</a><br /></> : null}
+        {bank.bankProof ? <><a className="sv-link" href={bank.bankProof} target="_blank" rel="noopener noreferrer">Open cheque or passbook photo</a><br /></> : null}
+        <b>{bank.accountHolder}</b><br />Account {bank.accountNumber}<br />IFSC {bank.ifsc}<br />
+        {bank.verified ? "Verified" : <button type="button" className="sv-btn" onClick={async () => { if (await act(`/api/admin/vendors/${seller._id}/bank/verify`, { updatedAt: bank.updatedAt }, "POST", "Bank account verified.")) setBank(null); }}>I have checked this account</button>}
+      </div>
+    ) : <button type="button" className="sv-link" onClick={() => showBank(seller)}>Show PAN and bank details</button>;
 
   return (
-    <div className="next-page">
-      <Header />
-      {!authReady ? (
-        <section className="admin-denied">
-          <h1>Checking Admin Access</h1>
-          <p>Please wait while we load the admin panel.</p>
-        </section>
-      ) : !allowed ? (
-        <section className="admin-denied">
-          <h1>Admin Sign In Required</h1>
-          <p>Please sign in with an approved admin account to manage sarees.</p>
-          <a className="hero-button" href="/login">Sign In</a>
-        </section>
-      ) : (
-        <main className="admin-page">
-          <section className="admin-hero">
-            <p className="eyebrow">Sahanvi Admin</p>
-            <h1>Manage saree uploads, stock visibility, orders, and selling information.</h1>
-          </section>
+    <Dashboard name="Sahanvi" role="Admin" active={section} message={message}
+      sections={[["orders", "Orders", needsAction.length], ["payouts", "Seller payouts", ready.length], ["sarees", "Sarees", toReview.length], ["sellers", "Sellers", applied.length], ["messages", "Messages"], ["diaries", "Client diaries"]]}>
 
-          <section className="admin-metrics" aria-label="Admin summary">
-            <article><span>{stats.uploaded}</span><p>Sarees uploaded</p></article>
-            <article><span>{stats.orders}</span><p>Orders placed</p></article>
-            <article><span>{stats.sold}</span><p>Sarees selling</p></article>
-            <article><span>₹{stats.revenue.toLocaleString("en-IN")}</span><p>Order value</p></article>
-            <article><span>{stats.returns}</span><p>Return requests</p></article>
-          </section>
-
-          <nav className="admin-tabs" aria-label="Admin panel sections">
-            {[
-              ["upload", "Upload"],
-              ["sold", "Sold Out"],
-              ["available", "Available Stock"],
-              ["inquiries", "Inquiries"],
-              ["customers", "Client Diaries"]
-            ].map(([key, label]) => (
-              <button
-                aria-pressed={activeTab === key}
-                className={activeTab === key ? "active" : ""}
-                key={key}
-                type="button"
-                onClick={() => setActiveTab(key)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-
-          {activeTab === "upload" ? <section className="admin-panel">
-            <form className="admin-form" onSubmit={submit}>
-              <h2>{editingId ? "Edit Saree" : "Upload Saree"}</h2>
-              <div className="form-grid">
-                <label>
-                  <span>Category</span>
-                  <select name="category" value={form.category} onChange={updateField}>
-                    <option>Heritage Sarees</option>
-                    <option>Signature Sarees</option>
-                    <option>Sarees</option>
-                    <option>Sahanvi Vintage</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Saree Type</span>
-                  <select name="type" value={form.type} onChange={updateField} required>
-                    {typeOptions.map((type) => <option key={type}>{type}</option>)}
-                  </select>
-                </label>
-                <label><span>Saree Name</span><input name="name" value={form.name} onChange={updateField} required /></label>
-                <label><span>Code</span><input name="code" value={form.code} onChange={updateField} placeholder="S123456" required /></label>
-                <label><span>Price</span><input name="price" value={form.price} onChange={updateField} placeholder="21020" required /></label>
-                <label><span>Stock</span><input name="stock" type="number" min="0" value={form.stock} onChange={updateField} required /></label>
-                {[
-                  ["imageUrl", "Main Saree Image", true],
-                  ["palluImageUrl", "Pallu Close-up", false],
-                  ["borderImageUrl", "Border Close-up", false],
-                  ["bodyImageUrl", "Body Close-up", false]
-                ].map(([field, label, isRequired]) => (
-                  <label className="admin-image-field" key={field}>
-                    <span>{label}{isRequired ? <em> (required)</em> : null}</span>
-                    <input
-                      ref={field === "imageUrl" ? mainImageInputRef : undefined}
-                      type="file"
-                      accept="image/*"
-                      onChange={(event) => uploadSareeImage(field, label, event.target.files?.[0])}
-                    />
-                    {imageUploading[field] ? (
-                      <small>{imageStage[field] === "compressing" ? "Compressing image…" : "Uploading to Cloudinary…"}</small>
-                    ) : null}
-                    {imageErrors[field] ? <small className="admin-image-error">{imageErrors[field]}</small> : null}
-                    {form[field] ? (
-                      <img className="admin-image-preview" src={form[field]} alt={`${label} preview`} />
-                    ) : null}
-                  </label>
-                ))}
-                <label><span>Fabric</span><input name="fabric" value={form.fabric} onChange={updateField} placeholder="Silk, Cotton, Organza" /></label>
-                <label><span>Weave / Style</span><input name="style" value={form.style} onChange={updateField} placeholder="Banarasi, Kanjeevaram, Chikankari" /></label>
-                <label><span>Zari Type</span><input name="zariType" value={form.zariType} onChange={updateField} placeholder="Pure Gold, Tested, Silver" /></label>
-                <label><span>Occasion</span><input name="occasion" value={form.occasion} onChange={updateField} placeholder="Bridal, Casual, Festive" /></label>
-                <label>
-                  <span>Length</span>
-                  <select name="length" value={form.length} onChange={updateField}>
-                    <option>5.5 meters</option>
-                    <option>6.3 meters with blouse</option>
-                    <option>Custom length</option>
-                  </select>
-                </label>
-                <label>
-                  <span>Blouse Status</span>
-                  <select name="blouseStatus" value={form.blouseStatus} onChange={updateField}>
-                    <option>Unstitched</option>
-                    <option>Stitched</option>
-                    <option>No Blouse</option>
-                  </select>
-                </label>
-                <label><span>Vendor / Artisan ID</span><input name="vendorId" value={form.vendorId} onChange={updateField} placeholder="Cluster or vendor ID" /></label>
-                <label><span>Vendor / Artisan Name</span><input name="vendorName" value={form.vendorName} onChange={updateField} placeholder="Weaver cluster or vendor name" /></label>
-                <label>
-                  <span>Availability</span>
-                  <select name="availability" value={form.availability} onChange={updateField}>
-                    <option value="available">Available - show to customers</option>
-                    <option value="sold">Sold - hide from list</option>
-                    <option value="hidden">Hidden - do not show</option>
-                  </select>
-                </label>
-              </div>
-              <div className="admin-service-options">
-                <label>
-                  <input type="checkbox" name="fallPico" checked={form.fallPico} onChange={updateField} />
-                  <span>Saree Fall & Edging (Pico) available</span>
-                </label>
-                <label>
-                  <input type="checkbox" name="customBlouseStitching" checked={form.customBlouseStitching} onChange={updateField} />
-                  <span>Custom blouse stitching available</span>
-                </label>
-              </div>
-              <div className="admin-stock-details">
-                <div>
-                  <h3>Stock Filter Details</h3>
-                  <p>Add only the details available for this saree. Customer filter sections stay hidden until uploaded stock has values here.</p>
+      {section === "orders" ? (
+        <>
+          <h1>Orders</h1>
+          <dl className="sv-figures">
+            <div><dt>Orders</dt><dd>{data.orders.length}</dd></div>
+            <div><dt>Collected from customers</dt><dd>{money(total(data.orders, (order) => order.total || order.subtotal))}</dd></div>
+            <div><dt>Commission earned</dt><dd>{money(total(payouts.filter((part) => part.payoutState !== "cancelled"), (part) => part.commission))}</dd></div>
+          </dl>
+          {!data.orders.length ? <div className="sv-empty"><h2>No orders yet</h2></div> : data.orders.map((order) => (
+            <article className="sv-job" key={order._id}>
+              <header><h2>{order.orderNumber || order.razorpayOrderId}</h2><span>{day(order.createdAt)}</span><b>{money(order.total || order.subtotal)}</b>{order.paymentStatus !== "paid" ? <Pill value={order.paymentStatus} /> : null}</header>
+              <p>{order.customerName}, <a href={`tel:${order.customerPhone}`}>{order.customerPhone}</a>, {order.address}</p>
+              {order.paymentStatus === "needs_refund" ? <p className="sv-note">The saree was sold before this payment arrived. Refund payment <b>{order.razorpayPaymentId}</b> in your Razorpay dashboard.</p> : null}
+              {order.fulfilments.map((part) => (
+                <div className="sv-part" key={part._id}>
+                  <div className="sv-row"><b>{part.vendor?.shopName || "Sahanvi stock"}</b><Pill value={part.status} /></div>
+                  {part.items.map((item) => <div className="sv-mini" key={item.code}><img src={imageSrc(item.image)} alt="" /><div><b>{item.name}</b><span>{item.code}, quantity {item.quantity}</span></div><b>{money(item.unitPrice * item.quantity)}</b></div>)}
+                  {part.trackingNumber ? <p>{part.courierName}, tracking number <b>{part.trackingNumber}</b></p> : null}
+                  {part.status === "to_dispatch" && !part.vendor ? <DispatchForm onSubmit={(body) => act(`/api/admin/fulfilments/${part._id}/dispatch`, body)} /> : null}
+                  {part.status === "dispatched" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => window.confirm("Have you checked with the courier that this was delivered? This starts the seller's payout.") && act(`/api/admin/fulfilments/${part._id}/delivered`)}>Mark as delivered</button> : null}
+                  {part.returnRequest?.status ? (
+                    <div className="sv-note"><b>Return {part.returnRequest.status}: {part.returnRequest.reasonType}</b><br />{part.returnRequest.reason}
+                      {part.returnRequest.status === "requested" ? <div className="sv-row"><button type="button" className="sv-btn" onClick={() => window.confirm("Approve this return? The seller will not be paid for it, and you then refund the customer.") && act(`/api/admin/fulfilments/${part._id}/return`, { decision: "approved" })}>Approve return</button><button type="button" className="sv-link" onClick={() => { const note = window.prompt("Reason the customer will see:"); if (note) act(`/api/admin/fulfilments/${part._id}/return`, { decision: "rejected", note }); }}>Reject</button></div> : null}
+                      {part.refund?.dueBy && !part.refund.refundedAt && part.returnRequest.status !== "rejected" ? <p className={new Date(part.refund.dueBy) < new Date() ? "sv-error" : ""}><b>Refund by {day(part.refund.dueBy)}</b></p> : null}
+                      {part.refund?.error ? <p className="sv-error">{part.refund.error}</p> : null}
+                      {refundOpen(part) ? <div><button type="button" className="sv-btn" onClick={() => window.confirm(`Refund ${money(part.subtotal + part.gst)} to ${order.customerName} now? Check that the saree has come back to you.`) && act(`/api/admin/fulfilments/${part._id}/refund`)}>Refund {money(part.subtotal + part.gst)}</button></div> : null}
+                      {["sending", "sent"].includes(part.refund?.state) ? <p>Refund is being sent.</p> : null}
+                      {part.refund?.refundedAt ? <p>Refunded {money(part.subtotal + part.gst)} on {day(part.refund.refundedAt)}, {part.refund.refundId}</p> : null}
+                    </div>
+                  ) : null}
                 </div>
-                <div className="admin-option-grid">
-                  {stockDetailFields.map(([name, label, options]) => {
-                    const selectedCount = toArray(form[name]).length;
-                    return (
-                      <details className="admin-option-group" key={name}>
-                        <summary>
-                          <span>{label}</span>
-                          {selectedCount > 0 ? <span className="admin-option-count">{selectedCount}</span> : null}
-                        </summary>
-                        <div>
-                          {options.map((option) => (
-                            <label key={option}>
-                              <input
-                                type="checkbox"
-                                checked={toArray(form[name]).includes(option)}
-                                onChange={() => toggleStockDetail(name, option)}
-                              />
-                              <span>{option}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </details>
-                    );
-                  })}
-                </div>
-              </div>
-              <label><span>Description</span><textarea name="description" rows="4" value={form.description} onChange={updateField}></textarea></label>
-              <div className="admin-form-actions">
-                <button className="checkout-primary" type="submit" disabled={Object.values(imageUploading).some(Boolean)}>
-                  {Object.values(imageUploading).some(Boolean) ? "Uploading images…" : editingId ? "Update Saree" : "Upload Saree"}
-                </button>
-                {editingId ? <button type="button" onClick={() => { setEditingId(""); setForm(emptyForm); }}>Cancel Edit</button> : null}
-              </div>
-              <p className="admin-status">{status}</p>
-            </form>
+              ))}
+              {!order.fulfilments.length && order.paymentStatus === "paid" ? (
+                <div className="sv-part">{order.items.map((item) => <div className="sv-mini" key={item.code || item.name}><img src={imageSrc(item.image)} alt="" /><div><b>{item.name}</b><span>{item.code}</span></div><b>{item.price}</b></div>)}
+                  {order.dispatchStatus === "dispatched" ? <p>{order.courierName}, tracking number <b>{order.trackingNumber}</b></p> : <DispatchForm onSubmit={(body) => act(`/api/admin/orders/${order._id}/dispatch`, body)} />}</div>
+              ) : null}
+            </article>
+          ))}
+        </>
+      ) : null}
 
-            <aside className="admin-preview">
-              <h2>Saree Types Added</h2>
-              <div className="admin-type-list">
-                {Object.entries(menus).map(([category, types]) => (
-                  <div key={category}>
-                    <h3>{category}</h3>
-                    <ul>
-                      {types.map((type) => (
-                        <li key={type}>
-                          <span>{type}</span>
-                          <strong>{typeCounts[`${category} / ${type}`] || 0}</strong>
-                        </li>
-                      ))}
-                    </ul>
+      {section === "payouts" ? (
+        <>
+          <h1>Seller payouts</h1>
+          <p>Sellers withdraw their money after delivery and the 1-day return period. Sellers with a Razorpay account ID are paid at once. Pay the others from your bank and enter the UTR number here.</p>
+          <dl className="sv-figures">
+            <div><dt>Withdrawals to pay</dt><dd>{money(total(ready, (part) => part.vendorAmount))}</dd></div>
+            <div><dt>Not withdrawn yet</dt><dd>{money(total(payouts.filter((part) => ["awaiting_dispatch", "awaiting_delivery", "return_window", "on_hold", "ready", "sending"].includes(part.payoutState)), (part) => part.vendorAmount))}</dd></div>
+            <div><dt>Paid</dt><dd>{money(total(payouts.filter((part) => part.payoutState === "paid"), (part) => part.vendorAmount))}</dd></div>
+          </dl>
+          {!payouts.length ? <div className="sv-empty"><p>Payouts appear here when a seller's saree is bought.</p></div> : [...ready, ...payouts.filter((part) => !ready.includes(part))].map((part) => (
+            <article className="sv-job" key={part._id}>
+              <header><h2>{part.vendor.shopName}</h2><span>{part.orderNumber}</span><Pill value={part.payoutState} /></header>
+              <div className="sv-job-body">
+                <div><h3>Pay seller</h3><p className="sv-amount">{money(part.vendorAmount)}</p></div>
+                <div><h3>How it is worked out</h3><p>Sale {money(part.subtotal)}<br />Commission ({[...new Set(part.items.map((item) => `${item.commissionRate}%`))].join(", ")}): {money(part.commission)}<br />GST, passed to seller: {money(part.gst)}</p></div>
+                <div><h3>Bank</h3>{part.vendor.bank?.last4 ? <><p>Account ending {part.vendor.bank.last4} <Pill value={part.vendor.bank.verified ? "approved" : "pending"} label={part.vendor.bank.verified ? "Verified" : "Not verified"} /></p>{ready.includes(part) ? bankDetails(part.vendor) : null}</> : <p>Not added yet</p>}</div>
+              </div>
+              {part.payoutState === "failed" ? <p className="sv-note">{part.payout.error}</p> : null}
+              {ready.includes(part) && part.vendor.bank?.verified && part.vendor.routeAccountId ? <div><button type="button" className="sv-btn" onClick={() => window.confirm(`Send ${money(part.vendorAmount)} to ${part.vendor.shopName} through Razorpay now? Check that you have not already paid this from your bank.`) && act(`/api/admin/fulfilments/${part._id}/send-payout`)}>{part.payoutState === "failed" ? "Try again" : "Pay through Razorpay"}</button></div> : null}
+              {ready.includes(part) && part.vendor.bank?.verified ? (
+                <form className="sv-inline" onSubmit={(event) => { event.preventDefault(); const { reference } = Object.fromEntries(new FormData(event.currentTarget)); if (window.confirm(`Record ${money(part.vendorAmount)} as paid to ${part.vendor.shopName}? This cannot be undone.`)) act(`/api/admin/fulfilments/${part._id}/payout`, { reference }); }}>
+                  <label>Bank transfer reference (UTR)<input name="reference" required /></label><button className="sv-btn" type="submit">Record payment</button>
+                </form>
+              ) : null}
+              {part.payout?.paidAt ? <p>Paid {day(part.payout.paidAt)}, reference {part.payout.reference}, account ending {part.payout.accountLast4}</p> : null}
+            </article>
+          ))}
+        </>
+      ) : null}
+
+      {section === "sarees" ? (
+        editing ? (
+          <><h1>{editing._id ? "Edit saree" : "Add a saree"}</h1><SareeForm key={editing._id || "new"} isAdmin saree={editing} uploadPath="/api/sarees/upload-image" onSave={saveSaree} onCancel={() => setEditing(null)} /></>
+        ) : (
+          <>
+            <div className="sv-heading"><h1>Sarees</h1><button type="button" className="sv-btn" onClick={() => setEditing({})}>Add a saree</button></div>
+            <input className="sv-find" type="search" placeholder="Find by name, code, type or seller" aria-label="Find a saree" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <div className="sv-stock">
+              {shown.map((saree) => (
+                <article key={saree._id}>
+                  <img src={imageSrc(saree.imageUrl)} alt="" />
+                  <div><b>{saree.name}</b><span>{saree.code}, {saree.type}</span><span>{saree.vendor?.shopName || "Sahanvi stock"}</span></div>
+                  <Pill {...(saree.reviewStatus && saree.reviewStatus !== "approved" ? { value: saree.reviewStatus } : saree.availability !== "available" ? { value: saree.availability } : saree.stock < 1 ? { value: "sold out" } : { value: "live", label: "On sale" })} />
+                  <span>{money(saree.price)}, {saree.stock} in stock</span>
+                  <div className="sv-row">
+                    {saree.reviewStatus === "pending" ? <><button type="button" className="sv-btn" onClick={() => act(`/api/admin/sarees/${saree._id}`, { reviewStatus: "approved" }, "PATCH", "Approved and on sale.")}>Approve</button><button type="button" className="sv-link" onClick={() => sendBack(saree)}>Send back</button></> : null}
+                    <button type="button" className="sv-link" onClick={() => setEditing(saree)}>{saree.reviewStatus === "pending" ? "View" : "Edit"}</button>
+                    <button type="button" className="sv-link" onClick={() => act(`/api/admin/sarees/${saree._id}`, { availability: saree.availability === "available" ? "hidden" : "available" }, "PATCH")}>{saree.availability === "available" ? "Hide" : "Show"}</button>
                   </div>
-                ))}
-                <div>
-                  <h3>Sahanvi Vintage</h3>
-                  <ul>
-                    <li>
-                      <span>Sahanvi Vintage</span>
-                      <strong>{typeCounts["Sahanvi Vintage / Sahanvi Vintage"] || 0}</strong>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </aside>
-          </section> : null}
-
-          {activeTab === "available" ? <section className="admin-inventory">
-            <div className="admin-section-heading">
-              <h2>Available Stock</h2>
-              <p>{availableSarees.length} saree(s) currently available, grouped by category and saree type.</p>
-            </div>
-            {!availableSarees.length ? (
-              <div className="admin-empty">No sarees uploaded yet. Add the first saree using the form above.</div>
-            ) : Object.entries(groupedSarees).map(([group, items]) => (
-              <div className="admin-inventory-group" key={group}>
-                <h3>{group} <span>{items.length}</span></h3>
-                <div className="admin-saree-table">
-                  {items.map((saree) => (
-                    <article className="admin-saree-row" key={saree.id}>
-                      <img src={saree.imageUrl} alt={saree.name} />
-                      <div>
-                        <strong>{saree.name}</strong>
-                        <p>{saree.code} · ₹{priceNumber(saree.price).toLocaleString("en-IN")}</p>
-                        <small>Stock: {saree.stock ?? 1} · Fabric: {saree.fabric || "Not added"} · Blouse: {saree.blouseStatus || "Not added"}</small>
-                        <small>Vendor: {saree.vendorName || saree.vendorId || "Not linked"}</small>
-                        <small>{saree.description || "No description added"}</small>
-                        <small>Availability: {saree.availability || "available"}</small>
-                      </div>
-                      <div className="admin-row-actions">
-                        <button type="button" onClick={() => editSaree(saree)}>Edit</button>
-                        <button type="button" onClick={() => removeSaree(saree.id)}>Remove</button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </section> : null}
-
-          {activeTab === "sold" ? <section className="admin-orders">
-            <div className="admin-section-heading">
-              <h2>Sold Out</h2>
-              <p>{soldItems.length} sold saree(s) from customer orders.</p>
-            </div>
-            {!soldItems.length ? (
-              <div className="admin-empty">No sold sarees yet. Sold items will appear here after customers place orders.</div>
-            ) : soldItems.map((item, index) => (
-              <article className="admin-order-card" key={`${item.orderId}-${item.code || index}`}>
-                {item.image ? <img src={item.image} alt={item.name || "Sold saree"} /> : null}
-                <div>
-                  <h3>{item.name || "Sahanvi Saree"}</h3>
-                  <p>{item.code || item.orderId} · Order {item.orderId}</p>
-                  <p>{item.customer?.name} · {item.customer?.phone}</p>
-                  <p>{item.delivery?.address}</p>
-                </div>
-                <div>
-                  <strong>{item.status}</strong>
-                  <span>Sold</span>
-                  <span>₹{priceNumber(item.price).toLocaleString("en-IN")}</span>
-                </div>
-              </article>
-            ))}
-          </section> : null}
-
-          {activeTab === "inquiries" ? <section className="admin-orders">
-            <div className="admin-section-heading">
-              <h2>Customer Inquiries</h2>
-              <p>{inquiries.length} message{inquiries.length === 1 ? "" : "s"} submitted from the website.</p>
-            </div>
-            {!inquiries.length ? (
-              <div className="admin-empty">No customer inquiries yet.</div>
-            ) : inquiries.map((inquiry) => (
-              <article className="admin-order-card" key={inquiry.id}>
-                <div>
-                  <h3>{inquiry.subject}</h3>
-                  <p>{inquiry.name} · {inquiry.phone}</p>
-                  <p>{inquiry.email}</p>
-                  <p>{inquiry.message}</p>
-                </div>
-                <div>
-                  <strong>{inquiry.status}</strong>
-                  <span>{new Date(inquiry.createdAt).toLocaleDateString("en-IN")}</span>
-                </div>
-              </article>
-            ))}
-          </section> : null}
-
-          {activeTab === "customers" ? <section className="admin-orders admin-testimonials">
-            <div className="admin-section-heading">
-              <h2>Client Diaries</h2>
-              <p>Photos shown in the "Client Diaries" section on the home page.</p>
-            </div>
-
-            <form className="admin-testimonial-form" onSubmit={uploadTestimonial}>
-              <label>
-                <span>Photo</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(event) => setTestimonialFile(event.target.files?.[0] || null)}
-                  required
-                />
-              </label>
-              <label>
-                <span>Caption <small>(optional)</small></span>
-                <input
-                  value={testimonialCaption}
-                  onChange={(event) => setTestimonialCaption(event.target.value)}
-                  placeholder="e.g. A Sahanvi client in a Gadwal saree"
-                />
-              </label>
-              <button className="checkout-primary" type="submit" disabled={testimonialUploading}>
-                {testimonialUploading ? "Uploading…" : "Add Photo"}
-              </button>
-              {testimonialStatus ? <p className="admin-status">{testimonialStatus}</p> : null}
-            </form>
-
-            <div className="admin-testimonial-grid">
-              {!testimonials.length ? (
-                <div className="admin-empty">No photos added yet. Upload one above to show it on the home page.</div>
-              ) : testimonials.map((item) => (
-                <article className="admin-testimonial-card" key={item._id}>
-                  <img src={resolveImageUrl(item.imageUrl)} alt={item.caption || "Happy customer"} />
-                  {item.caption ? <p>{item.caption}</p> : null}
-                  <button type="button" onClick={() => removeTestimonial(item._id)}>Remove</button>
                 </article>
               ))}
             </div>
-          </section> : null}
-        </main>
-      )}
-    </div>
+            {!shown.length ? <div className="sv-empty"><p>{query ? "No saree matches that." : "No sarees yet."}</p></div> : null}
+          </>
+        )
+      ) : null}
+
+      {section === "sellers" ? (
+        <>
+          <h1>Sellers</h1>
+          <section className="sv-job">
+            <header><h2>Standard commission, by saree price</h2>{bandsFor !== "standard" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => setBandsFor("standard")}>Change</button> : null}</header>
+            {bandsFor === "standard" ? <BandEditor bands={data.commission} onSave={(bands) => saveBands(null, bands)} onCancel={() => setBandsFor("")} /> : <BandList bands={data.commission} />}
+            <p>Used for every seller unless you set a different commission for them below.</p>
+          </section>
+          {!data.sellers.length ? <div className="sv-empty"><h2>No sellers yet</h2><p>Share your page sahanvi.com/sell with weavers. Their applications arrive here.</p></div> : [...applied, ...data.sellers.filter((seller) => seller.status !== "pending")].map((seller) => (
+            <article className="sv-job" key={seller._id}>
+              <header><h2>{seller.shopName}</h2><span>Applied {day(seller.createdAt)}</span><Pill value={seller.status} label={seller.status === "rejected" ? "Rejected" : undefined} /></header>
+              <div className="sv-job-body">
+                <div><h3>Contact</h3><p>{seller.contactName}<br /><a href={`tel:${seller.phone}`}>{seller.phone}</a><br />{seller.user?.email}</p></div>
+                <div><h3>Craft and pickup</h3><p>{seller.craft || "Craft not given"}<br />{seller.pickupAddress.line}, {seller.pickupAddress.city}, {seller.pickupAddress.state} {seller.pickupAddress.pincode}<br />GSTIN: {seller.gstin || "none"}</p></div>
+                <div><h3>PAN and bank</h3>{seller.application?.panLast4 ? <p>PAN ending {seller.application.panLast4}</p> : null}{seller.bank?.last4 ? <><p>Account ending {seller.bank.last4} <Pill value={seller.bank.verified ? "approved" : "pending"} label={seller.bank.verified ? "Verified" : "Not verified"} /></p>{bankDetails(seller)}</> : <p>Not added yet</p>}</div>
+              </div>
+              {seller.application?.businessType ? (
+                <details className="sv-part" open={seller.status === "pending"}>
+                  <summary>Application details</summary>
+                  <dl className="sv-specs">
+                    {[
+                      ["Business", `${seller.application.businessType}, ${seller.application.years} years`],
+                      ["Sarees from", seller.application.source],
+                      ["Kind", seller.application.kinds.join(", ")],
+                      ["Saree types", seller.application.sareeTypes.join(", ")],
+                      ["Price range", `${money(seller.application.lowestPrice)} to ${money(seller.application.highestPrice)}`],
+                      ["Each month", `${seller.application.monthlyStock} sarees`],
+                      ["Weaver card", seller.application.weaverCard || "Not given"],
+                      ["Silk or Handloom Mark", seller.application.markNumber || "Not given"],
+                      ["About", seller.about || "Not given"]
+                    ].map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}
+                    {seller.application.link ? <div><dt>Link</dt><dd><a className="sv-link" href={seller.application.link} target="_blank" rel="noopener noreferrer">{seller.application.link}</a></dd></div> : null}
+                  </dl>
+                  <div className="sv-samples">{seller.application.samplePhotos.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer"><img src={url} alt={`Sample saree ${index + 1}`} /></a>)}</div>
+                </details>
+              ) : null}
+              {seller.status === "pending" ? (
+                <div className="sv-part">
+                  <h3>Check before you approve</h3>
+                  <div className="sv-checklist">
+                    {checks.map(([key, label]) => <label key={key}><input type="checkbox" checked={seller.checks.includes(key)} onChange={() => act(`/api/admin/vendors/${seller._id}`, { checks: seller.checks.includes(key) ? seller.checks.filter((item) => item !== key) : [...seller.checks, key] }, "PATCH")} />{label}</label>)}
+                    <label><input type="checkbox" checked={Boolean(seller.bank?.verified)} disabled />The bank account matches the cheque or passbook. Tick this with the button under &quot;Show PAN and bank details&quot;.</label>
+                  </div>
+                </div>
+              ) : null}
+              <form className="sv-inline" key={seller.routeAccountId} onSubmit={(event) => { event.preventDefault(); act(`/api/admin/vendors/${seller._id}`, Object.fromEntries(new FormData(event.currentTarget)), "PATCH", "Razorpay account saved."); }}>
+                <label>Razorpay account ID, for instant withdrawals<input name="routeAccountId" defaultValue={seller.routeAccountId} placeholder="acc_" /></label><button type="submit" className="sv-btn sv-btn-quiet">Save</button>
+              </form>
+              <div className="sv-part">
+                <h3>{seller.commissionBands.length ? "Own commission" : "Commission"}</h3>
+                {bandsFor === seller._id ? <BandEditor bands={seller.commissionBands.length ? seller.commissionBands : data.commission} onSave={(bands) => saveBands(seller, bands)} onCancel={() => setBandsFor("")} /> : (
+                  <>
+                    {seller.commissionBands.length ? <BandList bands={seller.commissionBands} /> : <p>Standard</p>}
+                    <div className="sv-row"><button type="button" className="sv-link" onClick={() => setBandsFor(seller._id)}>Change for this seller</button>{seller.commissionBands.length ? <button type="button" className="sv-link" onClick={() => saveBands(seller, [])}>Use standard</button> : null}</div>
+                  </>
+                )}
+              </div>
+              <div className="sv-row">
+                {seller.status === "rejected" ? <p>Waiting for them to correct it: {seller.statusNote}</p> : seller.status !== "approved" ? <button type="button" className="sv-btn" disabled={seller.status === "pending" && (!seller.bank?.verified || seller.checks.length < checks.length)} onClick={() => setStatus(seller, "approved")}>{seller.status === "suspended" ? "Reopen shop" : "Approve"}</button> : <button type="button" className="sv-link" onClick={() => setStatus(seller, "suspended")}>Pause shop</button>}
+                {seller.status === "pending" ? <button type="button" className="sv-link" onClick={() => setStatus(seller, "rejected")}>Ask for corrections</button> : null}
+              </div>
+            </article>
+          ))}
+        </>
+      ) : null}
+
+      {section === "messages" ? (
+        <>
+          <h1>Messages</h1>
+          {!data.messages.length ? <div className="sv-empty"><p>Messages from the contact page arrive here.</p></div> : data.messages.map((item) => (
+            <article className="sv-job" key={item._id}><header><h2>{item.subject}</h2><span>{day(item.createdAt)}</span></header><p className="sv-prewrap">{item.message}</p><p>{item.name}, <a href={`tel:${item.phone}`}>{item.phone}</a>, <a href={`mailto:${item.email}`}>{item.email}</a></p></article>
+          ))}
+        </>
+      ) : null}
+
+      {section === "diaries" ? (
+        <>
+          <h1>Client diaries</h1>
+          <p>These photos appear on the home page. Ask each customer before you post their photo.</p>
+          <form className="sv-inline" onSubmit={async (event) => {
+            event.preventDefault();
+            const form = event.currentTarget;
+            const entry = new FormData(form);
+            setMessage("Uploading…");
+            try {
+              entry.set("image", await compressImage(entry.get("image"), { maxSizeMB: 5 }));
+              await api("/api/testimonials", { method: "POST", form: entry });
+              form.reset();
+              setMessage("Photo added.");
+              load();
+            } catch (problem) {
+              setMessage(problem.message);
+            }
+          }}>
+            <label>Photo<input name="image" type="file" accept="image/*" required /></label><label>Caption<input name="caption" /></label><button className="sv-btn" type="submit">Add photo</button>
+          </form>
+          <div className="sv-grid">{data.diaries.map((item) => <figure className="sv-diary" key={item._id}><img src={imageSrc(item.imageUrl)} alt={item.caption || "Customer photo"} /><figcaption>{item.caption} <button type="button" className="sv-link" onClick={() => window.confirm("Remove this photo?") && act(`/api/testimonials/${item._id}`, undefined, "DELETE", "Photo removed.")}>Remove</button></figcaption></figure>)}</div>
+        </>
+      ) : null}
+    </Dashboard>
   );
 }

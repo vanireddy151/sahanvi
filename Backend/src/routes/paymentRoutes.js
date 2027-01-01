@@ -1,208 +1,90 @@
 const express = require("express");
 const crypto = require("crypto");
-const { Resend } = require("resend");
 const Order = require("../models/Order");
-const { requireAdmin } = require("../middleware/auth");
+const Fulfilment = require("../models/Fulfilment");
+const { requireUser } = require("../middleware/auth");
+const orders = require("../services/orders");
+const { handleTransferEvent } = require("../services/payouts");
+const { refundDueBy, handleRefundEvent } = require("../services/refunds");
+const { handle, fail, text } = require("../utils/http");
 
 const router = express.Router();
-const resend = new Resend(process.env.RESEND_API_KEY);
 
-function priceNumber(value) {
-  return Number(String(value || "").replace(/[^\d.]/g, "")) || 0;
+function signatureMatches(secret, content, provided) {
+  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(content).digest("hex"));
+  const actual = Buffer.from(String(provided || ""));
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
-function sendDispatchEmail(order) {
-  return resend.emails.send({
-    from: "Sahanvi Handloom <no-reply@sahanvi.com>",
-    to: order.customerEmail,
-    subject: "Your Sahanvi order has been dispatched",
-    html: `
-      <div style="font-family:Georgia,serif;max-width:520px;margin:0 auto;color:#2a1a0e;">
-        <h2 style="color:#5a2f1d;">Your order is on its way</h2>
-        <p>Hello ${order.customerName},</p>
-        <p>Great news — your Sahanvi order has been dispatched and is on its way to you.</p>
-        <p style="margin:24px 0;padding:16px 20px;background:#f8f4ef;border-radius:8px;">
-          <strong>Courier:</strong> ${order.courierName}<br />
-          <strong>Tracking Number:</strong> ${order.trackingNumber}
-        </p>
-        <p style="color:#9c8677;font-size:13px;">Please use the tracking number above with your courier partner to follow your delivery.</p>
-        <hr style="border:none;border-top:1px solid #eadbd0;margin:24px 0;" />
-        <p style="color:#9c8677;font-size:12px;">Sahanvi Handloom Sarees &mdash; Cherished Traditions, Timeless Elegance</p>
-      </div>
-    `
-  }).catch((err) => console.error("Dispatch email send failed:", err));
+router.post("/checkout", requireUser, handle(async (req, res) => {
+  res.status(201).json(await orders.startCheckout(req.user, req.body));
+}));
+
+router.post("/verify", requireUser, handle(async (req, res) => {
+  const razorpayOrderId = text(req.body.razorpay_order_id, 80);
+  const paymentId = text(req.body.razorpay_payment_id, 80);
+  const signature = text(req.body.razorpay_signature, 200);
+  if (!razorpayOrderId || !paymentId || !signature) fail(400, "Missing payment details.");
+  if (!signatureMatches(process.env.RAZORPAY_KEY_SECRET || fail(500, "Payments are not configured."), `${razorpayOrderId}|${paymentId}`, signature)) {
+    fail(400, "Payment signature could not be verified.");
+  }
+  if (!(await Order.exists({ razorpayOrderId, customer: req.user._id }))) fail(404, "We could not find this order.");
+
+  const order = await orders.recordPayment({ razorpayOrderId, paymentId, signature });
+  res.json({ orderNumber: order.orderNumber, paymentStatus: order.paymentStatus });
+}));
+
+// Razorpay calls this directly, so an order is recorded even when the customer
+// closes the browser right after paying. Needs the raw body (see app.js).
+const webhook = handle(async (req, res) => {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!secret) fail(503, "Webhook is not configured.");
+  if (!Buffer.isBuffer(req.body) || !signatureMatches(secret, req.body, req.headers["x-razorpay-signature"])) fail(400, "Invalid signature.");
+
+  const event = JSON.parse(req.body.toString("utf8"));
+  const payment = event.payload?.payment?.entity;
+  if (event.event === "payment.captured" && payment?.order_id) {
+    const known = await Order.exists({ razorpayOrderId: String(payment.order_id), customer: { $ne: null } });
+    if (known) await orders.recordPayment({ razorpayOrderId: String(payment.order_id), paymentId: String(payment.id) });
+  }
+  if (["transfer.processed", "transfer.failed"].includes(event.event)) await handleTransferEvent(event.payload?.transfer?.entity);
+  if (["refund.processed", "refund.failed"].includes(event.event)) await handleRefundEvent(event.payload?.refund?.entity);
+  res.json({ received: true });
+});
+
+router.get("/orders", requireUser, handle(async (req, res) => {
+  res.json(await orders.customerOrders(req.user));
+}));
+
+async function ownFulfilment(req) {
+  const fulfilment = await Fulfilment.findById(req.params.id);
+  if (!fulfilment || !(await orders.userOwnsOrder(req.user, fulfilment.order))) fail(404, "Order not found.");
+  return fulfilment;
 }
 
-// POST /api/payments/razorpay-order — create a Razorpay order
-router.post("/razorpay-order", async (req, res, next) => {
-  try {
-    const { amount, currency = "INR", receipt, notes = {} } = req.body;
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+router.post("/fulfilments/:id/received", requireUser, handle(async (req, res) => {
+  const fulfilment = await ownFulfilment(req);
+  await orders.markDelivered({ _id: fulfilment._id }, "customer");
+  res.json({ message: "Thank you for confirming." });
+}));
 
-    if (!keyId || !keySecret) {
-      res.status(500).json({ error: "Razorpay is not configured on the server." });
-      return;
-    }
+router.post("/fulfilments/:id/return", requireUser, handle(async (req, res) => {
+  const fulfilment = await ownFulfilment(req);
+  const reasonType = text(req.body.reasonType, 80);
+  const reason = text(req.body.reason, 1500);
+  if (!reasonType || !reason) fail(400, "Please tell us the reason for the return.");
 
-    const amountInRupees = Number(amount);
-    if (!amountInRupees || amountInRupees <= 0) {
-      res.status(400).json({ error: "A valid order amount is required." });
-      return;
-    }
+  const updated = await Fulfilment.findOneAndUpdate(
+    {
+      _id: fulfilment._id,
+      status: "delivered",
+      returnUntil: { $gt: new Date() },
+      "returnRequest.status": { $in: ["", null] }
+    },
+    { returnRequest: { status: "requested", reasonType, reason, requestedAt: new Date() }, "refund.dueBy": refundDueBy(new Date()) }
+  );
+  if (!updated) fail(409, "The return window for this order has closed, or a return was already requested.");
+  res.status(201).json({ message: "Return request received." });
+}));
 
-    const response = await fetch("https://api.razorpay.com/v1/orders", {
-      method: "POST",
-      headers: {
-        Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        amount: Math.round(amountInRupees * 100),
-        currency,
-        receipt: receipt || `sahanvi_${Date.now()}`,
-        notes,
-        payment_capture: 1
-      })
-    });
-
-    const order = await response.json();
-    if (!response.ok) {
-      res.status(response.status).json({
-        error: order?.error?.description || "Unable to create Razorpay order."
-      });
-      return;
-    }
-
-    res.json({ keyId, order });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// POST /api/payments/verify — verify Razorpay signature and save order to DB
-router.post("/verify", async (req, res, next) => {
-  try {
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      delivery = {},
-      items = []
-    } = req.body;
-
-    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
-      res.status(400).json({ error: "Missing payment details." });
-      return;
-    }
-
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    if (!keySecret) {
-      res.status(500).json({ error: "Razorpay is not configured on the server." });
-      return;
-    }
-
-    // Verify HMAC-SHA256 signature
-    const expectedSignature = crypto
-      .createHmac("sha256", keySecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
-
-    const providedBuffer = Buffer.from(razorpay_signature);
-    const expectedBuffer = Buffer.from(expectedSignature);
-    const isValid =
-      providedBuffer.length === expectedBuffer.length &&
-      crypto.timingSafeEqual(providedBuffer, expectedBuffer);
-
-    if (!isValid) {
-      res.status(400).json({ error: "Payment signature could not be verified." });
-      return;
-    }
-
-    const subtotal = items.reduce((sum, item) => sum + priceNumber(item.price), 0);
-    const gst = Math.round(subtotal * 0.05);
-    const total = subtotal + gst;
-
-    const order = await Order.create({
-      customerName: delivery.name,
-      customerEmail: delivery.email,
-      customerPhone: delivery.phone,
-      address: delivery.address,
-      items,
-      subtotal,
-      gst,
-      total,
-      razorpayOrderId: razorpay_order_id,
-      razorpayPaymentId: razorpay_payment_id,
-      razorpaySignature: razorpay_signature
-    });
-
-    res.json({ order });
-  } catch (error) {
-    next(error);
-  }
-});
-
-// GET /api/payments/orders — fetch orders by email or phone
-router.get("/orders", async (req, res, next) => {
-  try {
-    const { email, phone } = req.query;
-    if (!email && !phone) {
-      res.status(400).json({ error: "email or phone query param required." });
-      return;
-    }
-    const filter = email
-      ? { customerEmail: String(email).toLowerCase() }
-      : { customerPhone: String(phone) };
-
-    const orders = await Order.find(filter).sort({ createdAt: -1 }).lean();
-    res.json(orders);
-  } catch (error) {
-    next(error);
-  }
-});
-
-// GET /api/payments/orders/all — admin: fetch every order
-router.get("/orders/all", requireAdmin, async (req, res, next) => {
-  try {
-    const orders = await Order.find({}).sort({ createdAt: -1 }).lean();
-    res.json(orders);
-  } catch (error) {
-    next(error);
-  }
-});
-
-// PATCH /api/payments/orders/:id/dispatch — admin: mark an order dispatched with courier details
-router.patch("/orders/:id/dispatch", requireAdmin, async (req, res, next) => {
-  try {
-    const { courierName, trackingNumber } = req.body;
-    if (!courierName || !trackingNumber) {
-      res.status(400).json({ error: "Courier name and tracking number are required." });
-      return;
-    }
-
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      {
-        dispatchStatus: "dispatched",
-        courierName,
-        trackingNumber,
-        dispatchedAt: new Date(),
-        status: "Dispatched"
-      },
-      { new: true }
-    );
-
-    if (!order) {
-      res.status(404).json({ error: "Order not found." });
-      return;
-    }
-
-    res.json({ order });
-    sendDispatchEmail(order);
-  } catch (error) {
-    next(error);
-  }
-});
-
-module.exports = router;
+module.exports = { router, webhook };

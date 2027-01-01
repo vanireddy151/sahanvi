@@ -1,236 +1,189 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { apiUrl } from "../lib/api";
+import { api, getCart, getSession, saveCart } from "../lib/session";
+import { gstFor, imageSrc, money } from "../lib/shop";
+import { states } from "../data/states";
 
-function priceNumber(value) {
-  return Number(String(value || "").replace(/[^\d.]/g, "")) || 0;
+function loadRazorpay() {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("The payment window did not load. Check your internet and try again."));
+    document.body.appendChild(script);
+  });
 }
 
 export default function CartPage() {
-  const [auth, setAuth] = useState(null);
+  const [ready, setReady] = useState(false);
+  const [session, setSession] = useState(null);
   const [cart, setCart] = useState([]);
-  const [paymentStatus, setPaymentStatus] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(null);
 
   useEffect(() => {
-    setAuth(JSON.parse(localStorage.getItem("sahanvi-auth") || "null"));
-    setCart(JSON.parse(localStorage.getItem("sahanvi-cart") || "[]"));
+    setSession(getSession());
+    const saved = getCart();
+    setCart(saved);
+    setReady(true);
+    // Show today's price and stock. The server checks both again at checkout.
+    if (saved.length) {
+      api("/api/sarees")
+        .then((sarees) => {
+          const next = getCart().map((item) => {
+            const live = sarees.find((saree) => saree.code === item.code);
+            return live ? { ...item, price: live.price, stock: live.stock, quantity: Math.min(item.quantity, live.stock) } : { ...item, stock: 0 };
+          });
+          setCart(next);
+          saveCart(next.map((item) => ({ ...item, stock: item.stock || 1 })));
+        })
+        .catch(() => {});
+    }
   }, []);
 
-  const subtotal = cart.reduce((sum, item) => sum + priceNumber(item.price), 0);
-  const gst = Math.round(subtotal * 0.05);
-  const total = subtotal + gst;
-
-  function removeItem(code) {
-    const nextCart = cart.filter((item) => item.code !== code);
-    setCart(nextCart);
-    localStorage.setItem("sahanvi-cart", JSON.stringify(nextCart));
+  function update(next) {
+    setCart(next);
+    saveCart(next);
   }
 
-  function loadRazorpayCheckout() {
-    return new Promise((resolve, reject) => {
-      if (window.Razorpay) {
-        resolve(true);
+  const gone = cart.filter((item) => item.stock === 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const gst = cart.reduce((sum, item) => sum + gstFor(item), 0);
+
+  async function pay(event) {
+    event.preventDefault();
+    const delivery = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    setStatus("Opening secure payment…");
+    try {
+      await loadRazorpay();
+      const checkout = await api("/api/payments/checkout", {
+        method: "POST",
+        body: { delivery, items: cart.map(({ code, quantity }) => ({ code, quantity })) }
+      });
+      if (checkout.total !== subtotal + gst && !window.confirm(`The total is now ${money(checkout.total)}. Continue?`)) {
+        setBusy(false);
+        setStatus("");
         return;
       }
-
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => reject(new Error("Unable to load Razorpay checkout."));
-      document.body.appendChild(script);
-    });
-  }
-
-  function savePaidOrder(delivery, payment) {
-    const customerProfile = {
-      ...auth.user,
-      name: delivery.name,
-      email: delivery.email,
-      phone: delivery.phone,
-      address: delivery.address,
-      role: auth.user.role || "customer"
-    };
-    const order = {
-      id: `SH-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      customer: customerProfile,
-      delivery,
-      items: cart,
-      subtotal,
-      gst,
-      total,
-      status: "Order placed",
-      paymentStatus: "Paid",
-      payment
-    };
-    const orders = JSON.parse(localStorage.getItem("sahanvi-orders") || "[]");
-    localStorage.setItem("sahanvi-auth", JSON.stringify({ ...auth, user: customerProfile }));
-    localStorage.setItem("sahanvi-customer-profile", JSON.stringify(customerProfile));
-    localStorage.setItem("sahanvi-orders", JSON.stringify([order, ...orders]));
-    localStorage.setItem("sahanvi-cart", "[]");
-    setCart([]);
-    alert("Payment successful. Your order is saved in your profile.");
-    window.location.href = "/profile";
-  }
-
-  async function placeOrder(event) {
-    event.preventDefault();
-    if (!auth?.user) {
-      window.location.href = "/signup";
-      return;
-    }
-    if (!cart.length) return;
-
-    const delivery = Object.fromEntries(new FormData(event.currentTarget).entries());
-    setPaymentStatus("Opening secure payment...");
-
-    try {
-      await loadRazorpayCheckout();
-      const response = await fetch(apiUrl("/api/payments/razorpay-order"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: total,
-          receipt: `SH-${Date.now()}`,
-          notes: {
-            customerName: delivery.name,
-            customerPhone: delivery.phone,
-            customerEmail: delivery.email
-          }
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Unable to create payment order.");
-
-      const checkout = new window.Razorpay({
-        key: data.keyId,
-        amount: data.order.amount,
-        currency: data.order.currency,
+      new window.Razorpay({
+        key: checkout.keyId,
+        order_id: checkout.order.id,
+        amount: checkout.order.amount,
+        currency: checkout.order.currency,
         name: "Sahanvi Handloom Sarees",
-        description: "Saree order payment",
-        order_id: data.order.id,
-        prefill: {
-          name: delivery.name,
-          email: delivery.email,
-          contact: delivery.phone
-        },
-        notes: {
-          deliveryAddress: delivery.address
-        },
-        theme: {
-          color: "#5a2f1d"
-        },
-        async handler(paymentResponse) {
-          setPaymentStatus("Verifying payment...");
+        description: `Order ${checkout.orderNumber}`,
+        timeout: 900,
+        prefill: { name: delivery.name, email: delivery.email, contact: delivery.phone },
+        theme: { color: "#251a5e" },
+        handler: async (payment) => {
+          setStatus("Confirming your payment…");
           try {
-            const verifyResponse = await fetch(apiUrl("/api/payments/verify"), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_order_id: paymentResponse.razorpay_order_id,
-                razorpay_payment_id: paymentResponse.razorpay_payment_id,
-                razorpay_signature: paymentResponse.razorpay_signature,
-                delivery,
-                items: cart
-              })
-            });
-            const verifyData = await verifyResponse.json();
-            if (!verifyResponse.ok) throw new Error(verifyData.error || "Payment verification failed.");
-
-            savePaidOrder(delivery, {
-              razorpayOrderId: paymentResponse.razorpay_order_id,
-              razorpayPaymentId: paymentResponse.razorpay_payment_id,
-              razorpaySignature: paymentResponse.razorpay_signature
-            });
+            const result = await api("/api/payments/verify", { method: "POST", body: payment });
+            update([]);
+            setDone(result);
           } catch (error) {
-            setPaymentStatus(error.message || "We could not verify this payment. Please contact support before retrying.");
+            setStatus(`${error.message} If money left your account, do not pay again. Contact us with order ${checkout.orderNumber}.`);
+          } finally {
+            setBusy(false);
           }
         },
         modal: {
-          ondismiss() {
-            setPaymentStatus("Payment was not completed.");
+          ondismiss: () => {
+            setBusy(false);
+            setStatus("Payment was not completed. Your cart is still here.");
           }
         }
-      });
-
-      checkout.open();
+      }).open();
     } catch (error) {
-      setPaymentStatus(error.message || "Payment could not be started.");
+      setBusy(false);
+      setStatus(error.message);
     }
   }
 
-  return (
-    <div className="next-page">
-      <Header />
-      <main className="cart-page">
-        <section className="cart-hero">
-          <p className="listing-kicker">Sahanvi Checkout</p>
-          <h1>Cart & Delivery</h1>
-          <p>Check your sarees and add delivery details in one place.</p>
-        </section>
+  if (done) {
+    return (
+      <div className="sv-page">
+        <Header />
+        <main className="sv-empty">
+          <h1>{done.paymentStatus === "needs_refund" ? "We owe you a refund" : "Thank you for your order"}</h1>
+          <p>{done.paymentStatus === "needs_refund"
+            ? `Your payment arrived after the saree was sold to someone else. We will refund order ${done.orderNumber} in full.`
+            : `Order ${done.orderNumber} is confirmed. We will email the tracking details when it is dispatched.`}</p>
+          <Link className="sv-btn" href="/profile">View my orders</Link>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
-        <section className="cart-layout">
-          <div className="cart-checkout-sheet">
-            <div className="cart-items">
-              <div className="cart-section-title">
-                <h2>Selected Sarees</h2>
-                <p>{cart.length ? `${cart.length} item${cart.length === 1 ? "" : "s"} ready for checkout` : "No sarees added yet"}</p>
-              </div>
-              {!cart.length ? (
-                <div className="empty-cart">
-                  <h3>Your cart is empty</h3>
-                  <p>Choose a saree to continue checkout.</p>
-                  <a className="hero-button" href="/new-arrivals">Shop New Arrivals</a>
-                </div>
-              ) : cart.map((item) => (
-                <article className="cart-line-item" key={item.code || item.name}>
-                  <img src={item.image} alt={item.name} />
+  const user = session?.user;
+  return (
+    <div className="sv-page">
+      <Header />
+      <main>
+        <div className="sv-title"><h1>Cart</h1></div>
+        {ready && !cart.length ? (
+          <div className="sv-empty"><h2>Your cart is empty</h2><p>{status}</p><Link className="sv-btn" href="/new-arrivals">See new arrivals</Link></div>
+        ) : (
+          <div className="sv-cart">
+            <div>
+              {cart.map((item) => (
+                <article className="sv-line" key={item.code}>
+                  <img src={imageSrc(item.image)} alt="" />
                   <div>
-                    <h3>{item.name}</h3>
+                    <h2><Link href={`/product/${encodeURIComponent(item.code)}`}>{item.name}</Link></h2>
                     <p>{item.code}</p>
-                    <strong>{item.price}</strong>
-                    <button className="text-action" type="button" onClick={() => removeItem(item.code)}>
-                      Remove
-                    </button>
+                    {item.stock === 0 ? <p className="sv-error">No longer available</p> : null}
+                    {item.stock > 1 ? (
+                      <label className="sv-qty">Quantity <select value={item.quantity} onChange={(event) => update(cart.map((line) => (line.code === item.code ? { ...line, quantity: Number(event.target.value) } : line)))}>{Array.from({ length: Math.min(item.stock, 10) }, (_, index) => <option key={index}>{index + 1}</option>)}</select></label>
+                    ) : null}
+                    <button type="button" className="sv-link" onClick={() => update(cart.filter((line) => line.code !== item.code))}>Remove</button>
                   </div>
+                  <strong>{money(item.price * item.quantity)}</strong>
                 </article>
               ))}
             </div>
 
-            <aside className="cart-details">
-              <div className="cart-section-title">
-                <h2>Delivery Details</h2>
-                <p>We use this address for delivery and approved returns.</p>
-              </div>
-              <div className="order-summary-box">
-                <div><span>Items</span><strong>{cart.length}</strong></div>
-                <div><span>Subtotal</span><strong>₹{subtotal.toLocaleString("en-IN")}</strong></div>
-                <div><span>GST (5%)</span><strong>₹{gst.toLocaleString("en-IN")}</strong></div>
-                <div className="order-total-row"><span>Total</span><strong>₹{total.toLocaleString("en-IN")}</strong></div>
-                <p>Secure online payment is powered by Razorpay.</p>
-              </div>
-              {!auth?.user ? (
-                <div className="cart-login-prompt">
-                  <p>Sign up or sign in to place the order.</p>
-                  <a className="checkout-primary" href="/signup">Sign Up with OTP</a>
-                  <a href="/login">Already registered? Sign in</a>
-                </div>
+            <aside className="sv-summary">
+              <dl>
+                <div><dt>Sarees</dt><dd>{money(subtotal)}</dd></div>
+                <div><dt>GST (5%)</dt><dd>{money(gst)}</dd></div>
+                <div><dt>Shipping</dt><dd>Free</dd></div>
+                <div className="sv-total"><dt>Total</dt><dd>{money(subtotal + gst)}</dd></div>
+              </dl>
+              {!ready ? null : !session ? (
+                <>
+                  <Link className="sv-btn" href="/login?returnTo=/cart">Sign in to order</Link>
+                  <p>New here? <Link className="sv-link" href="/signup?returnTo=/cart">Create an account</Link></p>
+                </>
               ) : (
-                <form className="otp-form" onSubmit={placeOrder}>
-                  <label><span>Name</span><input name="name" defaultValue={auth.user.name || ""} required /></label>
-                  <label><span>Email</span><input name="email" type="email" defaultValue={auth.user.email || ""} required /></label>
-                  <label><span>Phone</span><input name="phone" type="tel" defaultValue={auth.user.phone || ""} required /></label>
-                  <label><span>Address</span><textarea name="address" rows="4" defaultValue={auth.user.address || ""} placeholder="House/flat, street, city, state, pincode" required></textarea></label>
-                  <button className="checkout-primary" type="submit" disabled={!cart.length}>Pay Now</button>
-                  {paymentStatus ? <p className="payment-status">{paymentStatus}</p> : null}
+                <form className="sv-form" onSubmit={pay}>
+                  <h2>Deliver to</h2>
+                  <label>Full name<input name="name" autoComplete="name" defaultValue={user.name} required /></label>
+                  <label>Email<input name="email" type="email" autoComplete="email" defaultValue={user.email} required /></label>
+                  <label>Mobile number<input name="phone" type="tel" autoComplete="tel" inputMode="numeric" defaultValue={user.phone} required /></label>
+                  <label>House and street<input name="line" autoComplete="street-address" required /></label>
+                  <div className="sv-form-pair">
+                    <label>City<input name="city" autoComplete="address-level2" required /></label>
+                    <label>PIN code<input name="pincode" autoComplete="postal-code" inputMode="numeric" pattern="[1-9][0-9]{5}" title="6-digit PIN code" required /></label>
+                  </div>
+                  <label>State<select name="state" defaultValue="" required><option value="" disabled>Choose</option>{states.map((state) => <option key={state}>{state}</option>)}</select></label>
+                  <button className="sv-btn" type="submit" disabled={busy || gone.length > 0}>Pay {money(subtotal + gst)}</button>
+                  {gone.length ? <p className="sv-error">Remove the unavailable saree to continue.</p> : null}
+                  <p>Paid securely through Razorpay.</p>
                 </form>
               )}
+              <p role="status" className="sv-status">{status}</p>
             </aside>
           </div>
-        </section>
+        )}
       </main>
       <Footer />
     </div>

@@ -1,9 +1,12 @@
+import { notFound } from "next/navigation";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import CollectionShop from "../../components/CollectionShop";
-import CollectionSplash from "../../components/CollectionSplash";
-import { media } from "../../data/media";
+import Weave from "../../components/Weave";
 import { allMenuItems } from "../../data/navigation";
+import { fetchSarees } from "../../lib/shop";
+
+export const revalidate = 60;
 
 export function generateStaticParams() {
   return allMenuItems.map((type) => ({ type }));
@@ -35,36 +38,25 @@ const descriptions = {
   "Sahanvi Vintage": "Explore Sahanvi Vintage sarees curated for heirloom charm, rich tradition, and timeless artistry."
 };
 
-const heroImages = {
-  Kalamkari: media.kalamkariSaree,
-  "Paithani Yellow": media.paithaniYellowSaree
-};
+export async function generateMetadata({ params }) {
+  const type = decodeURIComponent((await params).type);
+  return { title: `${type} | Sahanvi Handloom Sarees`, description: descriptions[type] };
+}
 
 export default async function CollectionPage({ params }) {
   const type = decodeURIComponent((await params).type);
-  const description = descriptions[type] || `Explore ${type} sarees crafted with rich tradition, elegant drapes, and timeless artistry.`;
-  const heroImage = heroImages[type] || media.bannerPerson;
+  if (!allMenuItems.includes(type)) notFound();
+  const sarees = await fetchSarees();
 
   return (
-    <div className="next-page">
-      <CollectionSplash image={heroImage} type={type} description={description} />
+    <div className="sv-page">
       <Header />
-      <main className="collection-page">
-        <section className="collection-hero">
-          <div className="collection-copy">
-            <p className="collection-kicker">Sahanvi Collection</p>
-            <h1 className="collection-title">{type}</h1>
-            <p className="collection-description">{description}</p>
-            <div className="collection-hero-actions">
-              <a href="#collection-products">Shop Now</a>
-              <span>8 curated sarees</span>
-            </div>
-          </div>
-          <div className="collection-hero-media">
-            <img className="collection-hero-image" src={heroImage} alt={type} />
-          </div>
-        </section>
-        <CollectionShop type={type} />
+      <main>
+        <div className="sv-title sv-title-weave">
+          <Weave type={type} />
+          <div><h1>{type}</h1><p>{descriptions[type]}</p></div>
+        </div>
+        <CollectionShop initial={sarees} type={type} />
       </main>
       <Footer />
     </div>

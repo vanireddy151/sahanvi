@@ -2,19 +2,42 @@ const mongoose = require("mongoose");
 
 const orderSchema = new mongoose.Schema(
   {
+    orderNumber: { type: String, default: "" },
+    customer: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
     customerName: { type: String, required: true },
-    customerEmail: { type: String, required: true },
+    customerEmail: { type: String, required: true, lowercase: true, trim: true },
     customerPhone: { type: String, required: true },
     address: { type: String, required: true },
-    items: [{ name: String, code: String, price: String, image: String }],
+    items: [
+      {
+        name: String,
+        code: String,
+        price: String,
+        image: String,
+        saree: { type: mongoose.Schema.Types.ObjectId, ref: "Saree" },
+        vendor: { type: mongoose.Schema.Types.ObjectId, ref: "Vendor", default: null },
+        unitPrice: Number,
+        quantity: { type: Number, default: 1 }
+      }
+    ],
     subtotal: { type: Number, required: true },
     gst: { type: Number, default: 0 },
     total: { type: Number, default: 0 },
     razorpayOrderId: { type: String, required: true, unique: true },
-    razorpayPaymentId: { type: String, required: true },
-    razorpaySignature: { type: String, required: true },
-    paymentStatus: { type: String, enum: ["paid"], default: "paid" },
+    razorpayPaymentId: { type: String, default: "" },
+    razorpaySignature: { type: String, default: "" },
+    // needs_refund: money arrived after the stock hold lapsed and the saree
+    // had been sold to someone else.
+    paymentStatus: {
+      type: String,
+      enum: ["awaiting_payment", "processing", "paid", "expired", "needs_refund"],
+      default: "paid",
+      index: true
+    },
+    holdExpiresAt: Date,
     status: { type: String, default: "Order placed" },
+    // Used only by orders placed before the marketplace; newer ones track
+    // delivery on Fulfilment.
     dispatchStatus: { type: String, enum: ["pending", "dispatched"], default: "pending" },
     courierName: { type: String, default: "" },
     trackingNumber: { type: String, default: "" },

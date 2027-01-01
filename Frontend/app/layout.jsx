@@ -1,9 +1,14 @@
+import { Mukta, Rozha_One } from "next/font/google";
 import "../styles.css";
 import "./next.css";
+import "./market.css";
+
+const body = Mukta({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-body" });
+const display = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--font-display" });
 
 export const metadata = {
   title: "Sahanvi Handloom Sarees",
-  description: "Handloom sarees by Sahanvi"
+  description: "Handloom sarees from weavers and small sellers across India."
 };
 
 export const viewport = {
@@ -13,7 +18,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${body.variable} ${display.variable}`}>
       <body>{children}</body>
     </html>
   );

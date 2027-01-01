@@ -1,127 +1,87 @@
 "use client";
 
-import { useState } from "react";
-import { useCartCheckout } from "./useCartCheckout";
-import CheckoutModal from "./CheckoutModal";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { addToCart, api, getCart, getWishlist, toggleWishlist } from "../lib/session";
+import { imageSrc, money, typePath } from "../lib/shop";
 
-function originalPriceFor(priceStr) {
-  const numeric = Number(String(priceStr).replace(/[^\d]/g, ""));
-  if (!numeric) return "";
-  const original = Math.round((numeric / 0.95) / 10) * 10;
-  return `₹${original.toLocaleString("en-IN")}`;
-}
+const list = (value) => (Array.isArray(value) ? value.join(", ") : value);
 
-export default function ProductDetail({ product }) {
-  const { code, name: sareeName, price, image, palluImageUrl, borderImageUrl, bodyImageUrl, fabric, occasion } = product;
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [addedMessage, setAddedMessage] = useState("");
-  const cartItem = { name: sareeName, code, price, image };
-  const gallery = [image, palluImageUrl || image, borderImageUrl || image, bodyImageUrl || image];
-  const activeImage = gallery[activeIndex];
+export default function ProductDetail({ code, initial }) {
+  const [saree, setSaree] = useState(initial);
+  const [error, setError] = useState("");
+  const [active, setActive] = useState(0);
+  const [inCart, setInCart] = useState(false);
+  const [saved, setSaved] = useState(false);
 
-  const {
-    checkoutOpen,
-    setCheckoutOpen,
-    otpSent,
-    otp,
-    setOtp,
-    startCartCheckout,
-    addToCartStay,
-    sendOtp,
-    verifyOtp,
-    savePendingCartItem
-  } = useCartCheckout(cartItem);
+  useEffect(() => {
+    if (!initial) api(`/api/sarees/code/${encodeURIComponent(code)}`).then(setSaree).catch((problem) => setError(problem.message));
+    setInCart(getCart().some((item) => item.code === code));
+    setSaved(getWishlist().some((item) => item.code === code));
+  }, [code, initial]);
 
-  function addItemToWishlist() {
-    const existingWishlist = JSON.parse(localStorage.getItem("sahanvi-wishlist") || "[]");
-    const nextWishlist = [...existingWishlist.filter((item) => item.code !== code), cartItem];
-    localStorage.setItem("sahanvi-wishlist", JSON.stringify(nextWishlist));
-    alert("Saved to wishlist.");
+  if (error) return <div className="sv-empty"><h1>This saree did not load</h1><p>{error}</p><a className="sv-btn" href="">Try again</a></div>;
+  if (!saree) return <div className="sv-empty" aria-busy="true"><p>Loading saree…</p></div>;
+
+  const photos = [["Full saree", saree.imageUrl], ["Pallu", saree.palluImageUrl], ["Border", saree.borderImageUrl], ["Body", saree.bodyImageUrl]].filter(([, url]) => url);
+  const details = [
+    ["Kind", saree.kind],
+    ["Fabric", saree.fabric],
+    ["Material", list(saree.material)],
+    ["Weave", list(saree.weave) || saree.style],
+    ["Colour", saree.colour],
+    ["Border", list(saree.border)],
+    ["Zari", list(saree.zariColour) || saree.zariType],
+    ["Pallu", list(saree.palluColour)],
+    ["Occasion", saree.occasion],
+    ["Length", saree.length],
+    ["Blouse", saree.blouseStatus],
+    ["Care", "Dry clean only"]
+  ].filter(([, value]) => value);
+  const services = [saree.fallPico && "fall and pico", saree.customBlouseStitching && "custom blouse stitching"].filter(Boolean);
+
+  function buyNow() {
+    addToCart(saree);
+    window.location.href = "/cart";
   }
 
   return (
-    <>
-      <div className="product-detail-panel">
-        <div className="product-modal-image-col">
-          <div className="product-modal-thumbs">
-            {gallery.map((thumb, index) => (
-              <button
-                key={index}
-                type="button"
-                className={`product-modal-thumb${index === activeIndex ? " active" : ""}`}
-                onClick={() => setActiveIndex(index)}
-                aria-label="View image"
-              >
-                <img src={thumb} alt="" />
-              </button>
+    <div className="sv-product">
+      <div className="sv-gallery">
+        <div className="sv-gallery-main"><img src={imageSrc(photos[active]?.[1])} alt={`${saree.name}, ${photos[active]?.[0].toLowerCase()}`} /></div>
+        {photos.length > 1 ? (
+          <div className="sv-thumbs">
+            {photos.map(([label, url], index) => (
+              <button type="button" key={label} aria-pressed={index === active} onClick={() => setActive(index)}><img src={imageSrc(url)} alt="" /><span>{label}</span></button>
             ))}
           </div>
-          <div className="product-modal-image">
-            <img src={activeImage} alt={sareeName} />
-            <span className="product-badge">New Arrival</span>
-          </div>
-        </div>
-
-        <div className="product-modal-copy">
-          <button type="button" className="product-modal-wishlist" onClick={addItemToWishlist} aria-label="Save to wishlist">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.9c-1.5-1.8-4.2-1.7-5.8.1L12 9.1 9 6C7.4 4.2 4.7 4.1 3.2 5.9 1.6 7.8 2 10.6 3.8 12.3L12 20l8.2-7.7c1.8-1.7 2.2-4.5.6-6.4Z" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-          </button>
-          <p className="product-modal-kicker">Sahanvi New Arrival</p>
-          <h2>{sareeName}</h2>
-          <p className="product-modal-code">{code}</p>
-          <div className="product-modal-price-row">
-            <span className="product-modal-price">{price}</span>
-            <span className="product-modal-price-original">{originalPriceFor(price)}</span>
-            <span className="product-modal-discount">5% Off</span>
-          </div>
-          <p className="product-modal-note">Handpicked saree with graceful detailing and timeless handloom-inspired elegance.</p>
-
-          <p className="product-modal-section-label">Specifications</p>
-          <dl className="product-detail-list">
-            <div><dt>Fabric</dt><dd>{fabric || "Silk blend with handloom-inspired finish"}</dd></div>
-            <div><dt>Occasion</dt><dd>{occasion || "Wedding, festive, gifting, and elegant celebrations"}</dd></div>
-            <div><dt>Includes</dt><dd>Saree with blouse piece where applicable</dd></div>
-            <div><dt>Care</dt><dd>Dry clean recommended</dd></div>
-          </dl>
-
-          <p className="product-modal-section-label">Delivery &amp; Shipping</p>
-          <ul className="product-delivery-info">
-            <li>Free shipping across India</li>
-            <li>Estimated delivery in 5&ndash;7 business days</li>
-            <li>Cash on delivery available on select pin codes</li>
-          </ul>
-
-          <p className="product-modal-section-label">Return Policy</p>
-          <p className="product-return-policy">
-            Please note that once the falls or blouse is stitched, we will be unable to exchange the product.
-          </p>
-
-          <div className="product-modal-actions">
-            <button type="button" className="product-buy-now" onClick={startCartCheckout}>Buy it now</button>
-            <button
-              type="button"
-              className="product-add-cart"
-              onClick={() => addToCartStay(() => setAddedMessage("Added to cart."))}
-            >
-              Add to Cart
-            </button>
-          </div>
-          <p className="product-service-points">Secure checkout &middot; Carefully packed &middot; Easy returns</p>
-          {addedMessage ? <p className="product-added-message">{addedMessage}</p> : null}
-          <a className="product-modal-view-cart" href="/cart">View Cart</a>
-        </div>
+        ) : null}
       </div>
 
-      <CheckoutModal
-        open={checkoutOpen}
-        onClose={() => setCheckoutOpen(false)}
-        otpSent={otpSent}
-        otp={otp}
-        setOtp={setOtp}
-        onSendOtp={sendOtp}
-        onVerifyOtp={verifyOtp}
-        onSignInClick={savePendingCartItem}
-      />
-    </>
+      <div className="sv-product-copy">
+        <nav className="sv-crumbs" aria-label="Breadcrumb"><Link href="/collections">All weaves</Link> / <Link href={typePath(saree.type)}>{saree.type}</Link></nav>
+        <h1>{saree.name}</h1>
+        <p className="sv-product-price">{money(saree.price)} <small>+ 5% GST</small></p>
+        {saree.seller ? <p className="sv-seller">Sold by <b>{saree.seller.name}</b>{saree.seller.city ? `, ${saree.seller.city}` : ""}</p> : null}
+        {saree.description ? <p className="sv-product-text">{saree.description}</p> : null}
+
+        {saree.soldOut ? (
+          <p className="sv-note">This saree has been sold.</p>
+        ) : (
+          <div className="sv-buy">
+            <button type="button" className="sv-btn" onClick={buyNow}>Buy now</button>
+            {inCart ? <Link className="sv-btn sv-btn-quiet" href="/cart">View cart</Link> : <button type="button" className="sv-btn sv-btn-quiet" onClick={() => { addToCart(saree); setInCart(true); }}>Add to cart</button>}
+          </div>
+        )}
+        <button type="button" className="sv-link" aria-pressed={saved} onClick={() => setSaved(toggleWishlist(saree))}>{saved ? "Saved to wishlist" : "Save to wishlist"}</button>
+
+        <h2>Details</h2>
+        <dl className="sv-specs">{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}<div><dt>Code</dt><dd>{saree.code}</dd></div></dl>
+        {services.length ? <p>Ask us about {services.join(" and ")} for this saree. <Link className="sv-link" href="/contact">Contact us</Link></p> : null}
+
+        <h2>Delivery and returns</h2>
+        <p>Free shipping across India, with tracking by email. If something is wrong, ask for a return within 24 hours of delivery and we refund approved returns within 7 days. Sarees with stitching, fall or pico work cannot be returned. <Link className="sv-link" href="/return-exchange-policy">Read the policy</Link></p>
+      </div>
+    </div>
   );
 }

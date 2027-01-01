@@ -39,7 +39,7 @@ const seedAdmins = async () => {
         role: "admin",
         ...passwordFields
       },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
     );
     console.log(`Admin ready: ${admin.email}`);
   }

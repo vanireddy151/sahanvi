@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Header from "../../components/Header";
 import { apiUrl } from "../../lib/api";
+import { saveSession } from "../../lib/session";
 
 export default function AdminLoginPage() {
   const [status, setStatus] = useState("");
@@ -35,7 +36,7 @@ export default function AdminLoginPage() {
         return;
       }
 
-      localStorage.setItem("sahanvi-admin-session", JSON.stringify({ token: data.token, user: data.user }));
+      saveSession(data);
       window.location.href = "/admin";
     } catch {
       setStatus("Unable to sign in right now.");

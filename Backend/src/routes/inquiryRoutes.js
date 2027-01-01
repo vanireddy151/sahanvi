@@ -1,31 +1,25 @@
 const express = require("express");
 const Inquiry = require("../models/Inquiry");
+const { requireAdmin } = require("../middleware/auth");
+const rateLimit = require("../middleware/rateLimit");
+const { handle, text } = require("../utils/http");
 
 const router = express.Router();
 
-router.get("/", async (req, res, next) => {
-  try {
-    const inquiries = await Inquiry.find().sort({ createdAt: -1 });
-    res.json(inquiries);
-  } catch (error) {
-    next(error);
-  }
-});
+router.get("/", requireAdmin, handle(async (req, res) => {
+  res.json(await Inquiry.find().sort({ createdAt: -1 }).limit(500));
+}));
 
-router.post("/", async (req, res, next) => {
-  try {
-    const inquiry = await Inquiry.create({
-      name: req.body.name,
-      email: req.body.email,
-      phone: req.body.phone,
-      subject: req.body.subject,
-      message: req.body.message
-    });
-
-    res.status(201).json(inquiry);
-  } catch (error) {
-    next(error);
-  }
-});
+router.post("/", rateLimit({ max: 10, minutes: 15 }), handle(async (req, res) => {
+  const { name, email, phone, subject, message } = req.body;
+  await Inquiry.create({
+    name: text(name, 200),
+    email: text(email, 200),
+    phone: text(phone, 200),
+    subject: text(subject, 200),
+    message: text(message, 3000)
+  });
+  res.status(201).json({ message: "Inquiry received." });
+}));
 
 module.exports = router;
