@@ -154,11 +154,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-story-video button { position: absolute; left: 16px; bottom: 16px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 4px; background: #fffaf2; color: var(--indigo); font-weight: 600; cursor: pointer; }
 .sv-story-video button:hover { background: var(--indigo); color: #fff; }
 .sv-story-copy h2 { max-width: 20ch; font-size: clamp(29px, 3vw, 42px); }
-.sv-story-copy dl { margin: 20px 0 18px; border-top: 2px solid var(--zari); }
-.sv-story-copy > p { max-width: 58ch; margin: 14px 0 0; font-size: 18px; }
-.sv-story-copy dl div { padding: 13px 0; border-bottom: 1px solid #d8c7ac; }
-.sv-story-copy dt { margin-bottom: 1px; font-size: 19px; font-weight: 700; color: var(--indigo); }
-.sv-story-copy dd { max-width: 60ch; margin: 0; font-size: 17px; }
+.sv-story-copy dl { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 36px; margin: 24px 0 26px; padding-top: 26px; border-top: 2px solid var(--zari); }
+.sv-story-copy dt { margin-bottom: 2px; font-size: 19px; font-weight: 700; color: var(--indigo); }
+.sv-story-copy dd { margin: 0; font-size: 17px; text-wrap: balance; }
 .sv-sellband { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 48px var(--sv-pad); background: var(--indigo); color: #fff; border-top: 5px solid var(--zari); }
 .sv-sellband p { max-width: 62ch; margin: 12px 0 0; color: #fbeedd; }
 
@@ -483,4 +481,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-reel-arrow { top: 315px; width: 44px; height: 44px; z-index: 1; }
   .sv-reel-arrow.is-prev { left: -8px; }
   .sv-reel-arrow.is-next { right: -8px; }
+}
+@media (max-width: 480px) {
+  .sv-story-copy dl { grid-template-columns: 1fr; gap: 16px; }
 }
