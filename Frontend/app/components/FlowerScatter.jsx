@@ -16,45 +16,42 @@ const Flower = (props) => (
   </svg>
 );
 
+// A wooden roll wound with golden zari thread.
+const ZariRoll = () => (
+  <svg className="sv-zari-roll" viewBox="0 0 140 170" aria-hidden="true">
+    <rect x="26" y="26" width="88" height="118" fill="#d8ab50" />
+    <path d="M26 26h20v118H26zM98 26h16v118H98z" fill="#b98733" opacity=".45" />
+    <path d="M58 26h12v118H58z" fill="#f6dfa2" opacity=".65" />
+    <path d="M26 40l88-7M26 50l88-7M26 60l88-7M26 70l88-7M26 80l88-7M26 90l88-7M26 100l88-7M26 110l88-7M26 120l88-7M26 130l88-7M26 140l88-7" stroke="#a87423" strokeWidth="1.5" opacity=".7" />
+    <rect x="10" y="8" width="120" height="20" rx="8" fill="#8a3d20" />
+    <rect x="10" y="142" width="120" height="20" rx="8" fill="#8a3d20" />
+    <path d="M18 13h104M18 147h104" stroke="#c97f55" strokeWidth="2.5" strokeLinecap="round" opacity=".7" />
+  </svg>
+);
+
 // A loose grid with each flower moved, turned and sized by chance, so they are
-// scattered but never all land in one corner.
+// scattered but never all land in one corner. The zari roll's corner stays clear.
 function scatter() {
   const wide = window.innerWidth > 860;
   const [columns, rows] = wide ? [5, 3] : [3, 6];
   return Array.from({ length: columns * rows }, (_, index) => ({
     x: ((index % columns) + 0.15 + Math.random() * 0.7) * (100 / columns),
     y: (Math.floor(index / columns) + 0.15 + Math.random() * 0.7) * (100 / rows),
-    row: Math.floor(index / columns),
     width: (wide ? 70 : 54) + Math.random() * (wide ? 90 : 46),
     turn: Math.round(Math.random() * 360)
-  }));
-}
-
-// One loose thread through every flower: along a row, then back along the next.
-// It sways between flowers, and the curve runs smoothly through each point.
-function threadPath(spots) {
-  const inOrder = [...spots].sort((a, b) => a.row - b.row || (a.row % 2 ? b.x - a.x : a.x - b.x));
-  const points = inOrder.flatMap((spot, index) => {
-    const next = inOrder[index + 1];
-    const sway = (index % 2 ? 1 : -1) * (3 + (spot.turn % 5));
-    return next ? [spot, { x: (spot.x + next.x) / 2, y: (spot.y + next.y) / 2 + sway }] : [spot];
-  });
-  const at = (index) => points[Math.min(Math.max(index, 0), points.length - 1)];
-  const curves = points.slice(1).map((end, index) => {
-    const [before, start, after] = [at(index - 1), at(index), at(index + 2)];
-    return `C${start.x + (end.x - before.x) / 6} ${start.y + (end.y - before.y) / 6} ${end.x - (after.x - start.x) / 6} ${end.y - (after.y - start.y) / 6} ${end.x} ${end.y}`;
-  });
-  return `M${points[0].x} ${points[0].y}${curves.join("")}`;
+  })).filter(({ x, y }) => !(wide ? x > 72 && y > 58 : y > 84));
 }
 
 export default function FlowerScatter() {
   const [spots, setSpots] = useState([]);
   useEffect(() => setSpots(scatter()), []);
-  if (!spots.length) return null;
   return (
     <div className="sv-flowers" aria-hidden="true">
-      <svg className="sv-thread" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d={threadPath(spots)} /></svg>
       {spots.map(({ x, y, width, turn }, index) => <Flower key={index} style={{ left: `${x}%`, top: `${y}%`, width, transform: `translate(-50%, -50%) rotate(${turn}deg)` }} />)}
+      <div className="sv-zari">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d="M84 46C79.5 50 79 104 69 82 64 64 68 40 71.5 54 75 74 64 98 55 86 46 74 40 52 30 70 20 90 10 60-1 78" /></svg>
+        <ZariRoll />
+      </div>
     </div>
   );
 }

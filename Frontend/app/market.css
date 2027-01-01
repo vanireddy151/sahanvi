@@ -149,8 +149,10 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 34px 20px; }
 .sv-flowers { position: absolute; inset: 0; z-index: -1; overflow: hidden; color: #e2dad0; pointer-events: none; }
 .sv-flowers svg { position: absolute; height: auto; }
-.sv-flowers .sv-thread { inset: 0; width: 100%; height: 100%; }
-.sv-thread path { stroke: #e6d1a8; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sv-zari { position: absolute; inset: auto 0 0; height: 270px; }
+.sv-zari > svg:first-child { inset: 0; width: 100%; height: 100%; }
+.sv-zari > svg:first-child path { stroke: #cf9f45; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.sv-flowers .sv-zari-roll { top: 14%; left: 86%; width: 124px; transform: translateX(-50%) rotate(14deg); }
 .sv-story { position: relative; isolation: isolate; display: grid; grid-template-columns: clamp(280px, 25vw, 370px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); padding: clamp(40px, 4vw, 60px) max(var(--sv-pad), calc(50% - 540px)); background: var(--mist); }
 /* Same shape as the video itself, so the logo at the top is never cut. */
 .sv-story-video { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 14px; background: var(--indigo-deep); }
@@ -381,7 +383,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-gallery-main { border-radius: 0; }
   .sv-gallery { margin-inline: calc(var(--sv-pad) * -1); }
   .sv-thumbs { padding-inline: var(--sv-pad); }
-  .sv-story { grid-template-columns: minmax(0, 1fr); }
+  .sv-story { grid-template-columns: minmax(0, 1fr); padding-bottom: 150px; }
+  .sv-zari { height: 150px; }
+  .sv-flowers .sv-zari-roll { top: 12%; left: 82%; width: 76px; }
   .sv-story-video { width: min(100%, 400px); margin-inline: auto; }
   .sv-dash-side { position: static; height: auto; padding: 12px 16px; border: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .sv-dash-logo img { height: 46px; margin: 0; }
