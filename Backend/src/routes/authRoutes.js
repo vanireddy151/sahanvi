@@ -3,7 +3,7 @@ const crypto = require("crypto");
 const User = require("../models/User");
 const { hashPassword, verifyPassword } = require("../utils/password");
 const { signToken } = require("../utils/token");
-const { getAuthUser } = require("../middleware/auth");
+const { loadUser } = require("../middleware/auth");
 const rateLimit = require("../middleware/rateLimit");
 const { sendEmail, frontendUrl } = require("../utils/email");
 
@@ -82,7 +82,7 @@ router.post("/register", async (req, res, next) => {
     sendVerificationEmail(user, rawToken, req.body.accountType === "seller");
   } catch (error) {
     if (error.code === 11000) {
-      res.status(409).json({ message: "This email is already registered." });
+      res.status(409).json({ message: "This email already has an account. Sign in, or use Forgot password to set a new one." });
       return;
     }
     next(error);
@@ -116,7 +116,7 @@ router.post("/verify-email", async (req, res, next) => {
     res.json({
       message: "Email verified successfully. You can now sign in.",
       user: publicUser(user),
-      token: signToken({ id: user._id, role: user.role })
+      token: signToken({ id: user._id, role: user.role, v: user.tokenVersion || 0 })
     });
   } catch (error) {
     next(error);
@@ -167,7 +167,7 @@ router.post("/login", async (req, res, next) => {
 
     res.json({
       user: publicUser(user),
-      token: signToken({ id: user._id, role: user.role })
+      token: signToken({ id: user._id, role: user.role, v: user.tokenVersion || 0 })
     });
   } catch (error) {
     next(error);
@@ -176,13 +176,7 @@ router.post("/login", async (req, res, next) => {
 
 router.get("/me", async (req, res, next) => {
   try {
-    const tokenUser = getAuthUser(req);
-    if (!tokenUser) {
-      res.status(401).json({ message: "Not signed in." });
-      return;
-    }
-
-    const user = await User.findById(tokenUser.id);
+    const user = await loadUser(req);
     if (!user) {
       res.status(401).json({ message: "Not signed in." });
       return;
@@ -252,6 +246,9 @@ router.post("/reset-password", async (req, res, next) => {
     const passwordFields = hashPassword(password);
     user.passwordHash = passwordFields.passwordHash;
     user.passwordSalt = passwordFields.passwordSalt;
+    // Opening the link proves the email is theirs. Older sessions end here.
+    user.emailVerified = true;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpires = undefined;
     await user.save();

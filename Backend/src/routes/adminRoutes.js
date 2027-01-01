@@ -144,7 +144,7 @@ router.post("/orders/:id/dispatch", handle(async (req, res) => {
   const trackingNumber = text(req.body.trackingNumber, 80);
   if (!courierName || !trackingNumber) fail(400, "Courier name and tracking number are required.");
   const order = await Order.findOneAndUpdate(
-    { _id: req.params.id, customer: null },
+    { _id: req.params.id, customer: null, guest: { $ne: true } },
     { dispatchStatus: "dispatched", courierName, trackingNumber, dispatchedAt: new Date(), status: "Dispatched" },
     { returnDocument: "after" }
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { api, getCart, getSession, saveCart } from "../lib/session";
+import { api, getCart, getSession, saveCart, saveSession } from "../lib/session";
 import { gstFor, imageSrc, money } from "../lib/shop";
 import { states } from "../data/states";
 
@@ -65,8 +65,9 @@ export default function CartPage() {
       await loadRazorpay();
       const checkout = await api("/api/payments/checkout", {
         method: "POST",
-        body: { delivery, items: cart.map(({ code, quantity }) => ({ code, quantity })) }
+        body: { delivery, items: cart.map(({ code, quantity }) => ({ code, quantity })), retryOf: sessionStorage.getItem("sahanvi-last-try") || "" }
       });
+      sessionStorage.setItem("sahanvi-last-try", checkout.order.id);
       if (checkout.total !== subtotal + gst && !window.confirm(`The total is now ${money(checkout.total)}. Continue?`)) {
         setBusy(false);
         setStatus("");
@@ -86,8 +87,10 @@ export default function CartPage() {
           setStatus("Confirming your payment…");
           try {
             const result = await api("/api/payments/verify", { method: "POST", body: payment });
+            sessionStorage.removeItem("sahanvi-last-try");
             update([]);
-            setDone(result);
+            if (result.token) saveSession(result);
+            setDone({ ...result, email: delivery.email });
           } catch (error) {
             setStatus(`${error.message} If money left your account, do not pay again. Contact us with order ${checkout.orderNumber}.`);
           } finally {
@@ -116,7 +119,9 @@ export default function CartPage() {
           <p>{done.paymentStatus === "needs_refund"
             ? `Your payment arrived after the saree was sold to someone else. We will refund order ${done.orderNumber} in full.`
             : `Order ${done.orderNumber} is confirmed. We will email the tracking details when it is dispatched.`}</p>
-          <Link className="sv-btn" href="/profile">View my orders</Link>
+          {done.account === "created" ? <p>We created your account with {done.email}. Open the email we sent you to set a password, so you can sign in again later.</p> : null}
+          {done.account === "existing" ? <p>{done.email} already has a Sahanvi account, so we saved this order there. Sign in to follow it.</p> : null}
+          <Link className="sv-btn" href={done.account === "existing" ? "/login?returnTo=/profile" : "/profile"}>{done.account === "existing" ? "Sign in" : "View my orders"}</Link>
         </main>
         <Footer />
       </div>
@@ -158,17 +163,13 @@ export default function CartPage() {
                 <div><dt>Shipping</dt><dd>Free</dd></div>
                 <div className="sv-total"><dt>Total</dt><dd>{money(subtotal + gst)}</dd></div>
               </dl>
-              {!ready ? null : !session ? (
-                <>
-                  <Link className="sv-btn" href="/login?returnTo=/cart">Sign in to order</Link>
-                  <p>New here? <Link className="sv-link" href="/signup?returnTo=/cart">Create an account</Link></p>
-                </>
-              ) : (
+              {!ready ? null : (
                 <form className="sv-form" onSubmit={pay}>
                   <h2>Deliver to</h2>
-                  <label>Full name<input name="name" autoComplete="name" defaultValue={user.name} required /></label>
-                  <label>Email<input name="email" type="email" autoComplete="email" defaultValue={user.email} required /></label>
-                  <label>Mobile number<input name="phone" type="tel" autoComplete="tel" inputMode="numeric" defaultValue={user.phone} required /></label>
+                  {session ? null : <p>No need to register. We create your account from these details when you pay. <Link className="sv-link" href="/login?returnTo=/cart">Already have an account? Sign in</Link></p>}
+                  <label>Full name<input name="name" autoComplete="name" defaultValue={user?.name} required /></label>
+                  <label>Email<input name="email" type="email" autoComplete="email" defaultValue={user?.email} required /></label>
+                  <label>Mobile number<input name="phone" type="tel" autoComplete="tel" inputMode="numeric" defaultValue={user?.phone} required /></label>
                   <label>House and street<input name="line" autoComplete="street-address" required /></label>
                   <div className="sv-form-pair">
                     <label>City<input name="city" autoComplete="address-level2" required /></label>

@@ -32,6 +32,10 @@ const userSchema = new mongoose.Schema(
       enum: ["customer", "vendor", "admin"],
       default: "customer"
     },
+    // Raised to end every open session, for example after a password reset.
+    tokenVersion: { type: Number, default: 0 },
+    // Set when the account was made automatically by a guest order.
+    createdByOrder: { type: mongoose.Schema.Types.ObjectId, ref: "Order" },
     resetPasswordToken: { type: String },
     resetPasswordExpires: { type: Date },
     emailVerified: { type: Boolean, default: true },

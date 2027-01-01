@@ -12,7 +12,18 @@ function getAuthUser(req) {
 // access takes effect immediately.
 async function loadUser(req) {
   const payload = getAuthUser(req);
-  return payload ? User.findById(payload.id) : null;
+  const user = payload && (await User.findById(payload.id));
+  return user && (user.tokenVersion || 0) === (payload.v || 0) ? user : null;
+}
+
+// For pages that work signed in or not.
+async function optionalUser(req, res, next) {
+  try {
+    req.user = await loadUser(req);
+    next();
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function requireUser(req, res, next) {
@@ -66,4 +77,4 @@ function requireApprovedVendor(req, res, next) {
   next();
 }
 
-module.exports = { getAuthUser, requireUser, requireAdmin, requireVendor, requireApprovedVendor };
+module.exports = { loadUser, optionalUser, requireUser, requireAdmin, requireVendor, requireApprovedVendor };

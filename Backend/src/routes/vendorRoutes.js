@@ -41,6 +41,7 @@ router.post("/application-photo", rateLimit({ max: 40, minutes: 60 }), uploadMem
 // Also used to send a rejected application again with corrections.
 router.post("/apply", handle(async (req, res) => {
   if (req.user.role === "admin") fail(400, "Please use a separate account for selling.");
+  if (!req.user.emailVerified) fail(403, "Please set your password from the email we sent you, then sign in to apply.");
   const existing = await Vendor.findOne({ user: req.user._id });
   if (existing && existing.status !== "rejected") fail(409, "You have already applied.");
 

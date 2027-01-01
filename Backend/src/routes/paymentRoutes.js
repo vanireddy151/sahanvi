@@ -2,8 +2,10 @@ const express = require("express");
 const crypto = require("crypto");
 const Order = require("../models/Order");
 const Fulfilment = require("../models/Fulfilment");
-const { requireUser } = require("../middleware/auth");
+const { requireUser, optionalUser } = require("../middleware/auth");
+const rateLimit = require("../middleware/rateLimit");
 const orders = require("../services/orders");
+const { guestSession } = require("../services/guests");
 const { handleTransferEvent } = require("../services/payouts");
 const { refundDueBy, handleRefundEvent } = require("../services/refunds");
 const { handle, fail, text } = require("../utils/http");
@@ -16,11 +18,16 @@ function signatureMatches(secret, content, provided) {
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
-router.post("/checkout", requireUser, handle(async (req, res) => {
+// Guests have no account to hold responsible, so they are limited more tightly:
+// each attempt reserves stock for a while.
+const limitGuests = rateLimit({ max: 15, minutes: 15 });
+const guestLimit = (req, res, next) => (req.user ? next() : limitGuests(req, res, next));
+
+router.post("/checkout", optionalUser, guestLimit, handle(async (req, res) => {
   res.status(201).json(await orders.startCheckout(req.user, req.body));
 }));
 
-router.post("/verify", requireUser, handle(async (req, res) => {
+router.post("/verify", optionalUser, handle(async (req, res) => {
   const razorpayOrderId = text(req.body.razorpay_order_id, 80);
   const paymentId = text(req.body.razorpay_payment_id, 80);
   const signature = text(req.body.razorpay_signature, 200);
@@ -28,10 +35,14 @@ router.post("/verify", requireUser, handle(async (req, res) => {
   if (!signatureMatches(process.env.RAZORPAY_KEY_SECRET || fail(500, "Payments are not configured."), `${razorpayOrderId}|${paymentId}`, signature)) {
     fail(400, "Payment signature could not be verified.");
   }
-  if (!(await Order.exists({ razorpayOrderId, customer: req.user._id }))) fail(404, "We could not find this order.");
+  // A guest has no login yet. The signature above, which only Razorpay can
+  // make, shows that this browser completed the payment.
+  const mine = await Order.exists({ razorpayOrderId, $or: [{ guest: true }, ...(req.user ? [{ customer: req.user._id }] : [])] });
+  if (!mine) fail(404, "We could not find this order.");
 
   const order = await orders.recordPayment({ razorpayOrderId, paymentId, signature });
-  res.json({ orderNumber: order.orderNumber, paymentStatus: order.paymentStatus });
+  const session = order.guest && !req.user ? await guestSession(order) : {};
+  res.json({ orderNumber: order.orderNumber, paymentStatus: order.paymentStatus, ...session });
 }));
 
 // Razorpay calls this directly, so an order is recorded even when the customer
@@ -44,7 +55,7 @@ const webhook = handle(async (req, res) => {
   const event = JSON.parse(req.body.toString("utf8"));
   const payment = event.payload?.payment?.entity;
   if (event.event === "payment.captured" && payment?.order_id) {
-    const known = await Order.exists({ razorpayOrderId: String(payment.order_id), customer: { $ne: null } });
+    const known = await Order.exists({ razorpayOrderId: String(payment.order_id), $or: [{ customer: { $ne: null } }, { guest: true }] });
     if (known) await orders.recordPayment({ razorpayOrderId: String(payment.order_id), paymentId: String(payment.id) });
   }
   if (["transfer.processed", "transfer.failed"].includes(event.event)) await handleTransferEvent(event.payload?.transfer?.entity);

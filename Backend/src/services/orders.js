@@ -3,6 +3,7 @@ const Order = require("../models/Order");
 const Saree = require("../models/Saree");
 const Vendor = require("../models/Vendor");
 const Fulfilment = require("../models/Fulfilment");
+const { attachGuest } = require("./guests");
 const { bandsFor, rateFor } = require("./commission");
 const { fail, text } = require("../utils/http");
 const { sendEmail, frontendUrl } = require("../utils/email");
@@ -86,6 +87,7 @@ async function createRazorpayOrder(amountInRupees, receipt) {
 
 // Prices, sellers and stock all come from the database. The browser only says
 // which sarees and how many.
+// `user` is null for a guest; their account is made when the payment arrives.
 async function startCheckout(user, body) {
   const delivery = readDelivery(body.delivery);
   const wanted = new Map();
@@ -98,7 +100,10 @@ async function startCheckout(user, body) {
 
   // Free anything abandoned, including this shopper's own earlier attempt.
   await expireHolds();
-  await expireHolds({ customer: user._id });
+  if (user) await expireHolds({ customer: user._id });
+  // A guest trying again proves the earlier attempt was theirs by its Razorpay id.
+  const retryOf = text(body.retryOf, 80);
+  if (!user && retryOf) await expireHolds({ razorpayOrderId: retryOf, guest: true });
 
   const sarees = await Saree.find({ code: { $in: [...wanted.keys()] }, ...publicFilter() });
   const missing = [...wanted.keys()].filter((code) => !sarees.some((saree) => saree.code === code));
@@ -126,7 +131,8 @@ async function startCheckout(user, body) {
     const { keyId, razorpayOrder } = await createRazorpayOrder(subtotal + gst, orderNumber);
     await Order.create({
       orderNumber,
-      customer: user._id,
+      customer: user?._id,
+      guest: !user,
       customerName: delivery.name,
       customerEmail: delivery.email,
       customerPhone: delivery.phone,
@@ -225,6 +231,7 @@ async function recordPayment({ razorpayOrderId, paymentId, signature = "" }) {
   }
 
   if (!order) fail(404, "We could not find this order.");
+  if (order.guest && !order.customer) order = await attachGuest(order);
   if (order.paymentStatus === "paid" && order.customer) await createFulfilments(order);
   if (isNew) {
     sendEmail({
@@ -296,7 +303,8 @@ function payoutState(fulfilment) {
 async function customerOrders(user) {
   // Orders from before the marketplace carry only an email address.
   const orders = await Order.find({
-    $or: [{ customer: user._id }, { customer: null, customerEmail: user.email }],
+    // Only a proven email may claim them.
+    $or: [{ customer: user._id }, ...(user.emailVerified ? [{ customer: null, guest: { $ne: true }, customerEmail: user.email }] : [])],
     paymentStatus: { $in: ["paid", "processing", "needs_refund"] }
   })
     .sort({ createdAt: -1 })

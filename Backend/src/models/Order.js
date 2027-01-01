@@ -4,6 +4,7 @@ const orderSchema = new mongoose.Schema(
   {
     orderNumber: { type: String, default: "" },
     customer: { type: mongoose.Schema.Types.ObjectId, ref: "User", index: true },
+    guest: { type: Boolean, default: false },
     customerName: { type: String, required: true },
     customerEmail: { type: String, required: true, lowercase: true, trim: true },
     customerPhone: { type: String, required: true },

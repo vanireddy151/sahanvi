@@ -18,6 +18,7 @@ export default function PrivacyPage() {
             <li>The payment reference from Razorpay. You enter your card, UPI or bank details with Razorpay, and we do not receive or store them.</li>
             <li>Return requests, and messages you send us.</li>
           </ul>
+          <p>If you buy without signing in, we create an account with your email and mobile number when you pay, so you can follow your order.</p>
           <p>We use these to take payment, deliver your order, send you updates, handle returns and refunds, and answer your questions.</p>
 
           <h2 id="sellers">If You Sell</h2>

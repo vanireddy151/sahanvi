@@ -17,10 +17,6 @@ after(() => app.stop());
 const checkout = (who, items, delivery = h.delivery) =>
   app.call("POST", "/api/payments/checkout", { token: who?.token, body: { delivery, items } });
 
-test("checkout needs a signed-in customer", async () => {
-  assert.equal((await checkout(null, [{ code: "X" }])).status, 401);
-});
-
 test("the price comes from the database, whatever the browser sends", async () => {
   const saree = await h.makeOwnSaree({ price: 25000 });
   const { status, data } = await checkout(customer, [{ code: saree.code, quantity: 1, price: "₹1" }]);
