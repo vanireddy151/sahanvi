@@ -28,7 +28,7 @@ router.post("/verify", handle(async (req, res) => {
   res.json({ message: "Payment received." });
 }));
 
-router.post("/:id/photo", rateLimit({ max: 20, minutes: 15 }), uploadMemory.single("photo"), handle(async (req, res) => {
+router.post("/:id/photo", rateLimit({ max: 30, minutes: 15 }), uploadMemory.single("photo"), handle(async (req, res) => {
   res.status(202).json(await tryon.make(req.user, req.params.id, { code: req.body.code, agreed: req.body.agreed, photo: req.file }));
 }));
 

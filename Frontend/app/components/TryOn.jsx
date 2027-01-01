@@ -163,7 +163,7 @@ function TryOnWindow({ saree, price, pictures, onClose }) {
         <div className="sv-tryon-result">
           <img src={picture} alt={`AI picture of you wearing ${saree.name}`} />
           <p>This picture is made by AI. The real colours, border and drape may look a little different.</p>
-          <p><b>Save it now.</b> We do not keep your photo or this picture.</p>
+          <p><b>Save it now.</b> We delete this picture in about 15 minutes, and we never save your photo.</p>
           {pass ? <p>You can try <b>{pass.left} more saree{pass.left === 1 ? "" : "s"}</b>. Open any saree and choose “See it on you”.</p> : null}
           <div className="sv-row">
             <a className="sv-btn" href={picture} download={`sahanvi-${saree.code}.jpg`}>Save picture</a>
@@ -189,7 +189,7 @@ function TryOnWindow({ saree, price, pictures, onClose }) {
             <img src={imageSrc(saree.imageUrl)} alt={saree.name} />
           </div>
           {photo ? <p>Tap your photo to change it.</p> : null}
-          <label className="sv-tryon-agree"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required /><span>This is my own photo and I am 18 or older. I agree to it being sent to FASHN, the company that makes the picture. <a className="sv-link" href="/privacy-policy#try-on" target="_blank">How we treat your photo</a></span></label>
+          <label className="sv-tryon-agree"><input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} required /><span>This is my own photo and I am 18 or older. I agree to it being sent to Google, whose AI makes the picture. <a className="sv-link" href="/privacy-policy#try-on" target="_blank">How we treat your photo</a></span></label>
           <div className="sv-row">
             <button className="sv-btn" type="submit" disabled={!photo || !agreed || pass?.state === "refunding"}>{pass ? "See it on me" : `Pay ${money(price)} for ${pictures} sarees`}</button>
             {pass && !pass.used ? <button type="button" className="sv-link" onClick={refund}>Get my {money(pass.price)} back</button> : null}

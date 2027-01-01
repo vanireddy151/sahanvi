@@ -1,25 +1,25 @@
 const crypto = require("crypto");
 const Saree = require("../models/Saree");
 const TryOn = require("../models/TryOn");
-const { startPicture, checkPicture } = require("./fashn");
+const { startPicture, checkPicture, isOurPhoto, KEEP_MS } = require("./gemini");
 const { createRazorpayOrder, publicFilter } = require("./orders");
 const { razorpay, UNCLEAR_AFTER_MS } = require("./razorpay");
 const { fail, text } = require("../utils/http");
 
 const STUCK_AFTER_MS = 5 * 60 * 1000;
-const HOUR = 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
 const TRY_AGAIN = "The picture could not be made just now. You have not lost your payment: please try again in a few minutes.";
 
-// Off until the owner has added both the FASHN key and a price.
+// Off until the owner has added both the Google key and a price.
 function settings() {
   const price = Number(process.env.TRYON_PRICE);
   const pictures = Number(process.env.TRYON_PICTURES || 5);
-  const ok = process.env.FASHN_API_KEY && [price, pictures].every((value) => Number.isInteger(value) && value > 0);
+  const ok = process.env.GEMINI_API_KEY && [price, pictures].every((value) => Number.isInteger(value) && value > 0);
   return ok ? { enabled: true, price, pictures } : { enabled: false };
 }
 
-// FASHN keeps a finished picture for an hour, so it can be shown again.
-const isRecent = ({ state, jobId, doneAt }) => ["ready", "done"].includes(state) && Boolean(jobId) && doneAt > new Date(Date.now() - HOUR);
+// A finished picture is kept for a few minutes, so it can be shown again.
+const isRecent = ({ state, jobId, doneAt }) => ["ready", "done"].includes(state) && Boolean(jobId) && doneAt > new Date(Date.now() - KEEP_MS);
 
 const show = (pass) => {
   const { _id, state, price, sareeCode, error, pictures, used } = pass;
@@ -28,7 +28,7 @@ const show = (pass) => {
 
 async function findSaree(code) {
   const saree = await Saree.findOne({ code: text(code, 40).toUpperCase(), ...publicFilter() });
-  if (!saree || !/^https:\/\//.test(saree.imageUrl)) fail(404, "This saree cannot be tried on.");
+  if (!saree || !isOurPhoto(saree.imageUrl)) fail(404, "This saree cannot be tried on.");
   return saree;
 }
 
@@ -39,7 +39,7 @@ const recordPayment = ({ razorpayOrderId, paymentId }) =>
 // Finds payments whose confirmation never reached us, such as when the browser
 // was closed straight after paying.
 async function findLostPayments(user) {
-  const waiting = await TryOn.find({ user: user._id, state: "awaiting_payment", createdAt: { $gt: new Date(Date.now() - 24 * HOUR) } }).sort({ createdAt: -1 }).limit(3);
+  const waiting = await TryOn.find({ user: user._id, state: "awaiting_payment", createdAt: { $gt: new Date(Date.now() - DAY) } }).sort({ createdAt: -1 }).limit(3);
   await Promise.all(waiting.map(async ({ razorpayOrderId }) => {
     const { items = [] } = await razorpay("GET", `/orders/${encodeURIComponent(razorpayOrderId)}/payments`).catch(() => ({}));
     const paid = items.find((payment) => payment.status === "captured");
@@ -53,7 +53,7 @@ async function passes(user) {
   await findLostPayments(user);
   const list = await TryOn.find({
     user: user._id,
-    $or: [{ state: { $in: ["ready", "working", "refunding"] } }, { state: "done", doneAt: { $gt: new Date(Date.now() - HOUR) } }]
+    $or: [{ state: { $in: ["ready", "working", "refunding"] } }, { state: "done", doneAt: { $gt: new Date(Date.now() - KEEP_MS) } }]
   }).sort({ updatedAt: -1 });
   return list.map(show);
 }
@@ -86,7 +86,7 @@ async function make(user, id, { code, agreed, photo }) {
   if (!claimed) fail(409, "A picture is already being made, or this pack has been used.");
 
   try {
-    const jobId = await startPicture(photo, saree.imageUrl);
+    const jobId = await startPicture(photo, [saree.imageUrl, saree.palluImageUrl, saree.borderImageUrl, saree.bodyImageUrl].filter(isOurPhoto));
     return show(await TryOn.findOneAndUpdate({ _id: id, startedAt }, { jobId }, { returnDocument: "after" }));
   } catch (error) {
     console.error("Try-on did not start:", error.message);
@@ -107,13 +107,7 @@ async function result(user, id) {
   const stuck = Date.now() - pass.startedAt > STUCK_AFTER_MS;
   if (!pass.jobId) return stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
 
-  let found;
-  try {
-    found = await checkPicture(pass.jobId);
-  } catch (error) {
-    console.error("Try-on check:", error.message);
-    return pass.state === "working" && stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
-  }
+  const found = checkPicture(pass.jobId);
   if (found.image) {
     // Counted once, however many times the picture is asked for.
     await TryOn.updateOne(
@@ -124,8 +118,8 @@ async function result(user, id) {
   }
   if (pass.state !== "working") return show(pass);
   if (found.problem) return giveBack(pass, found.problem);
-  // Made, but deleted before the customer ever saw it.
-  if (found.expired) return giveBack(pass, "Your last picture was deleted before you saw it. Please make it again.");
+  // Not collected in time, or the server restarted.
+  if (found.lost) return giveBack(pass, "Your last picture was lost before you saw it. Please make it again.");
   return stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
 }
 

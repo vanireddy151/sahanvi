@@ -11,7 +11,7 @@ const pink = photo("v1780300399/sahanvi-banner-person_cesgfp.jpg");
 const silver = photo("v1780300400/sahanvi-banner-person-2_ajfxna.jpg");
 
 h.uploads.photo = silver;
-Object.assign(process.env, { FASHN_API_KEY: "demo", TRYON_PRICE: "49" });
+Object.assign(process.env, { GEMINI_API_KEY: "demo", TRYON_PRICE: "49" });
 
 async function main() {
   const app = await h.start(PORT);

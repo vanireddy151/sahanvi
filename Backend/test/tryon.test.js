@@ -3,14 +3,17 @@ const assert = require("node:assert/strict");
 const crypto = require("crypto");
 const h = require("./helpers");
 const TryOn = require("../src/models/TryOn");
+const { jobs } = require("../src/services/gemini");
+
+const photo = (name) => `https://res.cloudinary.com/demo/image/upload/${name}.jpg`;
 
 let app;
 let saree;
-before(async () => { app = await h.start(); saree = await h.makeOwnSaree(); });
+before(async () => { app = await h.start(); saree = await h.makeOwnSaree({ imageUrl: photo("whole"), palluImageUrl: photo("pallu"), borderImageUrl: "https://example.com/elsewhere.jpg" }); });
 after(() => app.stop());
 beforeEach(() => {
-  Object.assign(process.env, { FASHN_API_KEY: "key", TRYON_PRICE: "49", TRYON_PICTURES: "" });
-  Object.assign(h.fashn, { next: "completed", down: false });
+  Object.assign(process.env, { GEMINI_API_KEY: "key", TRYON_PRICE: "49", TRYON_PICTURES: "" });
+  Object.assign(h.google, { next: "completed", down: false });
   h.route.mode = "processed";
 });
 
@@ -32,11 +35,19 @@ function sendPhoto({ token, id }, { agreed = "true", type = "image/jpeg", photo 
   form.append("code", saree.code);
   return app.call("POST", `/api/tryon/${id}/photo`, { token, raw: form });
 }
+// Waits as the browser does, until the picture is made or has failed.
+async function finish({ id, token }) {
+  for (;;) {
+    const reply = await get(`/${id}/result`, token);
+    if (reply.data.state !== "working") return reply;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+}
 const stateOf = async ({ id }) => (await TryOn.findById(id)).state;
 
 test("try-on stays off until there is a key and a price", async () => {
   const { token } = await h.makeUser();
-  for (const settings of [{ FASHN_API_KEY: "" }, { FASHN_API_KEY: "key", TRYON_PRICE: "" }, { TRYON_PRICE: "free" }]) {
+  for (const settings of [{ GEMINI_API_KEY: "" }, { GEMINI_API_KEY: "key", TRYON_PRICE: "" }, { TRYON_PRICE: "free" }]) {
     Object.assign(process.env, settings);
     assert.deepEqual((await get("/config")).data, { enabled: false });
     assert.equal((await start(token)).status, 503);
@@ -49,10 +60,15 @@ test("a customer pays once and gets five pictures", async () => {
   const pass = await paidPass();
   assert.equal(h.razorpayOrders.find((order) => order.id === pass.orderId).amount, 4900);
   assert.equal((await sendPhoto(pass)).status, 202);
-  const sent = h.fashn.jobs.at(-1);
-  assert.equal(sent.model_image, `data:image/jpeg;base64,${Buffer.from("face").toString("base64")}`);
-  assert.equal(sent.product_image, saree.imageUrl);
-  const { data } = await get(`/${pass.id}/result`, pass.token);
+  const { data } = await finish(pass);
+  const sent = h.google.jobs.at(-1);
+  assert.equal(sent.store, false, "Google is told not to keep the photo");
+  const [text, face, whole, pallu, ...others] = sent.input.map((part) => part.text || Buffer.from(part.data, "base64").toString());
+  assert.match(text, /saree/);
+  assert.equal(face, "face");
+  assert.match(whole, /whole/);
+  assert.match(pallu, /pallu/);
+  assert.equal(others.length, 0, "photos kept elsewhere are never fetched");
   assert.deepEqual([data.state, data.left], ["ready", 4]);
   assert.match(data.image, /^data:image\/jpeg/);
   assert.equal((await start(pass.token)).data.order, undefined, "no new payment while pictures are left");
@@ -62,7 +78,7 @@ test("a customer pays once and gets five pictures", async () => {
   assert.equal((await get("/passes", pass.token)).data[0].left, 4, "and is counted once");
   for (const left of [3, 2, 1, 0]) {
     await sendPhoto(pass);
-    const replies = await Promise.all([get(`/${pass.id}/result`, pass.token), get(`/${pass.id}/result`, pass.token)]);
+    const replies = await Promise.all([finish(pass), finish(pass)]);
     assert.ok(replies.every((reply) => reply.data.left === left && reply.data.image));
   }
   assert.equal(await stateOf(pass), "done");
@@ -97,23 +113,24 @@ test("a pass belongs to the person who paid", async () => {
 
 test("two requests at once make only one picture", async () => {
   const pass = await paidPass();
-  const before = h.fashn.jobs.length;
+  const before = h.google.jobs.length;
   const replies = await Promise.all([sendPhoto(pass), sendPhoto(pass)]);
   assert.deepEqual(replies.map((reply) => reply.status).sort(), [202, 409]);
-  assert.equal(h.fashn.jobs.length, before + 1);
+  assert.equal(h.google.jobs.length, before + 1);
 });
 
 test("a failed picture gives the pass back, and it can be used again", async () => {
   const pass = await paidPass();
-  h.fashn.down = true;
+  h.google.down = true;
   assert.equal((await sendPhoto(pass)).status, 502);
   assert.equal(await stateOf(pass), "ready");
-  for (const problem of ["ContentModerationError", "PipelineError", "expired"]) {
-    Object.assign(h.fashn, { down: false, next: problem });
+  for (const problem of ["safety", "internal", "timeout", "empty", "lost"]) {
+    Object.assign(h.google, { down: false, next: problem === "lost" ? "never" : problem });
     await sendPhoto(pass);
-    const { data } = await get(`/${pass.id}/result`, pass.token);
+    if (problem === "lost") jobs.clear();
+    const { data } = await finish(pass);
     assert.equal(data.state, "ready", problem);
-    assert.ok(data.error);
+    assert.match(data.error, problem === "safety" ? /fully clothed/ : problem === "lost" ? /lost/ : /could not be made/);
     assert.equal(data.left, 5, "a failed picture is not counted");
   }
   const again = await start(pass.token);
@@ -123,7 +140,7 @@ test("a failed picture gives the pass back, and it can be used again", async () 
 
 test("a picture that never finishes is given back", async () => {
   const pass = await paidPass();
-  h.fashn.next = "processing";
+  h.google.next = "never";
   await sendPhoto(pass);
   assert.equal((await get(`/${pass.id}/result`, pass.token)).data.state, "working");
   await TryOn.updateOne({ _id: pass.id }, { startedAt: new Date(Date.now() - 6 * 60 * 1000) });

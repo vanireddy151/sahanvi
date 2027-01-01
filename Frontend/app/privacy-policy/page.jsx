@@ -45,7 +45,8 @@ export default function PrivacyPage() {
 
           <h2 id="try-on">If You Use &ldquo;See It On You&rdquo;</h2>
           <p>Where this is offered, you can upload your photo to see a saree on you. Use only your own photo, and only if you are 18 or older.</p>
-          <p>We send your photo to FASHN, the company that makes the picture, and to nobody else. We do not save your photo or the finished picture, and we never use them for advertising. FASHN says it deletes uploaded photos once the picture is made, or within a day at most, and the finished picture about an hour later. It may do this outside India.</p>
+          <p>We send your photo to Google, whose AI makes the picture, and to nobody else. We use Google&apos;s paid service, where Google says it does not use photos to improve its products. Google may keep the photo and the picture for up to 55 days, only to detect misuse, and its staff may look at ones its systems flag. It may do this outside India.</p>
+          <p>We do not save your photo. The finished picture stays on our server for about 15 minutes so that you can collect it, and is then deleted. We never use either for advertising. Pictures made this way carry an invisible mark showing that AI made them.</p>
           <p>We keep a record of your payment, which saree you tried, and that you agreed to this.</p>
 
           <h2>Photos of Customers</h2>

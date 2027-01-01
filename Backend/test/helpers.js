@@ -38,21 +38,23 @@ const realFetch = globalThis.fetch;
 const razorpayOrders = [];
 // Tests change `mode` to act out Razorpay refusing, or timing out after paying.
 const route = { transfers: [], refunds: [], mode: "processed" };
-// Stand-in for FASHN, which makes the try-on pictures. `next` is its next answer.
-const fashn = { jobs: [], next: "completed", down: false };
-function fakeFashn(url, options) {
-  if (fashn.down) throw new Error("timed out");
-  const reply = (body) => new Response(JSON.stringify(body), { status: 200 });
-  if (options.method === "POST") return reply({ id: `job_${fashn.jobs.push(JSON.parse(options.body).inputs)}`, error: null });
-  const { model_image: photo } = fashn.jobs[Number(url.split("job_")[1]) - 1];
-  if (fashn.next === "completed") return reply({ status: "completed", output: [photo] });
-  if (fashn.next === "expired") return reply({ status: "completed", output: ["_expired"] });
-  if (fashn.next === "processing") return reply({ status: "processing" });
-  return reply({ status: "failed", error: { name: fashn.next, message: "no" } });
+// Stand-in for Google, which makes the try-on pictures by handing the customer's
+// own photo back. `next` is its next answer; `down` makes saree photos fail.
+const google = { jobs: [], next: "completed", down: false };
+function fakeGoogle(options) {
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
+  const body = JSON.parse(options.body);
+  google.jobs.push(body);
+  if (google.next === "never") return new Promise(() => {});
+  if (google.next === "timeout") throw new Error("timed out");
+  if (google.next === "empty") return reply({ status: "completed", steps: [{ type: "model_output", content: [{ type: "text", text: "Sorry" }] }] });
+  if (google.next !== "completed") return reply({ error: { code: google.next, message: "no" } }, 400);
+  return reply({ status: "completed", steps: [{ type: "thought" }, { type: "model_output", content: [{ type: "image", mime_type: "image/jpeg", data: body.input[1].data }] }] });
 }
 
 globalThis.fetch = async (url, options) => {
-  if (String(url).startsWith("https://api.fashn.ai/")) return fakeFashn(String(url), options);
+  if (String(url).startsWith("https://generativelanguage.googleapis.com/")) return fakeGoogle(options);
+  if (String(url).startsWith("https://res.cloudinary.com/")) return new Response(`photo ${url}`, { status: google.down ? 500 : 200 });
   if (!String(url).startsWith("https://api.razorpay.com/")) return realFetch(url, options);
   const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
   const refunding = /\/payments\/([^/]+)\/refund(s?)$/.exec(url);
@@ -182,4 +184,4 @@ async function buy(call, customer, codes) {
   return { checkout: checkout.data, paid };
 }
 
-module.exports = { start, uploads, applicationFor, verifyBank, makeUser, makeVendor, makeLiveSaree, makeOwnSaree, signedPayment, buy, shop, delivery, listing, razorpayOrders, route, fashn };
+module.exports = { start, uploads, applicationFor, verifyBank, makeUser, makeVendor, makeLiveSaree, makeOwnSaree, signedPayment, buy, shop, delivery, listing, razorpayOrders, route, google };
