@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { media } from "../data/media";
 import { menus } from "../data/navigation";
 import { occasions } from "../data/sareeOptions";
@@ -29,6 +29,30 @@ export function Icon({ name }) {
     <svg className="sv-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
       {icons[name]}
     </svg>
+  );
+}
+
+const menuPhotos = [media.bannerPerson, media.bannerPerson2, media.homeSliderImage];
+let lastPair = [];
+
+// Two different photos, and neither card repeats its photo from last time.
+function pickPair() {
+  const pairs = menuPhotos.flatMap((first) => menuPhotos.filter((second) => second !== first).map((second) => [first, second]));
+  const fresh = pairs.filter(([first, second]) => first !== lastPair[0] && second !== lastPair[1]);
+  lastPair = fresh[Math.floor(Math.random() * fresh.length)];
+  return lastPair;
+}
+
+// Mounted each time a menu opens, which is when new photos are chosen.
+function MenuPhotos({ onPick }) {
+  const [photos, setPhotos] = useState([]);
+  useLayoutEffect(() => setPhotos(pickPair()), []);
+  return (
+    <div className="sv-mega-tiles">
+      {[["/collections", "New Collection"], ["/new-arrivals", "New Arrivals"]].map(([href, label], index) => (
+        <Link key={href} href={href} onClick={onPick}><img src={photos[index]} alt="" /><span>{label}</span></Link>
+      ))}
+    </div>
   );
 }
 
@@ -150,10 +174,7 @@ export default function Header() {
               <ul>{links.map(([href, label]) => <li key={label}><Link href={href} onClick={() => setOpenMenu("")}>{label}</Link></li>)}</ul>
             </div>
           ))}
-          <div className="sv-mega-tiles">
-            <Link href="/collections" onClick={() => setOpenMenu("")}><img src={media.bannerPerson} alt="" /><span>New Collection</span></Link>
-            <Link href="/new-arrivals" onClick={() => setOpenMenu("")}><img src={media.bannerPerson2} alt="" /><span>New Arrivals</span></Link>
-          </div>
+          <MenuPhotos key={openMenu} onPick={() => setOpenMenu("")} />
         </div>
       ) : null}
 
