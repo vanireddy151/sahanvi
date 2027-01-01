@@ -451,8 +451,8 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 
 /* Instagram videos */
 .sv-reels { padding: clamp(44px, 5.5vw, 80px) var(--sv-pad); background: var(--mist); }
-.sv-reel-slider { position: relative; max-width: 1080px; margin: 34px auto 0; padding-inline: 72px; text-align: left; }
-.sv-reel-slider article { display: grid; grid-template-columns: 390px minmax(0, 1fr); align-items: start; gap: clamp(32px, 5vw, 72px); animation: sv-slide-in .4s ease; }
+.sv-reel-slider { position: relative; max-width: 1100px; margin: 34px auto 0; padding-inline: 72px; text-align: left; }
+.sv-reel-slider article { display: grid; grid-template-columns: 410px minmax(0, 1fr); align-items: start; gap: clamp(32px, 5vw, 72px); animation: sv-slide-in .4s ease; }
 .sv-reel-slider article > div { padding-top: 44px; }
 @keyframes sv-slide-in { from { opacity: 0; transform: translateX(28px); } }
 .sv-reel-arrow { position: absolute; top: 340px; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #dfcfb6; border-radius: 50%; background: #fff; color: var(--indigo); transform: translateY(-50%); cursor: pointer; }
