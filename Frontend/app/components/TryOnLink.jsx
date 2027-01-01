@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { trialSteps } from "../data/trialSteps";
 import { money } from "../lib/shop";
 import { addChosen, useOffer } from "../lib/trialRoom";
 import { Icon } from "./Header";
@@ -28,9 +29,9 @@ export function TryOnBand() {
         <p>{offer?.enabled ? <>See yourself in <b>{offer.pictures} sarees for {money(offer.price)}</b></> : "See yourself in our sarees. Opening soon."}</p>
       </div>
       <ol>
-        <li><Icon name="heart" />Choose your sarees</li>
-        <li><Icon name="camera" />Take your photo</li>
-        <li><Icon name="user" />See them on you</li>
+        <li><span className="sv-step"><img src={trialSteps.choose} alt="A midnight blue saree with a gold border" /><i><Icon name="check" /></i></span><b>1. Choose your sarees</b></li>
+        <li><span className="sv-step is-camera"><img src={trialSteps.photo} alt="A woman standing and facing the camera" /><i><Icon name="camera" /></i></span><b>2. Take your photo</b></li>
+        <li><span className="sv-step">{trialSteps.result ? <img src={trialSteps.result} alt="A picture made by the Trial Room" /> : <span><Icon name="user" />Your picture</span>}</span><b>3. See the result</b></li>
       </ol>
       <Link className="sv-btn" href="/try-on">{offer?.enabled ? "Try it now" : "Visit the Trial Room"}</Link>
     </section>

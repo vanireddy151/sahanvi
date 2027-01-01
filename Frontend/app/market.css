@@ -570,17 +570,25 @@ html:has(.sv-filter[open]) { overflow: hidden; }
 .sv-page .sv-tryon-note { max-width: 64ch; margin: 14px 0 0; color: var(--sv-soft); font-size: 15.5px; }
 
 /* Digital Trial Room */
-.sv-trial-band { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px clamp(28px, 4vw, 64px); padding: 52px var(--sv-pad); overflow: hidden; border-block: 6px double #8a3d20; background: linear-gradient(100deg, #e3b658, #f7e2ab 32%, #ecc873 62%, #d9a441); color: #3b1a0d; }
+.sv-trial-band { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px clamp(24px, 3vw, 56px); padding: 40px var(--sv-pad); overflow: hidden; border-block: 6px double #8a3d20; background: linear-gradient(100deg, #e3b658, #f7e2ab 32%, #ecc873 62%, #d9a441); color: #3b1a0d; }
 /* A slow gleam, like light moving over zari. */
 .sv-trial-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .5), rgb(255 255 255 / 0)); transform: translateX(-110%); animation: sv-gleam 6s ease-in-out infinite; pointer-events: none; }
 @keyframes sv-gleam { 45%, 100% { transform: translateX(400%); } }
 .sv-trial-band > * { position: relative; }
-.sv-trial-pitch span { display: inline-block; margin-bottom: 10px; padding: 3px 14px; border-radius: 14px; background: #a3162a; color: #fff; font-size: 15px; font-weight: 700; }
+.sv-trial-pitch > span { display: inline-block; margin-bottom: 10px; padding: 3px 14px; border-radius: 14px; background: #a3162a; color: #fff; font-size: 15px; font-weight: 700; }
 .sv-page .sv-trial-band h2 { font-size: clamp(32px, 3.6vw, 52px); }
 .sv-page .sv-trial-band p { margin: 8px 0 0; font-size: 20px; }
-.sv-trial-band ol { display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 44px); margin: 0; padding: 0; list-style: none; }
-.sv-trial-band li { display: grid; align-content: start; justify-items: center; gap: 10px; max-width: 104px; text-wrap: balance; font-weight: 600; line-height: 1.25; text-align: center; }
-.sv-trial-band li .sv-icon { box-sizing: content-box; width: 30px; height: 30px; padding: 17px; border-radius: 50%; background: var(--indigo); color: #fbe7b4; }
+.sv-trial-band ol { display: flex; justify-content: center; gap: clamp(12px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.sv-trial-band li { flex: 0 1 184px; text-align: center; }
+.sv-trial-band li b { display: block; margin-top: 12px; line-height: 1.25; text-wrap: balance; }
+.sv-step { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; border: 4px solid #fffaf2; border-radius: 16px; background: #fffaf2; box-shadow: 0 8px 22px rgb(74 31 18 / .3); }
+.sv-step img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.sv-step i { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--edge); color: #fff; }
+.sv-step.is-camera i { right: 50%; transform: translateX(50%); }
+/* Corner marks, like a camera's viewfinder. */
+.sv-step.is-camera::after { content: ""; position: absolute; inset: 10px; --c: #fff 0 20px, transparent 0; background: linear-gradient(90deg, var(--c)) 0 0 / 100% 3px, linear-gradient(-90deg, var(--c)) 0 0 / 100% 3px, linear-gradient(90deg, var(--c)) 0 100% / 100% 3px, linear-gradient(-90deg, var(--c)) 0 100% / 100% 3px, linear-gradient(var(--c)) 0 0 / 3px 100%, linear-gradient(0deg, var(--c)) 0 0 / 3px 100%, linear-gradient(var(--c)) 100% 0 / 3px 100%, linear-gradient(0deg, var(--c)) 100% 0 / 3px 100%; background-repeat: no-repeat; }
+.sv-step > span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; padding: 10px; border: 2px dashed var(--zari); border-radius: 12px; line-height: 1.25; }
+.sv-step > span .sv-icon { flex: none; width: 46%; height: auto; color: var(--zari); }
 .sv-page .sv-trial-band .sv-btn { min-height: 62px; padding: 10px 36px; border-radius: 32px; font-size: 20px; box-shadow: 0 8px 22px rgb(74 31 18 / .35); }
 .sv-trial { padding: 8px var(--sv-pad) 72px; }
 .sv-trial section { padding: 26px 0 34px; border-top: 1px solid var(--sv-line); }
@@ -631,4 +639,9 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sv-trial-band::before { animation: none; opacity: 0; }
+}
+@media (max-width: 480px) {
+  .sv-step i { width: 30px; height: 30px; }
+  .sv-step i .sv-icon { width: 17px; }
+  .sv-step > span { padding: 4px; font-size: 15px; }
 }
