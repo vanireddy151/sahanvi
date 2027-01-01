@@ -26,6 +26,7 @@ export function saveSession({ token, user }) {
 
 export function signOut(to = "/login") {
   for (const key of ["sahanvi-auth", "sahanvi-customer-profile", "sahanvi-admin-session"]) localStorage.removeItem(key);
+  sessionStorage.removeItem("sahanvi-trial-photo");
   window.location.href = to;
 }
 

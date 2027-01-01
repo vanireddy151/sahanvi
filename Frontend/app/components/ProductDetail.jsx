@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { addToCart, api, getCart, getWishlist, toggleWishlist } from "../lib/session";
 import { imageSrc, money, typePath } from "../lib/shop";
-import TryOn from "./TryOn";
+import { TryOnButton } from "./TryOnLink";
 
 const list = (value) => (Array.isArray(value) ? value.join(", ") : value);
 
@@ -74,7 +74,7 @@ export default function ProductDetail({ code, initial }) {
             {inCart ? <Link className="sv-btn sv-btn-quiet" href="/cart">View cart</Link> : <button type="button" className="sv-btn sv-btn-quiet" onClick={() => { addToCart(saree); setInCart(true); }}>Add to cart</button>}
           </div>
         )}
-        {saree.soldOut ? null : <TryOn saree={saree} />}
+        {saree.soldOut ? null : <TryOnButton code={saree.code} />}
         <button type="button" className="sv-link" aria-pressed={saved} onClick={() => setSaved(toggleWishlist(saree))}>{saved ? "Saved to wishlist" : "Save to wishlist"}</button>
 
         <h2>Details</h2>

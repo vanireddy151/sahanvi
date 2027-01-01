@@ -16,6 +16,7 @@ const icons = {
   bag: <><path d="M5 8h14l1 13H4L5 8Z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></>,
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
   filter: <><path d="M4 7h9M18.5 7H20M4 12h1.5M11 12h9M4 17h7M16.5 17H20" /><circle cx="15.8" cy="7" r="2.2" /><circle cx="8.2" cy="12" r="2.2" /><circle cx="13.8" cy="17" r="2.2" /></>,
+  camera: <><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8.5a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="3.6" /></>,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="m5 5 14 14M19 5 5 19" />
 };

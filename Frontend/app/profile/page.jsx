@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { MyLooksLink } from "../components/TryOnLink";
 import { api, getSession, signOut } from "../lib/session";
 import { imageSrc, money } from "../lib/shop";
 
@@ -79,7 +80,7 @@ export default function ProfilePage() {
     <div className="sv-page">
       <Header />
       <main>
-        <div className="sv-title"><h1>My orders</h1>{session ? <p>{session.user.name}, {session.user.email} <button type="button" className="sv-link" onClick={() => signOut()}>Sign out</button></p> : null}</div>
+        <div className="sv-title"><h1>My orders</h1>{session ? <p>{session.user.name}, {session.user.email} <button type="button" className="sv-link" onClick={() => signOut()}>Sign out</button></p> : null}{session ? <MyLooksLink /> : null}</div>
         {error ? <div className="sv-empty"><h2>Your orders did not load</h2><p>{error}</p><button type="button" className="sv-btn" onClick={() => { setError(""); load(); }}>Try again</button></div>
           : !orders ? <div className="sv-empty" aria-busy="true"><p>Loading your orders…</p></div>
           : !orders.length ? <div className="sv-empty"><h2>No orders yet</h2><p>When you buy a saree you can follow it here.</p><Link className="sv-btn" href="/new-arrivals">See new arrivals</Link></div>

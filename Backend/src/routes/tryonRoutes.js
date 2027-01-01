@@ -12,12 +12,19 @@ const router = express.Router();
 router.get("/config", (req, res) => res.json(tryon.settings()));
 
 router.use(requireUser);
+router.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
-router.get("/passes", handle(async (req, res) => res.json(await tryon.passes(req.user))));
-
-router.post("/start", rateLimit({ max: 20, minutes: 15 }), handle(async (req, res) => {
-  res.status(201).json(await tryon.start(req.user, req.body.code));
+router.get("/library", handle(async (req, res) => res.json(await tryon.library(req.user))));
+router.get("/looks/:id", handle(async (req, res) => res.json(await tryon.picture(req.user, req.params.id))));
+router.delete("/looks/:id", handle(async (req, res) => {
+  await tryon.remove(req.user, req.params.id);
+  res.json({ message: "Picture deleted." });
 }));
+
+router.post("/start", rateLimit({ max: 20, minutes: 15 }), handle(async (req, res) => res.status(201).json(await tryon.start(req.user))));
 
 router.post("/verify", handle(async (req, res) => {
   const razorpayOrderId = text(req.body.razorpay_order_id, 80);
@@ -28,12 +35,8 @@ router.post("/verify", handle(async (req, res) => {
   res.json({ message: "Payment received." });
 }));
 
-router.post("/:id/photo", rateLimit({ max: 30, minutes: 15 }), uploadMemory.single("photo"), handle(async (req, res) => {
-  res.status(202).json(await tryon.make(req.user, req.params.id, { code: req.body.code, agreed: req.body.agreed, photo: req.file }));
-}));
-
-router.get("/:id/result", handle(async (req, res) => {
-  res.set("Cache-Control", "no-store").json(await tryon.result(req.user, req.params.id));
+router.post("/make", rateLimit({ max: 30, minutes: 15 }), uploadMemory.single("photo"), handle(async (req, res) => {
+  res.status(202).json(await tryon.make(req.user, { codes: req.body.codes, agreed: req.body.agreed, photo: req.file }));
 }));
 
 router.post("/:id/refund", handle(async (req, res) => res.json(await tryon.refund(req.user, req.params.id))));

@@ -43,11 +43,11 @@ export default function PrivacyPage() {
           </ul>
           <p>Some of these companies may store information outside India.</p>
 
-          <h2 id="try-on">If You Use &ldquo;See It On You&rdquo;</h2>
-          <p>Where this is offered, you can upload your photo to see a saree on you. Use only your own photo, and only if you are 18 or older.</p>
+          <h2 id="try-on">If You Use the Digital Trial Room</h2>
+          <p>Where this is offered, you can take or upload your photo to see our sarees on you. Use only your own photo, and only if you are 18 or older.</p>
           <p>We send your photo to Google, whose AI makes the picture, and to nobody else. We use Google&apos;s paid service, where Google says it does not use photos to improve its products. Google may keep the photo and the picture for up to 55 days, only to detect misuse, and its staff may look at ones its systems flag. It may do this outside India.</p>
-          <p>We do not save your photo. The finished picture stays on our server for about 15 minutes so that you can collect it, and is then deleted. We never use either for advertising. Pictures made this way carry an invisible mark showing that AI made them.</p>
-          <p>We keep a record of your payment, which saree you tried, and that you agreed to this.</p>
+          <p>We do not save your photo. It stays in your own browser until you close the page or sign out. The finished pictures are kept in your private library for 7 days and are then deleted automatically, and you can delete them sooner. Only you can see them on our website. We never use your photo or pictures for advertising. Pictures made this way carry an invisible mark showing that AI made them.</p>
+          <p>We keep a record of your payment, and, with each picture, which saree you tried and that you agreed to this.</p>
 
           <h2>Photos of Customers</h2>
           <p>Photos in Client Diaries are shown with the customer&apos;s permission. Write to us if you want yours removed.</p>

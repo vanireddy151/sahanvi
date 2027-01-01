@@ -4,6 +4,7 @@ const app = require("./app");
 const connectDB = require("./config/db");
 const { checkPayouts } = require("./services/payouts");
 const { checkRefunds } = require("./services/refunds");
+const { failStuckLooks } = require("./services/tryon");
 
 const MONEY_CHECK_MINUTES = 5;
 
@@ -22,6 +23,7 @@ const startServer = async () => {
       try {
         await checkPayouts();
         await checkRefunds();
+        await failStuckLooks();
       } catch (error) {
         console.error("Money check failed:", error.message);
       }

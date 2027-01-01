@@ -5,7 +5,9 @@ import HeroSlider from "./components/HeroSlider";
 import ReelSlider from "./components/ReelSlider";
 import Showcase from "./components/Showcase";
 import StoryVideo from "./components/StoryVideo";
+import FlowerScatter from "./components/FlowerScatter";
 import ProductCard from "./components/ProductCard";
+import { TryOnBand } from "./components/TryOnLink";
 import WeaveCards from "./components/WeaveCards";
 import ClientDiariesSlider from "./components/ClientDiariesSlider";
 import { diaries } from "./data/diaries";
@@ -82,7 +84,10 @@ export default async function HomePage() {
 
         <Showcase />
 
+        <TryOnBand />
+
         <section className="sv-story">
+          <FlowerScatter />
           <StoryVideo src={media.storyVideo} poster={media.storyPoster} />
           <div className="sv-story-copy">
             <h2>Woven with Trust from Sahanvi</h2>

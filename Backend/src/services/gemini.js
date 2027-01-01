@@ -1,5 +1,4 @@
 // Google makes the try-on pictures: https://ai.google.dev/gemini-api/docs/image-generation
-const crypto = require("crypto");
 
 const MODEL = "gemini-nano-banana-3";
 const PROMPT = `The first photo is a customer. The other photos all show one saree: first the whole saree, then close-ups where there are any.
@@ -10,15 +9,6 @@ Return one realistic full photo with no text or logo added.`;
 
 const NOT_USABLE = "This photo could not be used. Please choose a clear, fully clothed photo of yourself.";
 const NOT_MADE = "The picture could not be made. Please try another photo.";
-
-// Finished pictures wait here, in memory only, until the customer's browser
-// collects them. A restart loses them, and the customer's pack is given back.
-const KEEP_MS = 15 * 60 * 1000;
-const MAX_JOBS = 60;
-const jobs = new Map();
-setInterval(() => {
-  for (const [id, { at }] of jobs) if (Date.now() - at > KEEP_MS) jobs.delete(id);
-}, 60 * 1000).unref();
 
 // Only our own photo store: sellers supply these addresses.
 const isOurPhoto = (url) => /^https:\/\/res\.cloudinary\.com\//.test(url || "");
@@ -32,7 +22,7 @@ async function download(url) {
 
 const imagePart = (buffer, type) => ({ type: "image", mime_type: type, data: buffer.toString("base64") });
 
-async function makePicture(input) {
+async function askGoogle(input) {
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
     method: "POST",
     headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json", "Api-Revision": "2026-05-20" },
@@ -57,25 +47,15 @@ async function makePicture(input) {
   return image?.data ? { image: `data:${image.mime_type || "image/jpeg"};base64,${image.data}` } : { problem: NOT_MADE };
 }
 
-// Starts a picture and returns its id at once; making it takes up to a minute.
-async function startPicture(personPhoto, sareePhotos) {
-  if (jobs.size >= MAX_JOBS) throw new Error("Too many pictures at once");
+// Returns { image } or { problem }. Takes up to a minute or so.
+async function makePicture(personPhoto, sareePhotos) {
   const [whole, ...closeUps] = sareePhotos;
   const photos = await Promise.all([download(whole), ...closeUps.map((url) => download(url).catch(() => null))]);
-
-  const id = crypto.randomUUID();
-  const job = { at: Date.now() };
-  jobs.set(id, job);
-  makePicture([{ type: "text", text: PROMPT }, imagePart(personPhoto.buffer, personPhoto.mimetype), ...photos.filter(Boolean).map((photo) => imagePart(photo, "image/jpeg"))])
-    .catch((error) => {
-      console.error("Try-on failed:", error.message);
-      return { problem: NOT_MADE };
-    })
-    .then((result) => Object.assign(job, { at: Date.now(), result }));
-  return id;
+  return askGoogle([
+    { type: "text", text: PROMPT },
+    imagePart(personPhoto.buffer, personPhoto.mimetype),
+    ...photos.filter(Boolean).map((photo) => imagePart(photo, "image/jpeg"))
+  ]);
 }
 
-// Returns { image }, { problem }, { lost }, or {} while it is still being made.
-const checkPicture = (id) => (jobs.has(id) ? jobs.get(id).result || {} : { lost: true });
-
-module.exports = { startPicture, checkPicture, isOurPhoto, KEEP_MS, jobs };
+module.exports = { makePicture, isOurPhoto };
