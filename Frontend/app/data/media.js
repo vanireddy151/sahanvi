@@ -1,7 +1,6 @@
 const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
 const folder = process.env.NEXT_PUBLIC_CLOUDINARY_FOLDER || "sahanvi";
-// The logo file is black; Cloudinary tints it to Sahanvi brown.
-const directLogo = "https://res.cloudinary.com/djgftgg1d/image/upload/e_colorize:100,co_rgb:74351f/v1780300399/Logo-transparent_bnjbbe.png";
+const directLogo = "https://res.cloudinary.com/djgftgg1d/image/upload/v1780300399/Logo-transparent_bnjbbe.png";
 const directFlower = "https://res.cloudinary.com/djgftgg1d/image/upload/v1780300399/sahanvi-flower-transparent_bgqiqr.png";
 const directBannerPerson = "https://res.cloudinary.com/djgftgg1d/image/upload/v1780300399/sahanvi-banner-person_cesgfp.jpg";
 const directBannerPerson2 = "https://res.cloudinary.com/djgftgg1d/image/upload/v1780300400/sahanvi-banner-person-2_ajfxna.jpg";
