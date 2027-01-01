@@ -204,7 +204,7 @@ export default function TrialRoom({ sarees: initial }) {
         <section className="sv-trial-photo">
           <div>
             <h2>2. Take your photo</h2>
-            <p>Stand facing the camera in good light, so we can see you from head to knees.</p>
+            <p>Stand facing the camera in good light, and see yourself beautifully draped in a Sahanvi saree.</p>
             <div className="sv-row">
               <button type="button" className="sv-btn" onClick={() => (navigator.mediaDevices?.getUserMedia ? setCamera(true) : setStatus("This browser cannot open your camera. Please choose a photo instead."))}>{photo ? "Take it again" : "Open camera"}</button>
               <label className="sv-btn sv-btn-quiet sv-trial-file">Choose a photo<input type="file" accept="image/*" onChange={(event) => { choosePhoto(event.target.files?.[0]); event.target.value = ""; }} /></label>
