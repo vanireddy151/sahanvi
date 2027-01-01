@@ -476,7 +476,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 @media (max-width: 860px) {
   .sv-reel-cover, .sv-reel-frame { height: 630px; max-width: 400px; margin-inline: auto; }
   .sv-reel-slider { padding-inline: 0; }
-  .sv-reel-slider article { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  /* The dots sit between the video and its title. */
+  .sv-reel-slider article { grid-template-columns: minmax(0, 1fr); gap: 50px; }
+  .sv-reel-dots { position: absolute; top: 638px; left: 50%; margin: 0; transform: translateX(-50%); }
   .sv-reel-slider article > div { padding-top: 0; }
   .sv-reel-arrow { top: 315px; width: 44px; height: 44px; z-index: 1; }
   .sv-reel-arrow.is-prev { left: -8px; }

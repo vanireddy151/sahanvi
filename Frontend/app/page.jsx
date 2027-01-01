@@ -29,7 +29,8 @@ const banner = [
   },
   { src: media.homeSliderImage, alt: "A woman in an indigo Banaras silk saree with a magenta edge, beside a painted cartwheel", focus: "50% 38%" },
   { src: media.bannerPerson2, alt: "A woman in a silver and gold silk saree with a navy border", focus: "60% 33%" },
-  { src: "/assets/banner-pink-floral.jpg", alt: "A woman in a bright pink saree with woven flowers and a gold necklace, showing the drape", focus: "50% 35%" }
+  { src: "/assets/banner-pink-floral.jpg", alt: "A woman in a bright pink saree with woven flowers and a gold necklace, showing the drape", focus: "50% 35%" },
+  { src: "/assets/banner-yellow-silk.jpg", alt: "A woman in a bright yellow silk saree with a wide brown and gold border and a purple blouse", focus: "50% 3%" }
 ];
 
 export const revalidate = 60;
