@@ -134,14 +134,14 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-weave-tile:hover b { color: var(--edge); }
 .sv-weave-tile small { display: block; margin-top: 4px; color: var(--sv-soft); font-size: 15px; }
 .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 34px 20px; }
-.sv-story { display: grid; grid-template-columns: clamp(300px, 30vw, 450px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding: clamp(40px, 5vw, 72px) var(--sv-pad); background: var(--mist); }
+.sv-story { display: grid; grid-template-columns: clamp(280px, 25vw, 370px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); padding: clamp(40px, 4vw, 60px) max(var(--sv-pad), calc(50% - 540px)); background: var(--mist); }
 /* Same shape as the video itself, so the logo at the top is never cut. */
 .sv-story-video { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 14px; background: var(--indigo-deep); }
 .sv-story-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sv-story-video button { position: absolute; left: 16px; bottom: 16px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 4px; background: #fffaf2; color: var(--indigo); font-weight: 600; cursor: pointer; }
 .sv-story-video button:hover { background: var(--indigo); color: #fff; }
-.sv-story-copy h2 { max-width: 17ch; font-size: clamp(30px, 3.5vw, 50px); }
-.sv-story-copy dl { margin: 28px 0 24px; border-top: 2px solid var(--zari); }
+.sv-story-copy h2 { max-width: 20ch; font-size: clamp(29px, 3vw, 42px); }
+.sv-story-copy dl { margin: 24px 0 22px; border-top: 2px solid var(--zari); }
 .sv-story-copy dl div { padding: 20px 0; border-bottom: 1px solid #d8c7ac; }
 .sv-story-copy dt { margin-bottom: 4px; font-size: 20px; font-weight: 700; color: var(--indigo); }
 .sv-story-copy dd { max-width: 56ch; margin: 0; font-size: 18px; }
