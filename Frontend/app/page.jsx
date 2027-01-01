@@ -2,6 +2,7 @@ import Link from "next/link";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HeroSlider from "./components/HeroSlider";
+import Showcase from "./components/Showcase";
 import StoryVideo from "./components/StoryVideo";
 import ProductCard from "./components/ProductCard";
 import WeaveCards from "./components/WeaveCards";
@@ -61,6 +62,8 @@ export default async function HomePage() {
             <div className="sv-grid">{arrivals.map((saree) => <ProductCard key={saree.code} saree={saree} />)}</div>
           </section>
         ) : null}
+
+        <Showcase />
 
         <section className="sv-story">
           <StoryVideo src={media.storyVideo} poster={media.storyPoster} />

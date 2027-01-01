@@ -415,3 +415,23 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .happy-customer-card.has-words { display: block; flex-basis: 78vw; aspect-ratio: auto; }
   .has-words img { height: auto; aspect-ratio: 4 / 5; }
 }
+
+/* Showcase */
+.sv-showcase { padding: clamp(44px, 5.5vw, 80px) var(--sv-pad); background: var(--indigo); color: #fff; }
+.sv-showcase .sv-tagline { margin-bottom: 30px; color: #fbeedd; }
+.sv-showcase-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 20px); }
+.sv-showcase-grid button { position: relative; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 0; border-radius: var(--curve); background: var(--indigo-deep); cursor: zoom-in; }
+.sv-showcase-grid button:first-child { grid-area: span 2 / span 2; aspect-ratio: auto; }
+.sv-showcase-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform .35s ease; }
+.sv-showcase-grid button:hover img { transform: scale(1.04); }
+.sv-showcase-grid button:focus-visible { outline-color: #fff; }
+.sv-lightbox { max-width: min(94vw, 760px); padding: 0; border: 0; border-radius: var(--curve); background: #fffaf2; color: var(--sv-ink); }
+.sv-lightbox::backdrop { background: rgb(35 14 6 / .84); }
+.sv-lightbox img { display: block; max-width: 100%; max-height: calc(92vh - 64px); margin: 0 auto; }
+.sv-lightbox div { display: flex; align-items: center; justify-content: center; gap: 6px 14px; min-height: 60px; padding: 4px 14px; }
+.sv-lightbox button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--indigo); font-weight: 600; cursor: pointer; }
+.sv-lightbox button:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 860px) {
+  .sv-showcase-grid { grid-template-columns: 1fr 1fr; }
+  .sv-showcase-grid button:first-child { grid-area: auto / span 2; aspect-ratio: 4 / 5; }
+}
