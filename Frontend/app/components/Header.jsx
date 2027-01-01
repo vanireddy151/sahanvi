@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { media } from "../data/media";
 import { menus } from "../data/navigation";
+import { occasions } from "../data/sareeOptions";
 import { getCart, getSession, signOut } from "../lib/session";
 import { priceBands, typePath } from "../lib/shop";
 
@@ -16,6 +17,12 @@ const icons = {
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
   close: <path d="m5 5 14 14M19 5 5 19" />
 };
+
+const social = [
+  ["Facebook", "https://www.facebook.com/people/Sahanvi-BySwapnavani/61582255929673/", <path d="M14 9h2.5V6.2h-2.5c-2 0-3.4 1.5-3.4 3.5V12H8v2.7h2.6V21h2.8v-6.3h2.4l.4-2.7h-2.8v-2c0-.6.5-1 1-1Z" />],
+  ["Instagram", "https://www.instagram.com/sahanvibyswapnavani/", <><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" /><circle cx="17.2" cy="6.8" r="1.2" /></>],
+  ["WhatsApp", "https://chat.whatsapp.com/FkYxepCjCd0Bon2kS2eMZB", <path d="M12 3.5a8.4 8.4 0 0 0-7.2 12.7L3.5 20.5l4.5-1.2A8.4 8.4 0 1 0 12 3.5Zm0 1.7a6.6 6.6 0 1 1-3.4 12.3l-.4-.2-2.4.6.6-2.3-.2-.4A6.6 6.6 0 0 1 12 5.2Zm-2.3 3.3c-.2 0-.5 0-.6.3-.2.3-.7.8-.7 1.7 0 1 .7 2 .8 2.1.1.1 1.5 2.4 3.7 3.3 1.8.7 2.1.6 2.5.5.4 0 1.2-.5 1.4-1 .2-.5.2-.9.1-1-.1-.1-.4-.2-.8-.4-.4-.2-1.2-.6-1.4-.7-.2-.1-.3-.1-.5.1-.1.2-.5.7-.7.8-.1.2-.3.2-.5.1-.7-.3-1.4-.8-2-1.5-.6-.6-1-1.2-1.1-1.4-.1-.2 0-.4.1-.5.2-.2.3-.4.4-.6.1-.2 0-.4 0-.5-.1-.2-.6-1.5-.8-1.9-.1-.3-.3-.3-.5-.3Z" />]
+];
 
 export function Icon({ name }) {
   return (
@@ -94,7 +101,10 @@ export default function Header() {
   return (
     <header className="sv-header" ref={headerRef}>
       <div className="sv-topline">
-        <span>Free shipping across India</span>
+        <div className="sv-social">
+          {social.map(([name, href, drawing]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">{drawing}</svg></a>)}
+        </div>
+        <p>Pan-India shipping &middot; Custom blouse stitching &middot; Easy returns</p>
         <Link href="/sell">Sell on Sahanvi</Link>
       </div>
 
@@ -109,10 +119,10 @@ export default function Header() {
             </div>
           ))}
           <Link href="/Sahanvi%20Vintage">Sahanvi Vintage</Link>
-          <Link href="/new-arrivals">New arrivals</Link>
         </nav>
 
         <div className="sv-actions">
+          <span className="sv-currency sv-only-desktop">INR</span>
           <Link className="sv-iconbtn" href="/search" aria-label="Search"><Icon name="search" /></Link>
           <Link className="sv-iconbtn sv-only-desktop" href="/wishlist" aria-label="Wishlist"><Icon name="heart" /></Link>
           <div className="sv-account sv-only-desktop">
@@ -130,13 +140,19 @@ export default function Header() {
 
       {openMenu ? (
         <div className="sv-mega" onPointerEnter={hover(openMenu)} onPointerLeave={hover("")}>
-          <div>
-            <h2>{openMenu}</h2>
-            <ul className="sv-mega-types">{menus[openMenu].map((type) => <li key={type}><Link href={typePath(type)}>{type}</Link></li>)}</ul>
-          </div>
-          <div>
-            <h2>By price</h2>
-            <ul>{priceBands.map(({ label }) => <li key={label}><Link href={`/search?price=${encodeURIComponent(label)}`}>{label}</Link></li>)}</ul>
+          {[
+            ["Shop by type", menus[openMenu].map((type) => [typePath(type), type])],
+            ["Shop by occasion", occasions.map((name) => [`/search?occasion=${encodeURIComponent(name)}`, name])],
+            ["Shop by price", priceBands.map(({ label }) => [`/search?price=${encodeURIComponent(label)}`, label])]
+          ].map(([title, links]) => (
+            <div key={title}>
+              <h2>{title}</h2>
+              <ul>{links.map(([href, label]) => <li key={label}><Link href={href} onClick={() => setOpenMenu("")}>{label}</Link></li>)}</ul>
+            </div>
+          ))}
+          <div className="sv-mega-tiles">
+            <Link href="/collections" onClick={() => setOpenMenu("")}><img src={media.bannerPerson} alt="" /><span>New Collection</span></Link>
+            <Link href="/new-arrivals" onClick={() => setOpenMenu("")}><img src={media.bannerPerson2} alt="" /><span>New Arrivals</span></Link>
           </div>
         </div>
       ) : null}

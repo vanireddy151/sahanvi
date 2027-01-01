@@ -81,7 +81,7 @@ export default function CartPage() {
         description: `Order ${checkout.orderNumber}`,
         timeout: 900,
         prefill: { name: delivery.name, email: delivery.email, contact: delivery.phone },
-        theme: { color: "#251a5e" },
+        theme: { color: "#74351f" },
         handler: async (payment) => {
           setStatus("Confirming your payment…");
           try {
