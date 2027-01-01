@@ -442,6 +442,10 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-reel-arrow svg { width: 22px; }
 .sv-reel-arrow.is-prev { left: 0; }
 .sv-reel-arrow.is-next { right: 0; }
+@media (min-width: 1260px) {
+  .sv-reel-arrow.is-prev { left: -44px; }
+  .sv-reel-arrow.is-next { right: -44px; }
+}
 .sv-reel-dots { display: flex; justify-content: center; margin-top: 20px; }
 .sv-reel-dots button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
 .sv-reel-dots button::before { content: ""; width: 11px; height: 11px; border: 1.5px solid var(--indigo); border-radius: 50%; }
