@@ -357,6 +357,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-footer-grid { grid-template-columns: 1fr 1fr; }
   .sv-footer-grid > div { grid-column: 1 / -1; }
 }
+@media (min-width: 861px) {
+  .sv-story-copy { align-self: start; padding-top: 44px; }
+}
 @media (max-width: 860px) {
   .sv-banner-credit { top: 8px; right: 10px; bottom: auto; text-shadow: 0 1px 4px #000; }
   .sv-banner { height: min(78vh, 640px); }
