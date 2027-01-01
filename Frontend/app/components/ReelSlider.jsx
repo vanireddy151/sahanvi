@@ -28,7 +28,7 @@ export default function ReelSlider({ reels }) {
           <div className="sv-row">
             {reel.price
               ? <Link className="sv-btn" href={`/product/${encodeURIComponent(reel.code)}`}>See this saree</Link>
-              : <Link className="sv-btn sv-btn-quiet" href={`/contact?about=${encodeURIComponent(reel.title)}`}>Ask about this saree</Link>}
+              : <Link className="sv-btn sv-btn-quiet" href={`/contact?about=${encodeURIComponent(reel.title)}`}>{reel.ask || "Ask about this saree"}</Link>}
             <a className="sv-link" href={`https://www.instagram.com/p/${reel.id}/`} target="_blank" rel="noopener noreferrer">View on Instagram</a>
           </div>
         </div>

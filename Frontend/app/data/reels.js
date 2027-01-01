@@ -1,6 +1,7 @@
 // Instagram videos shown on the home page. To add one, copy its link from
 // Instagram: the id is the part after /p/ or /reel/. `code` is the saree's code
 // in the shop, for the Buy button; leave it empty if it is not for sale here.
+// `ask` changes the words on the button for those.
 export const reels = [
   {
     id: "Dbkumu8NsrA",
@@ -22,5 +23,13 @@ export const reels = [
     title: "Royal Heritage in Rich Crimson",
     text: "An embodiment of royal heritage and timeless craftsmanship. This rich crimson Kanchi Pattu saree is woven with delicate golden buttis throughout the drape and framed by an opulent zari border. Perfect for grand weddings, festive celebrations and heirloom collections.",
     code: ""
+  },
+  {
+    id: "De6JkmiApvu",
+    poster: "/assets/reels/saree-collection.jpg",
+    title: "Every Fold Tells a Story",
+    text: "Every fold tells a story of heritage, every colour radiates timeless grace. From rich silk weaves to vibrant floral motifs, discover our handcrafted collection, designed to make your special moments unforgettable.",
+    code: "",
+    ask: "Ask about these sarees"
   }
 ];
