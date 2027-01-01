@@ -17,8 +17,10 @@ import { fetchSarees } from "./lib/shop";
 const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk", "Mysore Silk", "Patola Silk", "Chanderi Silk", "Tussar", "Kalamkari", "Jamdani Silk", "Linen Silk", "Kota Silk"];
 
 // `focus` keeps the face and saree in view when the photo is cropped.
+// The first two always open the banner, in this order; the rest are shuffled.
 const banner = [
   { src: media.welcomeImage, alt: "The Sahanvi by Swapnavani sign decorated with marigold garlands and baskets of flowers", focus: "50% 30%" },
+  { src: "/assets/showcase/purple-gold-checks.jpg", alt: "A woman in a purple silk saree with gold checks and a pink edge, holding a lotus, beside the words Tradition Reimagined", focus: "8% 12%" },
   {
     src: "/assets/traditional-handloom.jpg",
     alt: "A traditional wooden handloom strung with bright orange silk threads, with daylight from a window behind it",

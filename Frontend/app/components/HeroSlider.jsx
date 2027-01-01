@@ -5,24 +5,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const SECONDS = 6;
 
-// The first slide always opens the banner. The others get random places after
-// it, and the one that follows it is never the same twice running. Kept free of
+// The first two slides always open the banner. The others get random places
+// after them, and the one that follows is never the same twice running. Kept free of
 // outside names because it also runs as an inline script.
 function pickOrder(count) {
-  const rest = Array.from({ length: count - 1 }, (_, index) => index + 1);
+  const fixed = Math.min(2, count);
+  const rest = Array.from({ length: count - fixed }, (_, index) => index + fixed);
   for (let i = rest.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
   try {
     if (rest.length > 1 && rest[0] === Number(localStorage.getItem("sahanvi-banner-next"))) rest.push(rest.shift());
-    localStorage.setItem("sahanvi-banner-next", rest[0]);
+    if (rest.length) localStorage.setItem("sahanvi-banner-next", rest[0]);
   } catch {
     // Storage can be blocked; the shuffle still works.
   }
-  const places = [0];
+  const places = Array.from({ length: fixed }, (_, index) => index);
   rest.forEach((slide, index) => {
-    places[slide] = index + 1;
+    places[slide] = index + fixed;
   });
   return places;
 }
