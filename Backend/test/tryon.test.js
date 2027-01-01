@@ -56,12 +56,12 @@ async function finished({ token }) {
 
 test("the Trial Room stays closed until there is a key and a price", async () => {
   const { token } = await h.makeUser();
-  for (const settings of [{ GEMINI_API_KEY: "" }, { GEMINI_API_KEY: "key", TRYON_PRICE: "" }, { TRYON_PRICE: "free" }]) {
+  for (const [settings, missing] of [[{ GEMINI_API_KEY: " " }, "GEMINI_API_KEY"], [{ GEMINI_API_KEY: "key", TRYON_PRICE: "" }, "TRYON_PRICE"], [{ TRYON_PRICE: "free" }, "TRYON_PRICE"]]) {
     Object.assign(process.env, settings);
-    assert.deepEqual((await get("/config")).data, { enabled: false });
+    assert.deepEqual((await get("/config")).data, { enabled: false, missing: [missing] });
     assert.equal((await post("/start", token)).status, 503);
   }
-  process.env.TRYON_PRICE = "49";
+  process.env.TRYON_PRICE = " ₹49 ";
   assert.deepEqual((await get("/config")).data, { enabled: true, price: 49, pictures: 5, keepDays: 7 });
 });
 

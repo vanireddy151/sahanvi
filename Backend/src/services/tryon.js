@@ -2,7 +2,7 @@ const crypto = require("crypto");
 const Look = require("../models/Look");
 const Saree = require("../models/Saree");
 const TryOn = require("../models/TryOn");
-const { makePicture, isOurPhoto } = require("./gemini");
+const { makePicture, isOurPhoto, geminiKey } = require("./gemini");
 const { createRazorpayOrder, publicFilter } = require("./orders");
 const { razorpay, UNCLEAR_AFTER_MS } = require("./razorpay");
 const { fail, text } = require("../utils/http");
@@ -15,10 +15,14 @@ const NOT_MADE = "The picture could not be made. Please try another photo.";
 
 // Off until the owner has added both the Google key and a price.
 function settings() {
-  const price = Number(process.env.TRYON_PRICE);
-  const pictures = Number(process.env.TRYON_PICTURES || 5);
-  const ok = process.env.GEMINI_API_KEY && [price, pictures].every((value) => Number.isInteger(value) && value > 0);
-  return ok ? { enabled: true, price, pictures, keepDays: KEEP_DAYS } : { enabled: false };
+  // Typed by hand on the host, so "₹49" and stray quotes or spaces are fine.
+  const number = (value) => Number(String(value || "").replace(/[₹"'\s]/g, "")) || 0;
+  const price = number(process.env.TRYON_PRICE);
+  const pictures = number(process.env.TRYON_PICTURES) || 5;
+  const isCount = (value) => Number.isInteger(value) && value > 0;
+  // Names only, never values: tells the owner what still has to be set.
+  const missing = [!geminiKey() && "GEMINI_API_KEY", !isCount(price) && "TRYON_PRICE", !isCount(pictures) && "TRYON_PICTURES"].filter(Boolean);
+  return missing.length ? { enabled: false, missing } : { enabled: true, price, pictures, keepDays: KEEP_DAYS };
 }
 
 const showPack = (pack) => pack && { _id: pack._id, state: pack.state, price: pack.price, used: pack.used, left: pack.pictures - pack.used };

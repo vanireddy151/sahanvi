@@ -10,6 +10,8 @@ Return one realistic full photo with no text or logo added.`;
 const NOT_USABLE = "This photo could not be used. Please choose a clear, fully clothed photo of yourself.";
 const NOT_MADE = "The picture could not be made. Please try another photo.";
 
+const geminiKey = () => (process.env.GEMINI_API_KEY || "").replace(/["'\s]/g, "");
+
 // Only our own photo store: sellers supply these addresses.
 const isOurPhoto = (url) => /^https:\/\/res\.cloudinary\.com\//.test(url || "");
 const smaller = (url) => url.replace("/image/upload/", "/image/upload/c_limit,w_1400,h_1400,q_auto:good,f_jpg/");
@@ -25,7 +27,7 @@ const imagePart = (buffer, type) => ({ type: "image", mime_type: type, data: buf
 async function askGoogle(input) {
   const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
     method: "POST",
-    headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json", "Api-Revision": "2026-05-20" },
+    headers: { "x-goog-api-key": geminiKey(), "Content-Type": "application/json", "Api-Revision": "2026-05-20" },
     body: JSON.stringify({
       model: MODEL,
       // Without this Google would keep the customer's photo in our account.
@@ -58,4 +60,4 @@ async function makePicture(personPhoto, sareePhotos) {
   ]);
 }
 
-module.exports = { makePicture, isOurPhoto };
+module.exports = { makePicture, isOurPhoto, geminiKey };
