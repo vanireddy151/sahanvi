@@ -134,9 +134,10 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-weave-tile:hover b { color: var(--edge); }
 .sv-weave-tile small { display: block; margin-top: 4px; color: var(--sv-soft); font-size: 15px; }
 .sv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 34px 20px; }
-.sv-story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding: clamp(40px, 5vw, 72px) var(--sv-pad); background: var(--mist); }
-.sv-story-video { position: relative; height: clamp(520px, 52vw, 760px); overflow: hidden; border-radius: 6px; background: var(--indigo-deep); }
-.sv-story-video video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.sv-story { display: grid; grid-template-columns: clamp(300px, 30vw, 450px) minmax(0, 1fr); align-items: center; gap: clamp(32px, 6vw, 96px); padding: clamp(40px, 5vw, 72px) var(--sv-pad); background: var(--mist); }
+/* Same shape as the video itself, so the logo at the top is never cut. */
+.sv-story-video { position: relative; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 14px; background: var(--indigo-deep); }
+.sv-story-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sv-story-video button { position: absolute; left: 16px; bottom: 16px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 4px; background: #fffaf2; color: var(--indigo); font-weight: 600; cursor: pointer; }
 .sv-story-video button:hover { background: var(--indigo); color: #fff; }
 .sv-story-copy h2 { max-width: 17ch; font-size: clamp(30px, 3.5vw, 50px); }
@@ -373,7 +374,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-filters.is-open { display: block; position: fixed; inset: 0; z-index: 70; padding: 20px var(--sv-pad) 90px; overflow-y: auto; background: #fff; }
   .sv-page .sv-filters-done { display: flex; position: fixed; left: var(--sv-pad); right: var(--sv-pad); bottom: 16px; }
   .sv-story { grid-template-columns: minmax(0, 1fr); }
-  .sv-story-video { height: auto; aspect-ratio: 4 / 5; }
+  .sv-story-video { width: min(100%, 400px); margin-inline: auto; }
   .sv-title-weave { grid-template-columns: 84px 1fr; gap: 18px; }
   .sv-dash-side { position: static; height: auto; padding: 12px 16px; border: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .sv-dash-logo img { height: 46px; margin: 0; }
