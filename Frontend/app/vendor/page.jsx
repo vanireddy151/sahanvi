@@ -77,7 +77,7 @@ export default function VendorPage() {
       {!approved ? (
         <div className="sv-note">
           <b>{{ pending: "We are checking your application.", rejected: "Your application was not approved.", suspended: "Your shop is paused." }[vendor.status]}</b>{" "}
-          {vendor.statusNote || (vendor.status === "pending" ? "We may call you on your mobile number. You can add sarees once you are approved." : "Call us on +91 97048 88933 to talk about it.")}{" "}
+          {vendor.statusNote || (vendor.status === "pending" ? "We may call you on your mobile number. You can add sarees once you are approved." : "Call us on +91 91605 59999 to talk about it.")}{" "}
           {vendor.status === "rejected" ? <a className="sv-link" href="/sell#apply">Correct and send again</a> : null}
         </div>
       ) : !vendor.bank?.last4 ? <div className="sv-note">Add your <a className="sv-link" href="#shop">bank details</a> so we can pay you.</div> : null}

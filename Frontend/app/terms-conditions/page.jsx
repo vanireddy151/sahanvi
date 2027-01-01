@@ -83,7 +83,7 @@ export default function TermsPage() {
             <li>Orders already paid must still be dispatched. Money you have properly earned remains due to you.</li>
           </ul>
 
-          <p>Questions about selling? Email orders@sahanvi.com or call +91 9704888933 / +91 9949779227.</p>
+          <p>Questions about selling? Email orders@sahanvi.com or call +91 91605 59999.</p>
 
           <h2>Governing Law</h2>
           <p>These terms are governed by the laws of India. Any dispute will be subject to the jurisdiction of the competent courts in India.</p>

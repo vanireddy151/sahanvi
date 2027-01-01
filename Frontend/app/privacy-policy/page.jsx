@@ -68,7 +68,7 @@ export default function PrivacyPage() {
           <p>Our website links to others, such as Instagram and Facebook. Their own privacy policies apply there.</p>
 
           <h2>Contact Us</h2>
-          <p>For privacy questions, requests or complaints, email orders@sahanvi.com or call +91 9704888933 / +91 9949779227.</p>
+          <p>For privacy questions, requests or complaints, email orders@sahanvi.com or call +91 91605 59999.</p>
           <p>Last updated: 1 January 2027.</p>
         </article>
       </main>

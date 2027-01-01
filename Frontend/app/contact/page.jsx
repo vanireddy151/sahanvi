@@ -50,7 +50,7 @@ export default function ContactPage() {
           </form>
           <aside className="sv-summary">
             <h2>Call or write</h2>
-            <p><a href="tel:+919704888933">+91 97048 88933</a><br /><a href="tel:+919949779227">+91 99497 79227</a></p>
+            <p><a href="tel:+919160559999">+91 91605 59999</a></p>
             <p><a href="mailto:orders@sahanvi.com">orders@sahanvi.com</a></p>
             <p>Flat-406 Vaishnovi TNR, Vasavi Colony, Saroor Nagar, Hyderabad, Telangana</p>
           </aside>

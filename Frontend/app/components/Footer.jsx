@@ -14,7 +14,7 @@ export default function Footer() {
         <div>
           <img className="sv-footer-logo" src={media.logo} alt="Sahanvi by Swapnavani" />
           <p>Flat-406 Vaishnovi TNR, Vasavi Colony,<br />Saroor Nagar, Hyderabad, Telangana</p>
-          <p><a href="tel:+919704888933">+91 97048 88933</a><br /><a href="tel:+919949779227">+91 99497 79227</a><br /><a href="mailto:orders@sahanvi.com">orders@sahanvi.com</a></p>
+          <p><a href="tel:+919160559999">+91 91605 59999</a><br /><a href="mailto:orders@sahanvi.com">orders@sahanvi.com</a></p>
         </div>
         {columns.map(([title, links]) => (
           <nav key={title} aria-label={title}>

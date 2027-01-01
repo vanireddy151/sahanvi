@@ -23,7 +23,7 @@ export default function ShippingPaymentsPage() {
           <p>Please provide a complete delivery address with flat/house number, street, city, state, pincode, and phone number. Incorrect or incomplete addresses may delay delivery.</p>
 
           <h2>Support</h2>
-          <p>For order, shipping, or payment help, contact us at orders@sahanvi.com or call +91 9704888933 / +91 9949779227.</p>
+          <p>For order, shipping, or payment help, contact us at orders@sahanvi.com or call +91 91605 59999.</p>
         </article>
       </main>
       <Footer />
