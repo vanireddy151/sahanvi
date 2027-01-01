@@ -2,7 +2,7 @@ import Link from "next/link";
 import { media } from "../data/media";
 
 const columns = [
-  ["Shop", [["/new-arrivals", "New arrivals"], ["/collections", "All weaves"], ["/Kanjivaram%20Silks", "Kanjivaram"], ["/Gadwal%20Pattu", "Gadwal"], ["/Pochampally", "Pochampally"]]],
+  ["Shop", [["/new-arrivals", "New arrivals"], ["/collections", "All collections"], ["/Kanjivaram%20Silks", "Kanjivaram"], ["/Gadwal%20Pattu", "Gadwal"], ["/Pochampally", "Pochampally"]]],
   ["Help", [["/contact", "Contact us"], ["/shipping-payments", "Shipping and payments"], ["/return-exchange-policy", "Returns and exchanges"], ["/terms-conditions", "Terms"], ["/privacy-policy", "Privacy"]]],
   ["Sahanvi", [["/about", "About us"], ["/sell", "Sell on Sahanvi"], ["/vendor", "Seller dashboard"]]]
 ];

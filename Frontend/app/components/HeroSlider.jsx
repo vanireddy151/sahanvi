@@ -34,8 +34,8 @@ export default function HeroSlider({ slides, title, text, href, action }) {
       <div className="sv-banner-track" ref={track} onScroll={(event) => setActive(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
         {slides.map(({ src, alt, focus }, index) => (
           <div className="sv-banner-slide" key={src} aria-hidden={index !== active}>
-            <img className="sv-banner-back" src={src} alt="" />
-            <img className="sv-banner-photo" src={src} alt={alt} style={{ objectPosition: focus }} fetchPriority={index ? "low" : "high"} />
+            <img className="sv-banner-back" src={src} alt="" decoding="async" />
+            <img className="sv-banner-photo" src={src} alt={alt} style={{ objectPosition: focus }} loading={index ? "lazy" : "eager"} fetchPriority={index ? "low" : "high"} />
           </div>
         ))}
       </div>

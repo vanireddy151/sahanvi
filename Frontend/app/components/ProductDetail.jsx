@@ -59,7 +59,7 @@ export default function ProductDetail({ code, initial }) {
       </div>
 
       <div className="sv-product-copy">
-        <nav className="sv-crumbs" aria-label="Breadcrumb"><Link href="/collections">All weaves</Link> / <Link href={typePath(saree.type)}>{saree.type}</Link></nav>
+        <nav className="sv-crumbs" aria-label="Breadcrumb"><Link href="/collections">All collections</Link> / <Link href={typePath(saree.type)}>{saree.type}</Link></nav>
         <h1>{saree.name}</h1>
         <p className="sv-product-price">{money(saree.price)} <small>+ 5% GST</small></p>
         {saree.seller ? <p className="sv-seller">Sold by <b>{saree.seller.name}</b>{saree.seller.city ? `, ${saree.seller.city}` : ""}</p> : null}

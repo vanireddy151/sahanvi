@@ -2,13 +2,13 @@ import Link from "next/link";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HeroSlider from "./components/HeroSlider";
-import HeroVideo from "./components/HeroVideo";
+import StoryVideo from "./components/StoryVideo";
 import ProductCard from "./components/ProductCard";
-import Weave from "./components/Weave";
+import WeaveCards from "./components/WeaveCards";
 import ClientDiariesSlider from "./components/ClientDiariesSlider";
 import { media } from "./data/media";
 import { apiUrl } from "./lib/api";
-import { fetchSarees, typePath } from "./lib/shop";
+import { fetchSarees } from "./lib/shop";
 
 const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk"];
 
@@ -47,11 +47,9 @@ export default async function HomePage() {
           action="Explore collection"
         />
 
-        <section className="sv-section">
-          <div className="sv-heading"><h2>Shop by weave</h2><Link className="sv-link" href="/collections">See all weaves</Link></div>
-          <div className="sv-weaves sv-weaves-home">
-            {featured.map((type) => <Link key={type} href={typePath(type)} className="sv-weave-tile"><Weave type={type} /><span>{type}</span></Link>)}
-          </div>
+        <section className="sv-section sv-weaver">
+          <div className="sv-heading"><h2>Our Weaver Collections</h2><Link className="sv-link" href="/collections">See all collections</Link></div>
+          <WeaveCards types={featured} sarees={sarees} />
         </section>
 
         {arrivals.length ? (
@@ -62,10 +60,14 @@ export default async function HomePage() {
         ) : null}
 
         <section className="sv-story">
-          <div className="sv-story-video"><HeroVideo src={media.storyVideo} /></div>
-          <div>
+          <StoryVideo src={media.storyVideo} poster={media.storyPoster} />
+          <div className="sv-story-copy">
             <h2>Every saree is checked before you see it</h2>
-            <p>Sellers send us photos of the body, border and pallu. We look at each listing before it goes on the site. If something is wrong when your saree arrives, you can ask for a return within 24 hours.</p>
+            <dl>
+              <div><dt>Approved sellers</dt><dd>We check each seller&apos;s identity, address and sarees before they can sell here.</dd></div>
+              <div><dt>Every listing reviewed</dt><dd>We look at the photos and details of each saree before it goes on the site.</dd></div>
+              <div><dt>24 hours to check it at home</dt><dd>If something is wrong when your saree arrives, ask for a return within a day. Approved refunds are paid within 7 days.</dd></div>
+            </dl>
             <Link className="sv-link" href="/about">About Sahanvi</Link>
           </div>
         </section>

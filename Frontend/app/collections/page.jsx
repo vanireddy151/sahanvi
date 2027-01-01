@@ -1,22 +1,23 @@
-import Link from "next/link";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import Weave from "../components/Weave";
+import WeaveCards from "../components/WeaveCards";
 import { menus } from "../data/navigation";
-import { typePath } from "../lib/shop";
+import { fetchSarees } from "../lib/shop";
 
-export const metadata = { title: "All weaves | Sahanvi Handloom Sarees" };
+export const revalidate = 60;
+export const metadata = { title: "Our Weaver Collections | Sahanvi Handloom Sarees" };
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const sarees = await fetchSarees();
   return (
     <div className="sv-page">
       <Header />
       <main>
-        <div className="sv-title"><h1>All weaves</h1></div>
+        <div className="sv-title"><h1>Our Weaver Collections</h1></div>
         {Object.entries({ ...menus, "From the archive": ["Sahanvi Vintage"] }).map(([group, types]) => (
           <section className="sv-section sv-section-tight" key={group}>
             <div className="sv-heading"><h2>{group}</h2></div>
-            <div className="sv-weaves">{types.map((type) => <Link key={type} href={typePath(type)} className="sv-weave-tile"><Weave type={type} /><span>{type}</span></Link>)}</div>
+            <WeaveCards types={types} sarees={sarees} />
           </section>
         ))}
       </main>
