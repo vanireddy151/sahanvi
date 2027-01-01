@@ -2,7 +2,7 @@ import Link from "next/link";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HeroSlider from "./components/HeroSlider";
-import Reel from "./components/Reel";
+import ReelSlider from "./components/ReelSlider";
 import Showcase from "./components/Showcase";
 import StoryVideo from "./components/StoryVideo";
 import ProductCard from "./components/ProductCard";
@@ -12,7 +12,7 @@ import { diaries } from "./data/diaries";
 import { media } from "./data/media";
 import { reels } from "./data/reels";
 import { apiUrl } from "./lib/api";
-import { fetchSarees, money } from "./lib/shop";
+import { fetchSarees } from "./lib/shop";
 
 const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk"];
 
@@ -74,25 +74,7 @@ export default async function HomePage() {
         <section className="sv-reels">
           <h2>Sarees in Motion</h2>
           <p className="sv-tagline">See how each saree falls and shines before you choose it</p>
-          <div className="sv-reels-row">
-            {reels.map((reel) => {
-              const saree = (sarees || []).find((item) => item.code === reel.code);
-              return (
-                <article key={reel.id}>
-                  <Reel id={reel.id} poster={reel.poster} title={reel.title} />
-                  <h3>{reel.title}</h3>
-                  <p>{reel.text}</p>
-                  {saree ? <p className="sv-reel-price">{money(saree.price)} <small>+ 5% GST</small></p> : null}
-                  <div className="sv-row">
-                    {saree
-                      ? <Link className="sv-btn" href={`/product/${encodeURIComponent(saree.code)}`}>See this saree</Link>
-                      : <Link className="sv-btn sv-btn-quiet" href={`/contact?about=${encodeURIComponent(reel.title)}`}>Ask about this saree</Link>}
-                    <a className="sv-link" href={`https://www.instagram.com/p/${reel.id}/`} target="_blank" rel="noopener noreferrer">View on Instagram</a>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <ReelSlider reels={reels.map((reel) => ({ ...reel, price: (sarees || []).find((saree) => saree.code === reel.code)?.price || 0 }))} />
         </section>
 
         <Showcase />
