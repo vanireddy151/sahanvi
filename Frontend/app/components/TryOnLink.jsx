@@ -26,7 +26,7 @@ export function TryOnBand() {
       <div className="sv-trial-pitch">
         <span>New</span>
         <h2>Digital Trial Room</h2>
-        <p>{offer?.enabled ? <>See yourself in <b>{offer.pictures} sarees for {money(offer.price)}</b></> : "See yourself in our sarees. Opening soon."}</p>
+        <p>{offer?.enabled ? `See yourself in any ${offer.pictures} sarees you like.` : "See yourself in our sarees. Opening soon."}</p>
       </div>
       <ol>
         <li><span className="sv-step"><img src={trialSteps.choose} alt="A midnight blue saree with a gold border" /><i><Icon name="check" /></i></span><b>1. Choose your sarees</b></li>
