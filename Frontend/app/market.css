@@ -570,8 +570,18 @@ html:has(.sv-filter[open]) { overflow: hidden; }
 .sv-page .sv-tryon-note { max-width: 64ch; margin: 14px 0 0; color: var(--sv-soft); font-size: 15.5px; }
 
 /* Digital Trial Room */
-.sv-trial-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 48px var(--sv-pad); background: var(--indigo); color: #fff; border-top: 1px solid rgb(255 255 255 / .3); }
-.sv-page .sv-trial-band p { margin: 8px 0 0; }
+.sv-trial-band { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px clamp(28px, 4vw, 64px); padding: 52px var(--sv-pad); overflow: hidden; border-block: 6px double #8a3d20; background: linear-gradient(100deg, #e3b658, #f7e2ab 32%, #ecc873 62%, #d9a441); color: #3b1a0d; }
+/* A slow gleam, like light moving over zari. */
+.sv-trial-band::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .5), rgb(255 255 255 / 0)); transform: translateX(-110%); animation: sv-gleam 6s ease-in-out infinite; pointer-events: none; }
+@keyframes sv-gleam { 45%, 100% { transform: translateX(400%); } }
+.sv-trial-band > * { position: relative; }
+.sv-trial-pitch span { display: inline-block; margin-bottom: 10px; padding: 3px 14px; border-radius: 14px; background: #a3162a; color: #fff; font-size: 15px; font-weight: 700; }
+.sv-page .sv-trial-band h2 { font-size: clamp(32px, 3.6vw, 52px); }
+.sv-page .sv-trial-band p { margin: 8px 0 0; font-size: 20px; }
+.sv-trial-band ol { display: flex; justify-content: center; gap: clamp(18px, 2.6vw, 44px); margin: 0; padding: 0; list-style: none; }
+.sv-trial-band li { display: grid; align-content: start; justify-items: center; gap: 10px; max-width: 104px; text-wrap: balance; font-weight: 600; line-height: 1.25; text-align: center; }
+.sv-trial-band li .sv-icon { box-sizing: content-box; width: 30px; height: 30px; padding: 17px; border-radius: 50%; background: var(--indigo); color: #fbe7b4; }
+.sv-page .sv-trial-band .sv-btn { min-height: 62px; padding: 10px 36px; border-radius: 32px; font-size: 20px; box-shadow: 0 8px 22px rgb(74 31 18 / .35); }
 .sv-trial { padding: 8px var(--sv-pad) 72px; }
 .sv-trial section { padding: 26px 0 34px; border-top: 1px solid var(--sv-line); }
 .sv-trial section > h2, .sv-trial-photo h2 { margin-bottom: 14px; }
@@ -615,4 +625,10 @@ html:has(.sv-camera[open]) { overflow: hidden; }
   .sv-trial-photo { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .sv-trial-photo > img, .sv-trial-blank { max-width: 260px; }
   .sv-look-grid { grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+}
+@media (max-width: 1100px) {
+  .sv-trial-band { grid-template-columns: 1fr; justify-items: center; padding-block: 40px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-trial-band::before { animation: none; opacity: 0; }
 }

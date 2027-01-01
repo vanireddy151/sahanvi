@@ -22,8 +22,17 @@ export function TryOnBand() {
   const offer = useOffer();
   return (
     <section className="sv-trial-band">
-      <div><h2>Digital Trial Room</h2><p>{offer?.enabled ? `Choose ${offer.pictures} sarees, take your photo and see them on you for ${money(offer.price)}.` : "Choose sarees, take your photo and see them on you. Opening soon."}</p></div>
-      <Link className="sv-btn sv-btn-light" href="/try-on">Visit the Trial Room</Link>
+      <div className="sv-trial-pitch">
+        <span>New</span>
+        <h2>Digital Trial Room</h2>
+        <p>{offer?.enabled ? <>See yourself in <b>{offer.pictures} sarees for {money(offer.price)}</b></> : "See yourself in our sarees. Opening soon."}</p>
+      </div>
+      <ol>
+        <li><Icon name="heart" />Choose your sarees</li>
+        <li><Icon name="camera" />Take your photo</li>
+        <li><Icon name="user" />See them on you</li>
+      </ol>
+      <Link className="sv-btn" href="/try-on">{offer?.enabled ? "Try it now" : "Visit the Trial Room"}</Link>
     </section>
   );
 }
