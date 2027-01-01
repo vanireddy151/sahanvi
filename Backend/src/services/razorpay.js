@@ -1,3 +1,16 @@
+const crypto = require("crypto");
+const { fail } = require("../utils/http");
+
+function signatureMatches(secret, content, provided) {
+  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(content).digest("hex"));
+  const actual = Buffer.from(String(provided || ""));
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+// Only Razorpay, who shares the secret, can sign a completed payment.
+const paymentSigned = (orderId, paymentId, signature) =>
+  signatureMatches(process.env.RAZORPAY_KEY_SECRET || fail(500, "Payments are not configured."), `${orderId}|${paymentId}`, signature);
+
 // `refused` marks an error where Razorpay definitely did nothing. Any other
 // error is unclear: the request may have gone through.
 async function razorpay(method, path, body) {
@@ -24,4 +37,4 @@ async function findOnPayment(paymentId, kind, fulfilmentId) {
   return ours.find((item) => item.status !== "failed") || ours[0] || null;
 }
 
-module.exports = { razorpay, findOnPayment, UNCLEAR_AFTER_MS };
+module.exports = { signatureMatches, paymentSigned, razorpay, findOnPayment, UNCLEAR_AFTER_MS };

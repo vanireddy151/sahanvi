@@ -1,0 +1,152 @@
+const { test, before, after, beforeEach } = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("crypto");
+const h = require("./helpers");
+const TryOn = require("../src/models/TryOn");
+
+let app;
+let saree;
+before(async () => { app = await h.start(); saree = await h.makeOwnSaree(); });
+after(() => app.stop());
+beforeEach(() => {
+  Object.assign(process.env, { FASHN_API_KEY: "key", TRYON_PRICE: "49" });
+  Object.assign(h.fashn, { next: "completed", down: false });
+  h.route.mode = "processed";
+});
+
+let payments = 0;
+const post = (path, token, body) => app.call("POST", `/api/tryon${path}`, { token, body });
+const get = (path, token) => app.call("GET", `/api/tryon${path}`, { token });
+const start = (token) => post("/start", token, { code: saree.code });
+async function paidPass() {
+  const { user, token } = await h.makeUser();
+  const { data } = await start(token);
+  const paymentId = `pay_try${(payments += 1)}`;
+  await post("/verify", token, h.signedPayment(data.order.id, paymentId));
+  return { user, token, id: data.pass._id, orderId: data.order.id, paymentId };
+}
+function sendPhoto({ token, id }, { agreed = "true", type = "image/jpeg", photo = true } = {}) {
+  const form = new FormData();
+  if (photo) form.append("photo", new Blob(["face"], { type }), "me.jpg");
+  form.append("agreed", agreed);
+  form.append("code", saree.code);
+  return app.call("POST", `/api/tryon/${id}/photo`, { token, raw: form });
+}
+const stateOf = async ({ id }) => (await TryOn.findById(id)).state;
+
+test("try-on stays off until there is a key and a price", async () => {
+  const { token } = await h.makeUser();
+  for (const settings of [{ FASHN_API_KEY: "" }, { FASHN_API_KEY: "key", TRYON_PRICE: "" }, { TRYON_PRICE: "free" }]) {
+    Object.assign(process.env, settings);
+    assert.deepEqual((await get("/config")).data, { enabled: false });
+    assert.equal((await start(token)).status, 503);
+  }
+  process.env.TRYON_PRICE = "49";
+  assert.deepEqual((await get("/config")).data, { enabled: true, price: 49 });
+});
+
+test("a customer pays, sends a photo and gets one picture", async () => {
+  const pass = await paidPass();
+  assert.equal(h.razorpayOrders.find((order) => order.id === pass.orderId).amount, 4900);
+  assert.equal((await sendPhoto(pass)).status, 202);
+  const sent = h.fashn.jobs.at(-1);
+  assert.equal(sent.model_image, `data:image/jpeg;base64,${Buffer.from("face").toString("base64")}`);
+  assert.equal(sent.product_image, saree.imageUrl);
+  const { data } = await get(`/${pass.id}/result`, pass.token);
+  assert.equal(data.state, "done");
+  assert.match(data.image, /^data:image\/jpeg/);
+  assert.equal((await sendPhoto(pass)).status, 409, "one payment, one picture");
+  assert.equal((await post(`/${pass.id}/refund`, pass.token)).status, 409);
+  assert.ok(!JSON.stringify(await TryOn.findById(pass.id)).includes("base64"), "no photo is stored");
+  assert.match((await get(`/${pass.id}/result`, pass.token)).data.image, /^data:/, "it can be fetched again for a while");
+});
+
+test("nothing is made without payment, permission or a proper photo", async () => {
+  const { token } = await h.makeUser();
+  const { data } = await start(token);
+  const unpaid = { token, id: data.pass._id };
+  assert.equal((await sendPhoto(unpaid)).status, 409);
+  assert.equal((await post("/verify", token, { ...h.signedPayment(data.order.id), razorpay_signature: "x" })).status, 400);
+  assert.equal(await stateOf(unpaid), "awaiting_payment");
+  const pass = await paidPass();
+  assert.equal((await sendPhoto(pass, { agreed: "false" })).status, 400);
+  assert.equal((await sendPhoto(pass, { photo: false })).status, 400);
+  assert.equal((await sendPhoto(pass, { type: "image/heic" })).status, 400);
+  assert.equal(await stateOf(pass), "ready");
+});
+
+test("a pass belongs to the person who paid", async () => {
+  const pass = await paidPass();
+  const other = await h.makeUser();
+  const stolen = { token: other.token, id: pass.id };
+  assert.equal((await sendPhoto(stolen)).status, 409);
+  assert.equal((await get(`/${pass.id}/result`, other.token)).status, 404);
+  assert.equal((await post(`/${pass.id}/refund`, other.token)).status, 409);
+  assert.equal((await post("/verify", other.token, h.signedPayment(pass.orderId))).status, 404);
+  assert.equal((await get("/passes")).status, 401);
+});
+
+test("two requests at once make only one picture", async () => {
+  const pass = await paidPass();
+  const before = h.fashn.jobs.length;
+  const replies = await Promise.all([sendPhoto(pass), sendPhoto(pass)]);
+  assert.deepEqual(replies.map((reply) => reply.status).sort(), [202, 409]);
+  assert.equal(h.fashn.jobs.length, before + 1);
+});
+
+test("a failed picture gives the pass back, and it can be used again", async () => {
+  const pass = await paidPass();
+  h.fashn.down = true;
+  assert.equal((await sendPhoto(pass)).status, 502);
+  assert.equal(await stateOf(pass), "ready");
+  for (const problem of ["ContentModerationError", "PipelineError", "expired"]) {
+    Object.assign(h.fashn, { down: false, next: problem });
+    await sendPhoto(pass);
+    const { data } = await get(`/${pass.id}/result`, pass.token);
+    assert.equal(data.state, "ready", problem);
+    assert.ok(data.error);
+  }
+  const again = await start(pass.token);
+  assert.equal(again.data.pass._id, pass.id, "no second payment while one is unused");
+  assert.equal(again.data.order, undefined);
+});
+
+test("a picture that never finishes is given back", async () => {
+  const pass = await paidPass();
+  h.fashn.next = "processing";
+  await sendPhoto(pass);
+  assert.equal((await get(`/${pass.id}/result`, pass.token)).data.state, "working");
+  await TryOn.updateOne({ _id: pass.id }, { startedAt: new Date(Date.now() - 6 * 60 * 1000) });
+  assert.equal((await get(`/${pass.id}/result`, pass.token)).data.state, "ready");
+});
+
+test("an unused pass is refunded once", async () => {
+  const pass = await paidPass();
+  const refunds = () => h.route.refunds.filter((item) => item.payment_id === pass.paymentId);
+  h.route.mode = "refused";
+  assert.equal((await post(`/${pass.id}/refund`, pass.token)).status, 502);
+  assert.equal(await stateOf(pass), "ready");
+  // Razorpay refunds, but its answer is lost.
+  h.route.mode = "timeout";
+  assert.equal((await post(`/${pass.id}/refund`, pass.token)).status, 502);
+  assert.equal(await stateOf(pass), "refunding");
+  assert.equal((await sendPhoto(pass)).status, 409, "a pass being refunded cannot be used");
+  h.route.mode = "processed";
+  await TryOn.updateOne({ _id: pass.id }, { startedAt: new Date(Date.now() - 6 * 60 * 1000) });
+  assert.equal((await post(`/${pass.id}/refund`, pass.token)).data.state, "refunded");
+  assert.equal(refunds().length, 1);
+  assert.equal(refunds()[0].amount, 4900);
+});
+
+test("a payment is found even if the browser closed", async () => {
+  const first = await h.makeUser();
+  const one = (await start(first.token)).data;
+  h.route.captured = { [one.order.id]: [{ id: "pay_lost", status: "captured" }] };
+  assert.equal((await get("/passes", first.token)).data[0].state, "ready");
+
+  const second = await h.makeUser();
+  const two = (await start(second.token)).data;
+  const raw = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_hook", order_id: two.order.id } } } });
+  await app.call("POST", "/api/payments/webhook", { raw, headers: { "x-razorpay-signature": crypto.createHmac("sha256", "hook-secret").update(raw).digest("hex") } });
+  assert.equal(await stateOf({ id: two.pass._id }), "ready");
+});

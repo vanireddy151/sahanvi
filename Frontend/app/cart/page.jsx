@@ -5,19 +5,9 @@ import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { api, getCart, getSession, saveCart, saveSession } from "../lib/session";
+import { loadRazorpay } from "../lib/razorpay";
 import { gstFor, imageSrc, money } from "../lib/shop";
 import { states } from "../data/states";
-
-function loadRazorpay() {
-  if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("The payment window did not load. Check your internet and try again."));
-    document.body.appendChild(script);
-  });
-}
 
 export default function CartPage() {
   const [ready, setReady] = useState(false);

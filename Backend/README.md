@@ -68,6 +68,8 @@ For sellers without an account ID, a withdrawal is a request: the admin pays by 
 | `AUTH_SECRET` | yes | Signs logins. Use a new long random value. |
 | `BANK_DATA_KEY` | yes | Encrypts seller account numbers. 32+ random characters. Keep a safe copy: if it is lost, saved account numbers cannot be read. |
 | `RAZORPAY_WEBHOOK_SECRET` | yes | From Razorpay, for a `payment.captured` webhook to `/api/payments/webhook`. |
+| `FASHN_API_KEY` | no | From fashn.ai, for the "See it on you" try-on. It stays hidden until this and the price are set. |
+| `TRYON_PRICE` | no | What a customer pays for one try-on picture, in whole rupees. |
 | `RETURN_WINDOW_HOURS` | no | Default 24, matching the return policy page. |
 
 ### Try it locally

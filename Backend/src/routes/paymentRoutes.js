@@ -1,22 +1,17 @@
 const express = require("express");
-const crypto = require("crypto");
 const Order = require("../models/Order");
 const Fulfilment = require("../models/Fulfilment");
 const { requireUser, optionalUser } = require("../middleware/auth");
 const rateLimit = require("../middleware/rateLimit");
 const orders = require("../services/orders");
 const { guestSession } = require("../services/guests");
+const { signatureMatches, paymentSigned } = require("../services/razorpay");
+const tryon = require("../services/tryon");
 const { handleTransferEvent } = require("../services/payouts");
 const { refundDueBy, handleRefundEvent } = require("../services/refunds");
 const { handle, fail, text } = require("../utils/http");
 
 const router = express.Router();
-
-function signatureMatches(secret, content, provided) {
-  const expected = Buffer.from(crypto.createHmac("sha256", secret).update(content).digest("hex"));
-  const actual = Buffer.from(String(provided || ""));
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
-}
 
 // Guests have no account to hold responsible, so they are limited more tightly:
 // each attempt reserves stock for a while.
@@ -32,7 +27,7 @@ router.post("/verify", optionalUser, handle(async (req, res) => {
   const paymentId = text(req.body.razorpay_payment_id, 80);
   const signature = text(req.body.razorpay_signature, 200);
   if (!razorpayOrderId || !paymentId || !signature) fail(400, "Missing payment details.");
-  if (!signatureMatches(process.env.RAZORPAY_KEY_SECRET || fail(500, "Payments are not configured."), `${razorpayOrderId}|${paymentId}`, signature)) {
+  if (!paymentSigned(razorpayOrderId, paymentId, signature)) {
     fail(400, "Payment signature could not be verified.");
   }
   // A guest has no login yet. The signature above, which only Razorpay can
@@ -57,6 +52,7 @@ const webhook = handle(async (req, res) => {
   if (event.event === "payment.captured" && payment?.order_id) {
     const known = await Order.exists({ razorpayOrderId: String(payment.order_id), $or: [{ customer: { $ne: null } }, { guest: true }] });
     if (known) await orders.recordPayment({ razorpayOrderId: String(payment.order_id), paymentId: String(payment.id) });
+    else await tryon.recordPayment({ razorpayOrderId: String(payment.order_id), paymentId: String(payment.id) });
   }
   if (["transfer.processed", "transfer.failed"].includes(event.event)) await handleTransferEvent(event.payload?.transfer?.entity);
   if (["refund.processed", "refund.failed"].includes(event.event)) await handleRefundEvent(event.payload?.refund?.entity);

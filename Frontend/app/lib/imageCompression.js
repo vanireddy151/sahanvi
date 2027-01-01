@@ -27,11 +27,13 @@ function drawAndEncode(source, width, height, quality) {
 // Re-encodes the image as JPEG, scaling and lowering quality until it
 // fits under maxSizeMB. Cloudinary uploads stay fast and reliably under
 // the backend's size limit even for large, uncompressed camera photos.
-export async function compressImage(file, { maxSizeMB = 5, maxDimension = 2000 } = {}) {
+// `always` re-encodes small files too, which also removes the location and
+// other details that phones hide inside photos.
+export async function compressImage(file, { maxSizeMB = 5, maxDimension = 2000, always = false } = {}) {
   if (!file || !file.type?.startsWith("image/")) return file;
 
   const maxBytes = maxSizeMB * 1024 * 1024;
-  if (file.size <= maxBytes) return file;
+  if (!always && file.size <= maxBytes) return file;
 
   let source;
   try {

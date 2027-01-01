@@ -43,6 +43,11 @@ export default function PrivacyPage() {
           </ul>
           <p>Some of these companies may store information outside India.</p>
 
+          <h2 id="try-on">If You Use &ldquo;See It On You&rdquo;</h2>
+          <p>Where this is offered, you can upload your photo to see a saree on you. Use only your own photo, and only if you are 18 or older.</p>
+          <p>We send your photo to FASHN, the company that makes the picture, and to nobody else. We do not save your photo or the finished picture, and we never use them for advertising. FASHN says it deletes uploaded photos once the picture is made, or within a day at most, and the finished picture about an hour later. It may do this outside India.</p>
+          <p>We keep a record of your payment, which saree you tried, and that you agreed to this.</p>
+
           <h2>Photos of Customers</h2>
           <p>Photos in Client Diaries are shown with the customer&apos;s permission. Write to us if you want yours removed.</p>
 

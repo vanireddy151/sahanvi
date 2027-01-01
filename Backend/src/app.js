@@ -8,6 +8,7 @@ const payments = require("./routes/paymentRoutes");
 const vendorRoutes = require("./routes/vendorRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const testimonialRoutes = require("./routes/testimonialRoutes");
+const tryonRoutes = require("./routes/tryonRoutes");
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/payments", payments.router);
 app.use("/api/vendors", vendorRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/testimonials", testimonialRoutes);
+app.use("/api/tryon", tryonRoutes);
 
 app.use((error, req, res, next) => {
   let status = error.status || 500;

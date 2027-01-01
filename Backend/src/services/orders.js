@@ -324,6 +324,7 @@ const userOwnsOrder = (user, orderId) => Order.exists({ _id: orderId, customer: 
 
 module.exports = {
   publicFilter,
+  createRazorpayOrder,
   expireHolds,
   startCheckout,
   recordPayment,
