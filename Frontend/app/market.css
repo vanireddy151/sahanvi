@@ -435,3 +435,19 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-showcase-grid { grid-template-columns: 1fr 1fr; }
   .sv-showcase-grid button:first-child { grid-area: auto / span 2; aspect-ratio: 4 / 5; }
 }
+
+/* Instagram videos */
+.sv-reels { display: grid; gap: 56px; padding: clamp(40px, 5vw, 72px) max(var(--sv-pad), calc(50% - 540px)); background: var(--mist); }
+.sv-reels article { display: grid; grid-template-columns: 380px minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); }
+.sv-reel-cover, .sv-reel-frame { display: block; width: 100%; height: 660px; border: 0; border-radius: var(--curve); overflow: hidden; background: #fff; }
+.sv-reel-cover { position: relative; padding: 0; background: var(--indigo-deep); cursor: pointer; }
+.sv-reel-cover img { width: 100%; height: 100%; object-fit: cover; }
+.sv-reel-cover svg { position: absolute; top: 50%; left: 50%; width: 76px; transform: translate(-50%, -50%); transition: transform .2s ease; }
+.sv-reel-cover:hover svg { transform: translate(-50%, -50%) scale(1.08); }
+.sv-reels p { max-width: 54ch; margin: 18px 0; font-size: 19px; }
+.sv-reels .sv-reel-price { font-size: 26px; font-weight: 700; }
+.sv-reel-price small { font-size: 16px; font-weight: 400; color: var(--sv-soft); }
+@media (max-width: 860px) {
+  .sv-reels article { grid-template-columns: minmax(0, 1fr); }
+  .sv-reel-cover, .sv-reel-frame { max-width: 400px; height: 630px; margin-inline: auto; }
+}

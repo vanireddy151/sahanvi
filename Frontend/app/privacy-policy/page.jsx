@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           <p>Photos in Client Diaries are shown with the customer&apos;s permission. Write to us if you want yours removed.</p>
 
           <h2>Cookies and Your Browser</h2>
-          <p>Our website does not use advertising or tracking cookies. It saves your sign-in, cart and wishlist in your own browser so they are there when you return. Signing out removes the sign-in, and clearing your browser data removes the rest. Razorpay&apos;s payment window may use its own cookies.</p>
+          <p>Our website does not use advertising or tracking cookies. It saves your sign-in, cart and wishlist in your own browser so they are there when you return. Signing out removes the sign-in, and clearing your browser data removes the rest. Razorpay&apos;s payment window may use its own cookies, and so may Instagram if you play one of its videos on our site.</p>
 
           <h2>How Long We Keep Information</h2>
           <p>We keep your account details while your account is open. We keep order, payment and tax records for as long as the law requires, even if you close your account.</p>

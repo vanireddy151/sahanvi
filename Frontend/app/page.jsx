@@ -2,6 +2,7 @@ import Link from "next/link";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import HeroSlider from "./components/HeroSlider";
+import Reel from "./components/Reel";
 import Showcase from "./components/Showcase";
 import StoryVideo from "./components/StoryVideo";
 import ProductCard from "./components/ProductCard";
@@ -9,8 +10,9 @@ import WeaveCards from "./components/WeaveCards";
 import ClientDiariesSlider from "./components/ClientDiariesSlider";
 import { diaries } from "./data/diaries";
 import { media } from "./data/media";
+import { reels } from "./data/reels";
 import { apiUrl } from "./lib/api";
-import { fetchSarees } from "./lib/shop";
+import { fetchSarees, money } from "./lib/shop";
 
 const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk"];
 
@@ -62,6 +64,26 @@ export default async function HomePage() {
             <div className="sv-grid">{arrivals.map((saree) => <ProductCard key={saree.code} saree={saree} />)}</div>
           </section>
         ) : null}
+
+        <section className="sv-reels">
+          {reels.map((reel) => {
+            const saree = (sarees || []).find((item) => item.code === reel.code);
+            return (
+              <article key={reel.id}>
+                <Reel id={reel.id} poster={reel.poster} title={reel.title} />
+                <div>
+                  <h2>{reel.title}</h2>
+                  <p>{reel.text}</p>
+                  {saree ? <p className="sv-reel-price">{money(saree.price)} <small>+ 5% GST</small></p> : null}
+                  <div className="sv-row">
+                    {saree ? <Link className="sv-btn" href={`/product/${encodeURIComponent(saree.code)}`}>See this saree</Link> : null}
+                    <a className="sv-link" href={`https://www.instagram.com/p/${reel.id}/`} target="_blank" rel="noopener noreferrer">View on Instagram</a>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </section>
 
         <Showcase />
 
