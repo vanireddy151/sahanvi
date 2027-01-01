@@ -88,13 +88,23 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-header .sv-only-mobile { display: none; }
 
 /* Home */
-.sv-hero { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--indigo); color: #fff; }
-.sv-hero-copy { align-self: center; padding: 56px var(--sv-pad); }
-.sv-page .sv-hero h1 { font-size: clamp(38px, 5.2vw, 74px); max-width: 15ch; }
-.sv-hero p { max-width: 46ch; margin: 22px 0 30px; font-size: 20px; color: #e3deF5; }
-.sv-hero-photo { position: relative; min-height: min(640px, 74vh); border-left: 8px solid var(--edge); overflow: hidden; }
-.sv-hero-photo::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 26px; z-index: 1; background: repeating-linear-gradient(0deg, var(--zari) 0 10px, #8f6424 10px 12px, var(--zari) 12px 16px, var(--indigo-deep) 16px 20px); }
-.sv-hero-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.sv-banner { position: relative; height: clamp(480px, 74vh, 720px); overflow: hidden; background: var(--indigo-deep); color: #fff; }
+.sv-banner-track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.sv-banner-track::-webkit-scrollbar { display: none; }
+.sv-banner-slide { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; }
+.sv-banner-back { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(.5); }
+.sv-banner-photo { position: absolute; inset: 0 auto 0 0; width: 42%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
+.sv-banner-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 12%, rgb(23 15 64 / .5) 44%, rgb(23 15 64 / .35)); }
+.sv-banner-copy { position: absolute; inset: 0 var(--sv-pad) 0 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.sv-page .sv-banner h1 { max-width: 19ch; font-size: clamp(34px, 4.1vw, 60px); }
+.sv-banner p { max-width: 48ch; margin: 18px 0 30px; font-size: 19px; }
+.sv-banner-copy a { padding: 13px 34px; background: #fff; color: var(--indigo); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; pointer-events: auto; }
+.sv-banner-copy a:hover { background: var(--edge); color: #fff; }
+.sv-banner-dots { position: absolute; left: 50%; bottom: 10px; display: flex; align-items: center; transform: translateX(-50%); }
+.sv-banner-dots button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.sv-banner-dots button:not(.sv-banner-pause)::before { content: ""; width: 10px; height: 10px; border: 1.5px solid #fff; border-radius: 50%; }
+.sv-banner-dots [aria-current="true"]::before { background: #fff; }
+.sv-banner-pause svg { width: 18px; height: 18px; }
 .sv-section { padding: clamp(40px, 5.5vw, 76px) var(--sv-pad); }
 .sv-section-tight { padding-block: 20px 36px; }
 .sv-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
@@ -321,11 +331,14 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-footer-grid > div { grid-column: 1 / -1; }
 }
 @media (max-width: 860px) {
-  .sv-hero, .sv-product, .sv-cart, .sv-shop, .sv-dash { grid-template-columns: minmax(0, 1fr); }
-  .sv-hero-photo { order: -1; min-height: 56vh; border-left: 0; border-bottom: 6px solid var(--edge); }
-  .sv-hero-photo::before { inset: auto 0 0; width: auto; height: 18px; background: repeating-linear-gradient(90deg, var(--zari) 0 10px, #8f6424 10px 12px, var(--zari) 12px 16px, var(--indigo-deep) 16px 20px); }
-  .sv-hero-copy { padding-block: 32px 40px; }
-  .sv-hero p { margin: 14px 0 22px; font-size: 18px; }
+  .sv-banner { height: min(78vh, 640px); }
+  .sv-banner-back { display: none; }
+  .sv-banner-photo { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  .sv-banner-slide::after { background: linear-gradient(transparent 32%, rgb(23 15 64 / .88) 82%); }
+  .sv-banner-copy { inset: auto 20px 52px; }
+  .sv-page .sv-banner h1 { font-size: clamp(28px, 7.6vw, 42px); }
+  .sv-banner p { margin: 10px 0 18px; font-size: 17px; }
+  .sv-product, .sv-cart, .sv-shop, .sv-dash { grid-template-columns: minmax(0, 1fr); }
   .sv-weaves, .sv-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
   .sv-product { padding-top: 0; }
   .sv-gallery { margin-inline: calc(var(--sv-pad) * -1); }

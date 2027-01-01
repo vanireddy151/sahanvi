@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import HeroSlider from "./components/HeroSlider";
 import HeroVideo from "./components/HeroVideo";
 import ProductCard from "./components/ProductCard";
 import Weave from "./components/Weave";
@@ -10,6 +11,13 @@ import { apiUrl } from "./lib/api";
 import { fetchSarees, typePath } from "./lib/shop";
 
 const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk"];
+
+// `focus` keeps the face and saree in view when the photo is cropped.
+const banner = [
+  { src: media.homeSliderImage, alt: "A woman in an indigo Banaras silk saree with a magenta edge, beside a painted cartwheel", focus: "50% 52%" },
+  { src: media.bannerPerson2, alt: "A woman in a silver and gold silk saree with a navy border", focus: "60% 50%" },
+  { src: media.bannerPerson, alt: "A woman in a pink silk saree with a silver zari border", focus: "50% 30%" }
+];
 
 export const revalidate = 60;
 
@@ -31,14 +39,13 @@ export default async function HomePage() {
     <div className="sv-page">
       <Header />
       <main>
-        <section className="sv-hero">
-          <div className="sv-hero-copy">
-            <h1>Handloom sarees from the people who weave them</h1>
-            <p>Kanjivaram, Gadwal, Pochampally and premium fancy sarees, chosen by Sahanvi and sent to your door by small sellers across India.</p>
-            <div className="sv-row"><Link className="sv-btn sv-btn-light" href="/new-arrivals">Shop new arrivals</Link><Link className="sv-link sv-link-light" href="/collections">Browse by weave</Link></div>
-          </div>
-          <div className="sv-hero-photo"><img src={media.homeSliderImage} alt="A woman in an indigo Banaras silk saree with a magenta edge and zari border, standing by a painted cartwheel" /></div>
-        </section>
+        <HeroSlider
+          slides={banner}
+          title="Handloom sarees from the people who weave them"
+          text="Kanjivaram, Gadwal, Pochampally and premium fancy sarees, chosen by Sahanvi."
+          href="/collections"
+          action="Explore collection"
+        />
 
         <section className="sv-section">
           <div className="sv-heading"><h2>Shop by weave</h2><Link className="sv-link" href="/collections">See all weaves</Link></div>
