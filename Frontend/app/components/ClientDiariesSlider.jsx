@@ -1,9 +1,36 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { resolveImageUrl } from "../lib/api";
 
+const LAST_FIRST = "sahanvi-diary-first";
+
+function shuffle(items) {
+  const list = [...items];
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
 export default function ClientDiariesSlider({ testimonials }) {
+  const [photos, setPhotos] = useState(testimonials);
+
+  // A new order on every visit. This runs in the browser because the page
+  // itself is cached and shared by everyone.
+  useEffect(() => {
+    const next = shuffle(testimonials);
+    try {
+      // Never open on the same photo twice running, so the change is visible.
+      if (next.length > 1 && next[0]._id === localStorage.getItem(LAST_FIRST)) next.push(next.shift());
+      localStorage.setItem(LAST_FIRST, next[0]?._id || "");
+    } catch {
+      // Storage can be blocked; the shuffle still works.
+    }
+    setPhotos(next);
+  }, [testimonials]);
+
   const trackRef = useRef(null);
 
   function slide(direction) {
@@ -26,7 +53,7 @@ export default function ClientDiariesSlider({ testimonials }) {
       </button>
 
       <div className="happy-customers-grid" ref={trackRef}>
-        {testimonials.map((item) => (
+        {photos.map((item) => (
           <div className="happy-customer-card" key={item._id}>
             <img src={resolveImageUrl(item.imageUrl)} alt={item.caption || "A Sahanvi client"} />
           </div>
