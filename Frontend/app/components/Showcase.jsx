@@ -22,7 +22,7 @@ export default function Showcase() {
     <section className="sv-showcase">
       <h2>Our Collection Showcase</h2>
       <p className="sv-tagline">Sarees we love, and how they look when worn</p>
-      <div className="sv-showcase-grid">
+      <div className={`sv-showcase-grid${(showcase.length + 3) % 5 === 0 ? " has-feature" : ""}${showcase.length % 2 ? " is-odd" : ""}`}>
         {showcase.map(({ src, alt }, index) => (
           <button type="button" key={src} aria-label={`See larger: ${alt}`} onClick={() => open(index)}><img src={src} alt="" loading="lazy" /></button>
         ))}
