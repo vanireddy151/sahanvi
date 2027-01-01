@@ -8,6 +8,6 @@ export function apiUrl(path) {
 // must not be re-prefixed with the backend origin; others are legacy
 // relative /uploads/... paths that still need it.
 export function resolveImageUrl(path) {
-  if (!path) return path;
+  if (!path || path.startsWith("/assets/")) return path;
   return /^https?:\/\//.test(path) ? path : apiUrl(path);
 }

@@ -400,3 +400,18 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 
 /* Crop from near the top, so the wearer's whole face stays in the picture. */
 .sv-weave-photo img, .sv-card-photo img, .sv-mega-tiles img, .sv-line img, .sv-mini img, .sv-stock img, .sv-thumbs img, .sv-samples img { object-position: 50% 20%; }
+.happy-customer-card img { object-position: 50% 10%; }
+.happy-customers-grid { align-items: flex-start; }
+.happy-customer-card.has-words { display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; flex-basis: 600px; aspect-ratio: 8 / 5; background: #f8efdf; }
+.sv-diary-words { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 20px 26px; }
+.sv-diary-words p { margin: 0; color: #3b2115; font: 400 17px/1.5 Georgia, "Times New Roman", serif; }
+.sv-diary-words p + p { padding-top: 14px; border-top: 1px solid var(--zari); font-size: 15.5px; color: #6b4a34; }
+@media (max-width: 960px) {
+  .happy-customer-card.has-words { flex-basis: 520px; }
+  .sv-diary-words p { font-size: 15.5px; }
+  .sv-diary-words p + p { font-size: 14.5px; }
+}
+@media (max-width: 640px) {
+  .happy-customer-card.has-words { display: block; flex-basis: 78vw; aspect-ratio: auto; }
+  .has-words img { height: auto; aspect-ratio: 4 / 5; }
+}

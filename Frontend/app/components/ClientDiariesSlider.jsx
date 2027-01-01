@@ -36,7 +36,7 @@ export default function ClientDiariesSlider({ testimonials }) {
   function slide(direction) {
     const track = trackRef.current;
     if (!track) return;
-    const card = track.querySelector(".happy-customer-card");
+    const card = track.querySelector(".happy-customer-card:not(.has-words)");
     const step = card ? card.getBoundingClientRect().width + 24 : track.clientWidth * 0.8;
     track.scrollBy({ left: direction * step, behavior: "smooth" });
   }
@@ -54,8 +54,9 @@ export default function ClientDiariesSlider({ testimonials }) {
 
       <div className="happy-customers-grid" ref={trackRef}>
         {photos.map((item) => (
-          <div className="happy-customer-card" key={item._id}>
+          <div className={`happy-customer-card${item.words ? " has-words" : ""}`} key={item._id}>
             <img src={resolveImageUrl(item.imageUrl)} alt={item.caption || "A Sahanvi client"} />
+            {item.words ? <div className="sv-diary-words">{item.words.map((line) => <p key={line}>{line}</p>)}</div> : null}
           </div>
         ))}
       </div>

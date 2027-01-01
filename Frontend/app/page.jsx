@@ -6,6 +6,7 @@ import StoryVideo from "./components/StoryVideo";
 import ProductCard from "./components/ProductCard";
 import WeaveCards from "./components/WeaveCards";
 import ClientDiariesSlider from "./components/ClientDiariesSlider";
+import { diaries } from "./data/diaries";
 import { media } from "./data/media";
 import { apiUrl } from "./lib/api";
 import { fetchSarees } from "./lib/shop";
@@ -33,7 +34,8 @@ async function getTestimonials() {
 }
 
 export default async function HomePage() {
-  const [sarees, testimonials] = await Promise.all([fetchSarees(), getTestimonials()]);
+  const [sarees, uploaded] = await Promise.all([fetchSarees(), getTestimonials()]);
+  const testimonials = [...diaries, ...uploaded];
   const arrivals = (sarees || []).filter((saree) => saree.isNewArrival !== false).slice(0, 8);
 
   return (
