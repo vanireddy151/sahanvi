@@ -154,6 +154,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-story-video button { position: absolute; left: 16px; bottom: 16px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 4px; background: #fffaf2; color: var(--indigo); font-weight: 600; cursor: pointer; }
 .sv-story-video button:hover { background: var(--indigo); color: #fff; }
 .sv-story-copy h2 { max-width: 20ch; font-size: clamp(29px, 3vw, 42px); }
+.sv-page .sv-story-lead { margin: 12px 0 0; color: #4a372c; font: 400 clamp(20px, 1.9vw, 27px)/1.35 Georgia, "Times New Roman", serif; }
 .sv-story-copy dl { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 36px; margin: 24px 0 26px; padding-top: 26px; border-top: 2px solid var(--zari); }
 .sv-story-copy dt { margin-bottom: 2px; font-size: 19px; font-weight: 700; color: var(--indigo); }
 .sv-story-copy dd { margin: 0; font-size: 17px; text-wrap: balance; }
