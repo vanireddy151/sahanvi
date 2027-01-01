@@ -68,9 +68,13 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-topline a { text-decoration: underline; text-underline-offset: 3px; }
 .sv-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; padding: 4px var(--sv-pad); }
 .sv-logo img { display: block; height: 72px; width: auto; }
-.sv-nav { display: flex; justify-content: center; gap: clamp(18px, 3.2vw, 52px); }
+.sv-nav { display: flex; justify-content: center; gap: clamp(16px, 2.4vw, 46px); }
 .sv-nav button, .sv-nav a { display: block; padding: 20px 0; border: 0; background: none; color: #3a1d12; font-family: Georgia, "Times New Roman", serif; font-size: 18px; white-space: nowrap; cursor: pointer; }
 .sv-nav button:hover, .sv-nav a:hover, .sv-nav [aria-expanded="true"] { color: var(--brown); box-shadow: inset 0 -3px var(--brown); }
+.sv-nav .sv-nav-trial { display: inline-flex; align-items: center; align-self: center; gap: 8px; padding: 8px 16px; border: 1.5px solid var(--brown); border-radius: 24px; color: var(--brown); }
+.sv-nav .sv-nav-trial:hover { background: var(--brown); color: #fff; box-shadow: none; }
+.sv-drawer > .sv-nav-trial { color: var(--brown); font-weight: 600; }
+.sv-drawer .sv-nav-trial .sv-icon { display: inline-block; margin-right: 10px; vertical-align: -5px; }
 .sv-actions { display: flex; align-items: center; gap: 10px; }
 .sv-actions .sv-iconbtn { border-radius: 50%; background: #f0e5d3; color: var(--brown); }
 .sv-actions .sv-iconbtn:hover { background: var(--brown); color: #fff; }
@@ -352,7 +356,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-footer nav a { display: block; padding: 5px 0; }
 .sv-footer a:hover { color: var(--edge); text-decoration: underline; }
 
-@media (max-width: 1080px) {
+@media (max-width: 1250px) {
   .sv-nav, .sv-header .sv-only-desktop { display: none; }
   .sv-header .sv-only-mobile { display: inline-grid; margin-left: -10px; }
   .sv-bar { gap: 8px; }

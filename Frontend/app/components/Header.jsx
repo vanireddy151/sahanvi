@@ -146,6 +146,7 @@ export default function Header() {
             </div>
           ))}
           <Link href="/Sahanvi%20Vintage">Sahanvi Vintage</Link>
+          <Link className="sv-nav-trial" href="/try-on"><Icon name="camera" />Trial Room</Link>
         </nav>
 
         <div className="sv-actions">
@@ -187,6 +188,7 @@ export default function Header() {
           <div className="sv-drawer" role="dialog" aria-modal="true" aria-label="Menu">
             <button type="button" className="sv-iconbtn sv-drawer-close" aria-label="Close menu" autoFocus onClick={() => setDrawerOpen(false)}><Icon name="close" /></button>
             <form className="sv-searchform" onSubmit={search}><input name="q" type="search" placeholder="Search sarees" aria-label="Search sarees" /></form>
+            <Link className="sv-nav-trial" href="/try-on"><Icon name="camera" />Trial Room: see sarees on you</Link>
             {Object.entries(menus).map(([name, types]) => (
               <details key={name}>
                 <summary>{name}</summary>

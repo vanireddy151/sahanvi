@@ -6,7 +6,7 @@ import { money } from "../lib/shop";
 import { addChosen, useOffer } from "../lib/trialRoom";
 import { Icon } from "./Header";
 
-// Each of these is hidden until the shop has opened the Trial Room.
+// The button and the pictures link are hidden until the Trial Room is open.
 export function TryOnButton({ code }) {
   const offer = useOffer();
   const router = useRouter();
@@ -20,11 +20,10 @@ export function TryOnButton({ code }) {
 
 export function TryOnBand() {
   const offer = useOffer();
-  if (!offer?.enabled) return null;
   return (
     <section className="sv-trial-band">
-      <div><h2>Digital Trial Room</h2><p>Choose {offer.pictures} sarees, take your photo and see them on you for {money(offer.price)}.</p></div>
-      <Link className="sv-btn sv-btn-light" href="/try-on">Open the Trial Room</Link>
+      <div><h2>Digital Trial Room</h2><p>{offer?.enabled ? `Choose ${offer.pictures} sarees, take your photo and see them on you for ${money(offer.price)}.` : "Choose sarees, take your photo and see them on you. Opening soon."}</p></div>
+      <Link className="sv-btn sv-btn-light" href="/try-on">Visit the Trial Room</Link>
     </section>
   );
 }
