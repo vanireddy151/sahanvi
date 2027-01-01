@@ -6,7 +6,7 @@ import { useState } from "react";
 export default function Reel({ id, poster, title }) {
   const [playing, setPlaying] = useState(false);
   if (playing) {
-    return <iframe className="sv-reel-frame" src={`https://www.instagram.com/p/${id}/embed/`} title={`Instagram video: ${title}`} allow="autoplay; encrypted-media; fullscreen" autoFocus />;
+    return <iframe className="sv-reel-frame" src={`https://www.instagram.com/p/${id}/embed/`} title={`Instagram video: ${title}`} allow="autoplay; encrypted-media; fullscreen" scrolling="no" autoFocus />;
   }
   return (
     <button type="button" className="sv-reel-cover" aria-label={`Play Instagram video: ${title}`} onClick={() => setPlaying(true)}>

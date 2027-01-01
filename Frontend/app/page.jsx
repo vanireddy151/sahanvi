@@ -66,23 +66,27 @@ export default async function HomePage() {
         ) : null}
 
         <section className="sv-reels">
-          {reels.map((reel) => {
-            const saree = (sarees || []).find((item) => item.code === reel.code);
-            return (
-              <article key={reel.id}>
-                <Reel id={reel.id} poster={reel.poster} title={reel.title} />
-                <div>
-                  <h2>{reel.title}</h2>
+          <h2>Sarees in Motion</h2>
+          <p className="sv-tagline">See how each saree falls and shines before you choose it</p>
+          <div className="sv-reels-row">
+            {reels.map((reel) => {
+              const saree = (sarees || []).find((item) => item.code === reel.code);
+              return (
+                <article key={reel.id}>
+                  <Reel id={reel.id} poster={reel.poster} title={reel.title} />
+                  <h3>{reel.title}</h3>
                   <p>{reel.text}</p>
                   {saree ? <p className="sv-reel-price">{money(saree.price)} <small>+ 5% GST</small></p> : null}
                   <div className="sv-row">
-                    {saree ? <Link className="sv-btn" href={`/product/${encodeURIComponent(saree.code)}`}>See this saree</Link> : null}
+                    {saree
+                      ? <Link className="sv-btn" href={`/product/${encodeURIComponent(saree.code)}`}>See this saree</Link>
+                      : <Link className="sv-btn sv-btn-quiet" href={`/contact?about=${encodeURIComponent(reel.title)}`}>Ask about this saree</Link>}
                     <a className="sv-link" href={`https://www.instagram.com/p/${reel.id}/`} target="_blank" rel="noopener noreferrer">View on Instagram</a>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </article>
+              );
+            })}
+          </div>
         </section>
 
         <Showcase />

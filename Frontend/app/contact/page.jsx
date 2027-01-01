@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { api } from "../lib/session";
@@ -8,6 +8,13 @@ import { api } from "../lib/session";
 export default function ContactPage() {
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [subject, setSubject] = useState("");
+
+  // Links such as "Ask about this saree" say which saree the question is about.
+  useEffect(() => {
+    const about = new URLSearchParams(window.location.search).get("about");
+    if (about) setSubject(`About the saree: ${about.slice(0, 120)}`);
+  }, []);
 
   async function submitInquiry(event) {
     event.preventDefault();
@@ -17,6 +24,7 @@ export default function ContactPage() {
     try {
       await api("/api/inquiries", { method: "POST", body: Object.fromEntries(new FormData(form)) });
       form.reset();
+      setSubject("");
       setStatus("Thank you. Your message has reached us and we will reply soon.");
     } catch (error) {
       setStatus(error.message);
@@ -35,7 +43,7 @@ export default function ContactPage() {
             <label>Name<input name="name" autoComplete="name" required /></label>
             <label>Email<input name="email" type="email" autoComplete="email" required /></label>
             <label>Phone<input name="phone" type="tel" autoComplete="tel" required /></label>
-            <label>Subject<input name="subject" required /></label>
+            <label>Subject<input name="subject" value={subject} onChange={(event) => setSubject(event.target.value)} required /></label>
             <label>Message<textarea name="message" rows="6" required /></label>
             <button className="sv-btn" type="submit" disabled={busy}>{busy ? "Sending…" : "Send message"}</button>
             <p role="status" className="sv-status">{status}</p>

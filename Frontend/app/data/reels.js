@@ -8,5 +8,12 @@ export const reels = [
     title: "Timeless Royalty in Midnight Blue & Pure Zari Gold",
     text: "Nothing defines grace quite like the rich weave of a pure Kanchipattu saree. Featuring deep, luxurious tones paired with intricate zari artistry, designed to make every occasion unforgettable.",
     code: "SK00001"
+  },
+  {
+    id: "DhRdZZXhI4p",
+    poster: "/assets/reels/peach-organza.jpg",
+    title: "Elegance in Every Thread",
+    text: "A dreamy blush peach organza saree with delicate floral embroidery in pastel hues. Its multicolour floral border, intricate threadwork and scalloped lace add a touch of timeless charm.",
+    code: ""
   }
 ];
