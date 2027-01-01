@@ -85,7 +85,7 @@ export default async function HomePage() {
         <section className="sv-story">
           <StoryVideo src={media.storyVideo} poster={media.storyPoster} />
           <div className="sv-story-copy">
-            <h2>The Sahanvi Promise</h2>
+            <h2>Woven with Trust from Sahanvi</h2>
             <p className="sv-story-lead">Every saree is checked before you see it</p>
             <dl>
               <div><dt>Trusted sellers</dt><dd>Every seller and saree is checked by us.</dd></div>
