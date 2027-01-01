@@ -5,25 +5,25 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const SECONDS = 6;
 
-// Gives each slide a random place, never opening on the same photo twice
-// running. Kept free of outside names because it also runs as an inline script.
+// The first slide always opens the banner. The others get random places after
+// it, and the one that follows it is never the same twice running. Kept free of
+// outside names because it also runs as an inline script.
 function pickOrder(count) {
-  const places = Array.from({ length: count }, (_, index) => index);
-  for (let i = count - 1; i > 0; i -= 1) {
+  const rest = Array.from({ length: count - 1 }, (_, index) => index + 1);
+  for (let i = rest.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
-    [places[i], places[j]] = [places[j], places[i]];
+    [rest[i], rest[j]] = [rest[j], rest[i]];
   }
   try {
-    const last = Number(localStorage.getItem("sahanvi-banner-first") ?? -1);
-    if (count > 1 && places[last] === 0) {
-      const other = places.indexOf(1);
-      places[last] = 1;
-      places[other] = 0;
-    }
-    localStorage.setItem("sahanvi-banner-first", places.indexOf(0));
+    if (rest.length > 1 && rest[0] === Number(localStorage.getItem("sahanvi-banner-next"))) rest.push(rest.shift());
+    localStorage.setItem("sahanvi-banner-next", rest[0]);
   } catch {
     // Storage can be blocked; the shuffle still works.
   }
+  const places = [0];
+  rest.forEach((slide, index) => {
+    places[slide] = index + 1;
+  });
   return places;
 }
 
