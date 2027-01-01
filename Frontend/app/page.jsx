@@ -19,6 +19,12 @@ const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pa
 // `focus` keeps the face and saree in view when the photo is cropped.
 const banner = [
   { src: media.welcomeImage, alt: "The Sahanvi by Swapnavani sign decorated with marigold garlands and baskets of flowers", focus: "50% 30%" },
+  {
+    src: "/assets/traditional-handloom.jpg",
+    alt: "A traditional wooden handloom strung with bright orange silk threads, with daylight from a window behind it",
+    focus: "50% 62%",
+    credit: { text: "Photo: Selvaganesh17, CC BY-SA 3.0", href: "https://commons.wikimedia.org/wiki/File:Silk_Handloom_Salem_TN_-_5.jpg" }
+  },
   { src: media.homeSliderImage, alt: "A woman in an indigo Banaras silk saree with a magenta edge, beside a painted cartwheel", focus: "50% 38%" },
   { src: media.bannerPerson2, alt: "A woman in a silver and gold silk saree with a navy border", focus: "60% 33%" },
   { src: media.bannerPerson, alt: "A woman in a pink silk saree with a silver zari border", focus: "50% 24%" }
@@ -95,9 +101,12 @@ export default async function HomePage() {
           <StoryVideo src={media.storyVideo} poster={media.storyPoster} />
           <div className="sv-story-copy">
             <h2>Every saree is checked before you see it</h2>
+            <p>A handloom saree can take days of patient work at the loom. We want it to reach you exactly as its weaver meant it to, so we take care at every step.</p>
             <dl>
               <div><dt>Approved sellers</dt><dd>We check each seller&apos;s identity, address and sarees before they can sell here.</dd></div>
               <div><dt>Every listing reviewed</dt><dd>We look at the photos and details of each saree before it goes on the site.</dd></div>
+              <div><dt>Honest labels</dt><dd>Each seller must say whether a saree is handloom or premium fancy, so you know what you are buying.</dd></div>
+              <div><dt>Safe payment, tracked delivery</dt><dd>Pay securely through Razorpay. We email you the tracking number when your saree is on its way.</dd></div>
               <div><dt>24 hours to check it at home</dt><dd>If something is wrong when your saree arrives, ask for a return within a day. Approved refunds are paid within 7 days.</dd></div>
             </dl>
             <Link className="sv-link" href="/about">About Sahanvi</Link>

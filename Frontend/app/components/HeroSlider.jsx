@@ -70,10 +70,11 @@ export default function HeroSlider({ slides, title, text, href, action }) {
   return (
     <section className="sv-banner" aria-label="Featured sarees" onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <div className="sv-banner-track" ref={track} onScroll={(event) => setActive(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
-        {slides.map(({ src, alt, focus }, index) => (
+        {slides.map(({ src, alt, focus, credit }, index) => (
           <div className="sv-banner-slide" key={src} style={order ? { order: order[index] } : undefined} aria-hidden={(order ? order[index] : index) !== active} suppressHydrationWarning>
             <img className="sv-banner-back" src={src} alt="" decoding="async" />
             <img className="sv-banner-photo" src={src} alt={alt} style={{ objectPosition: focus }} />
+            {credit ? <a className="sv-banner-credit" href={credit.href} target="_blank" rel="noopener noreferrer" tabIndex={(order ? order[index] : index) === active ? 0 : -1}>{credit.text}</a> : null}
           </div>
         ))}
       </div>
