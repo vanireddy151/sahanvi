@@ -10,6 +10,7 @@
   --sv-soft: #675649;
   --sv-line: #e4d8c6;
   --mist: #faf5ec;
+  --curve: 22px;
   --sv-pad: clamp(16px, 4.5vw, 72px);
   /* older pages still read these names */
   --ink: #2a1710;
@@ -87,7 +88,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-mega li a:hover { color: var(--brown); text-decoration: underline; text-underline-offset: 4px; }
 .sv-mega-tiles { display: flex; gap: 16px; }
 .sv-mega-tiles a { width: clamp(130px, 12vw, 170px); align-self: start; overflow: hidden; border: 1px solid #e2d8ca; border-radius: 4px; background: #fff; text-align: center; }
-.sv-mega-tiles img { display: block; width: 100%; aspect-ratio: 9 / 10; object-fit: cover; object-position: 50% 42%; }
+.sv-mega-tiles img { display: block; width: 100%; aspect-ratio: 9 / 10; object-fit: cover; }
 .sv-mega-tiles span { display: block; padding: 11px 6px; }
 .sv-mega-tiles a:hover span { color: var(--brown); text-decoration: underline; }
 .sv-currency { padding-right: 4px; color: #3a1d12; }
@@ -124,10 +125,12 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-section-tight { padding-block: 20px 36px; }
 .sv-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 24px; }
 .sv-weaver { background: var(--mist); }
+.sv-tagline { margin: 6px 0 0; color: #4a372c; font: 400 clamp(17px, 1.5vw, 21px)/1.4 Georgia, "Times New Roman", serif; }
+.sv-weaver .sv-heading { align-items: flex-end; margin-bottom: 30px; }
 .sv-weaves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(16px, 2vw, 32px); }
 .sv-weave { display: block; width: 100%; height: 100%; }
-.sv-weave-photo { display: block; aspect-ratio: 1 / 1.04; overflow: hidden; margin-bottom: 14px; border-radius: 18px; background: #efe3d0; }
-.sv-weave-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.sv-weave-photo { display: block; aspect-ratio: 1 / 1.04; overflow: hidden; margin-bottom: 14px; border-radius: var(--curve); background: #efe3d0; }
+.sv-weave-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sv-weave-photo > * { transition: transform .3s ease; }
 .sv-weave-tile:hover .sv-weave-photo > * { transform: scale(1.03); }
 .sv-weave-tile b { display: block; color: #3b2115; font: 700 clamp(18px, 1.6vw, 24px)/1.25 Georgia, "Times New Roman", serif; }
@@ -151,7 +154,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 
 /* Cards and shop */
 .sv-card { position: relative; min-width: 0; }
-.sv-card-photo { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--mist); }
+.sv-card-photo { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--curve); background: var(--mist); }
 .sv-card-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
 .sv-card:hover img { transform: scale(1.03); }
 .sv-card h3 { margin: 12px 0 2px; font-size: 18px; font-weight: 600; line-height: 1.3; }
@@ -160,7 +163,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-save { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .92); color: var(--sv-ink); cursor: pointer; }
 .sv-save.is-saved { color: var(--edge); }
 .sv-save.is-saved path { fill: currentColor; }
-.sv-skeleton { aspect-ratio: 4 / 5; background: var(--mist); }
+.sv-skeleton { aspect-ratio: 4 / 5; border-radius: var(--curve); background: var(--mist); }
 .sv-title { padding: clamp(28px, 4vw, 52px) var(--sv-pad) 24px; }
 .sv-title p { max-width: 66ch; margin: 10px 0 0; color: var(--sv-soft); }
 .sv-title-weave { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 28px; }
@@ -211,12 +214,12 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 
 /* Product */
 .sv-product { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 5vw, 80px); padding: 32px var(--sv-pad) 80px; }
-.sv-gallery-main { aspect-ratio: 4 / 5; max-height: 78vh; width: 100%; background: var(--mist); }
+.sv-gallery-main { overflow: hidden; border-radius: var(--curve); aspect-ratio: 4 / 5; max-height: 78vh; width: 100%; background: var(--mist); }
 .sv-gallery-main img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .sv-thumbs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .sv-thumbs button { padding: 0 0 4px; border: 0; border-bottom: 3px solid transparent; background: none; cursor: pointer; font-size: 15px; }
 .sv-thumbs [aria-pressed="true"] { border-color: var(--edge); }
-.sv-thumbs img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; margin-bottom: 4px; }
+.sv-thumbs img { display: block; width: 100%; border-radius: 10px; aspect-ratio: 1; object-fit: cover; margin-bottom: 4px; }
 .sv-page .sv-product h1 { font-size: clamp(31px, 3.5vw, 48px); margin: 12px 0; overflow-wrap: anywhere; }
 .sv-page .sv-product h2 { margin: 32px 0 10px; font-size: 24px; }
 .sv-crumbs { color: var(--sv-soft); font-size: 16px; }
@@ -367,6 +370,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-product, .sv-cart, .sv-shop, .sv-dash { grid-template-columns: minmax(0, 1fr); }
   .sv-weaves, .sv-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
   .sv-product { padding-top: 0; }
+  .sv-gallery-main { border-radius: 0; }
   .sv-gallery { margin-inline: calc(var(--sv-pad) * -1); }
   .sv-thumbs { padding-inline: var(--sv-pad); }
   .sv-page .sv-filters-toggle { display: inline-flex; }
@@ -393,3 +397,6 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 @media (prefers-reduced-motion: reduce) {
   .sv-page *, .sv-dash * { transition: none !important; }
 }
+
+/* Crop from near the top, so the wearer's whole face stays in the picture. */
+.sv-weave-photo img, .sv-card-photo img, .sv-mega-tiles img, .sv-line img, .sv-mini img, .sv-stock img, .sv-thumbs img, .sv-samples img { object-position: 50% 20%; }

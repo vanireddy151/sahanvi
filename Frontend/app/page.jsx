@@ -15,9 +15,9 @@ const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pa
 // `focus` keeps the face and saree in view when the photo is cropped.
 const banner = [
   { src: media.welcomeImage, alt: "The Sahanvi by Swapnavani sign decorated with marigold garlands and baskets of flowers", focus: "50% 30%" },
-  { src: media.homeSliderImage, alt: "A woman in an indigo Banaras silk saree with a magenta edge, beside a painted cartwheel", focus: "50% 52%" },
-  { src: media.bannerPerson2, alt: "A woman in a silver and gold silk saree with a navy border", focus: "60% 50%" },
-  { src: media.bannerPerson, alt: "A woman in a pink silk saree with a silver zari border", focus: "50% 30%" }
+  { src: media.homeSliderImage, alt: "A woman in an indigo Banaras silk saree with a magenta edge, beside a painted cartwheel", focus: "50% 38%" },
+  { src: media.bannerPerson2, alt: "A woman in a silver and gold silk saree with a navy border", focus: "60% 33%" },
+  { src: media.bannerPerson, alt: "A woman in a pink silk saree with a silver zari border", focus: "50% 24%" }
 ];
 
 export const revalidate = 60;
@@ -49,7 +49,7 @@ export default async function HomePage() {
         />
 
         <section className="sv-section sv-weaver">
-          <div className="sv-heading"><h2>Our Weaver Collections</h2><Link className="sv-link" href="/collections">See all collections</Link></div>
+          <div className="sv-heading"><div><h2>Our Weaver Collections</h2><p className="sv-tagline">Welcome to the world of elegance and craftsmanship</p></div><Link className="sv-link" href="/collections">See all collections</Link></div>
           <WeaveCards types={featured} sarees={sarees} />
         </section>
 

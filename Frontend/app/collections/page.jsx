@@ -13,7 +13,7 @@ export default async function CollectionsPage() {
     <div className="sv-page">
       <Header />
       <main>
-        <div className="sv-title"><h1>Our Weaver Collections</h1></div>
+        <div className="sv-title"><h1>Our Weaver Collections</h1><p className="sv-tagline">Welcome to the world of elegance and craftsmanship</p></div>
         {Object.entries({ ...menus, "From the archive": ["Sahanvi Vintage"] }).map(([group, types]) => (
           <section className="sv-section sv-section-tight" key={group}>
             <div className="sv-heading"><h2>{group}</h2></div>
