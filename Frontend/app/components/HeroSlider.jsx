@@ -1,9 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const SECONDS = 6;
+
+// Gives each slide a random place, never opening on the same photo twice
+// running. Kept free of outside names because it also runs as an inline script.
+function pickOrder(count) {
+  const places = Array.from({ length: count }, (_, index) => index);
+  for (let i = count - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [places[i], places[j]] = [places[j], places[i]];
+  }
+  try {
+    const last = Number(localStorage.getItem("sahanvi-banner-first") ?? -1);
+    if (count > 1 && places[last] === 0) {
+      const other = places.indexOf(1);
+      places[last] = 1;
+      places[other] = 0;
+    }
+    localStorage.setItem("sahanvi-banner-first", places.indexOf(0));
+  } catch {
+    // Storage can be blocked; the shuffle still works.
+  }
+  return places;
+}
+
+// The page is cached and shared, so the order is chosen in the browser. This
+// runs while the page is still loading, before anything is drawn, so nobody
+// sees one photo swap for another.
+const earlyScript = (count) => `(function(){var o=(${pickOrder.toString()})(${count}),s=document.currentScript.previousElementSibling.children;for(var i=0;i<s.length;i++)s[i].style.order=o[i];window.__bannerOrder=o})()`;
+const useBeforePaint = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 // The photos are tall phone shots. On wide screens each one stands sharp at the
 // left over a soft, dark copy of itself; on phones it fills the banner.
@@ -12,6 +40,16 @@ export default function HeroSlider({ slides, title, text, href, action }) {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
+  const [order, setOrder] = useState(null);
+
+  // Use the early script's order on a page load; choose a new one when arriving
+  // from another page of the site, where that script does not run.
+  useBeforePaint(() => {
+    setOrder(window.__bannerOrder?.length === slides.length ? window.__bannerOrder : pickOrder(slides.length));
+    return () => {
+      delete window.__bannerOrder;
+    };
+  }, [slides.length]);
 
   const show = (index) => {
     const element = track.current;
@@ -33,12 +71,13 @@ export default function HeroSlider({ slides, title, text, href, action }) {
     <section className="sv-banner" aria-label="Featured sarees" onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
       <div className="sv-banner-track" ref={track} onScroll={(event) => setActive(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
         {slides.map(({ src, alt, focus }, index) => (
-          <div className="sv-banner-slide" key={src} aria-hidden={index !== active}>
+          <div className="sv-banner-slide" key={src} style={order ? { order: order[index] } : undefined} aria-hidden={(order ? order[index] : index) !== active} suppressHydrationWarning>
             <img className="sv-banner-back" src={src} alt="" decoding="async" />
-            <img className="sv-banner-photo" src={src} alt={alt} style={{ objectPosition: focus }} loading={index ? "lazy" : "eager"} fetchPriority={index ? "low" : "high"} />
+            <img className="sv-banner-photo" src={src} alt={alt} style={{ objectPosition: focus }} />
           </div>
         ))}
       </div>
+      <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyScript(slides.length) }} />
       <div className="sv-banner-copy">
         <h1>{title}</h1>
         <p>{text}</p>
