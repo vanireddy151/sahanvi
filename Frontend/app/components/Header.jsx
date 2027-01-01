@@ -15,6 +15,8 @@ const icons = {
   user: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1.4-4 4.3-6 8-6s6.6 2 8 6" /></>,
   bag: <><path d="M5 8h14l1 13H4L5 8Z" /><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" /></>,
   menu: <path d="M3 6h18M3 12h18M3 18h18" />,
+  filter: <><path d="M4 7h9M18.5 7H20M4 12h1.5M11 12h9M4 17h7M16.5 17H20" /><circle cx="15.8" cy="7" r="2.2" /><circle cx="8.2" cy="12" r="2.2" /><circle cx="13.8" cy="17" r="2.2" /></>,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   close: <path d="m5 5 14 14M19 5 5 19" />
 };
 

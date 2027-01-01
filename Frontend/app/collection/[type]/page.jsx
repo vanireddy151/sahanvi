@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import CollectionShop from "../../components/CollectionShop";
-import Weave from "../../components/Weave";
+import CollectionBanner from "../../components/CollectionBanner";
 import { allMenuItems } from "../../data/navigation";
 import { fetchSarees } from "../../lib/shop";
 
@@ -52,10 +52,7 @@ export default async function CollectionPage({ params }) {
     <div className="sv-page">
       <Header />
       <main>
-        <div className="sv-title sv-title-weave">
-          <Weave type={type} />
-          <div><h1>{type}</h1><p>{descriptions[type]}</p></div>
-        </div>
+        <CollectionBanner title={type} text={descriptions[type]} />
         <CollectionShop initial={sarees} type={type} />
       </main>
       <Footer />

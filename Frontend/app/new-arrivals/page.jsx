@@ -1,5 +1,6 @@
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import CollectionBanner from "../components/CollectionBanner";
 import CollectionShop from "../components/CollectionShop";
 import { fetchSarees } from "../lib/shop";
 
@@ -11,7 +12,7 @@ export default async function NewArrivalsPage() {
     <div className="sv-page">
       <Header />
       <main>
-        <div className="sv-title"><h1>New arrivals</h1></div>
+        <CollectionBanner title="New arrivals" text="The newest handloom and premium fancy sarees at Sahanvi." />
         <CollectionShop initial={await fetchSarees()} newOnly />
       </main>
       <Footer />
