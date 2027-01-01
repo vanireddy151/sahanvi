@@ -69,7 +69,8 @@ For sellers without an account ID, a withdrawal is a request: the admin pays by 
 | `BANK_DATA_KEY` | yes | Encrypts seller account numbers. 32+ random characters. Keep a safe copy: if it is lost, saved account numbers cannot be read. |
 | `RAZORPAY_WEBHOOK_SECRET` | yes | From Razorpay, for a `payment.captured` webhook to `/api/payments/webhook`. |
 | `FASHN_API_KEY` | no | From fashn.ai, for the "See it on you" try-on. It stays hidden until this and the price are set. |
-| `TRYON_PRICE` | no | What a customer pays for one try-on picture, in whole rupees. |
+| `TRYON_PRICE` | no | What a customer pays for a pack of try-on pictures, in whole rupees. |
+| `TRYON_PICTURES` | no | Pictures in a pack. Default 5. Each costs about $0.075 at FASHN. |
 | `RETURN_WINDOW_HOURS` | no | Default 24, matching the return policy page. |
 
 ### Try it locally

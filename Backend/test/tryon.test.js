@@ -9,7 +9,7 @@ let saree;
 before(async () => { app = await h.start(); saree = await h.makeOwnSaree(); });
 after(() => app.stop());
 beforeEach(() => {
-  Object.assign(process.env, { FASHN_API_KEY: "key", TRYON_PRICE: "49" });
+  Object.assign(process.env, { FASHN_API_KEY: "key", TRYON_PRICE: "49", TRYON_PICTURES: "" });
   Object.assign(h.fashn, { next: "completed", down: false });
   h.route.mode = "processed";
 });
@@ -42,10 +42,10 @@ test("try-on stays off until there is a key and a price", async () => {
     assert.equal((await start(token)).status, 503);
   }
   process.env.TRYON_PRICE = "49";
-  assert.deepEqual((await get("/config")).data, { enabled: true, price: 49 });
+  assert.deepEqual((await get("/config")).data, { enabled: true, price: 49, pictures: 5 });
 });
 
-test("a customer pays, sends a photo and gets one picture", async () => {
+test("a customer pays once and gets five pictures", async () => {
   const pass = await paidPass();
   assert.equal(h.razorpayOrders.find((order) => order.id === pass.orderId).amount, 4900);
   assert.equal((await sendPhoto(pass)).status, 202);
@@ -53,12 +53,21 @@ test("a customer pays, sends a photo and gets one picture", async () => {
   assert.equal(sent.model_image, `data:image/jpeg;base64,${Buffer.from("face").toString("base64")}`);
   assert.equal(sent.product_image, saree.imageUrl);
   const { data } = await get(`/${pass.id}/result`, pass.token);
-  assert.equal(data.state, "done");
+  assert.deepEqual([data.state, data.left], ["ready", 4]);
   assert.match(data.image, /^data:image\/jpeg/);
-  assert.equal((await sendPhoto(pass)).status, 409, "one payment, one picture");
+  assert.equal((await start(pass.token)).data.order, undefined, "no new payment while pictures are left");
   assert.equal((await post(`/${pass.id}/refund`, pass.token)).status, 409);
   assert.ok(!JSON.stringify(await TryOn.findById(pass.id)).includes("base64"), "no photo is stored");
   assert.match((await get(`/${pass.id}/result`, pass.token)).data.image, /^data:/, "it can be fetched again for a while");
+  assert.equal((await get("/passes", pass.token)).data[0].left, 4, "and is counted once");
+  for (const left of [3, 2, 1, 0]) {
+    await sendPhoto(pass);
+    const replies = await Promise.all([get(`/${pass.id}/result`, pass.token), get(`/${pass.id}/result`, pass.token)]);
+    assert.ok(replies.every((reply) => reply.data.left === left && reply.data.image));
+  }
+  assert.equal(await stateOf(pass), "done");
+  assert.equal((await sendPhoto(pass)).status, 409, "a sixth needs a new pack");
+  assert.ok((await start(pass.token)).data.order);
 });
 
 test("nothing is made without payment, permission or a proper photo", async () => {
@@ -105,6 +114,7 @@ test("a failed picture gives the pass back, and it can be used again", async () 
     const { data } = await get(`/${pass.id}/result`, pass.token);
     assert.equal(data.state, "ready", problem);
     assert.ok(data.error);
+    assert.equal(data.left, 5, "a failed picture is not counted");
   }
   const again = await start(pass.token);
   assert.equal(again.data.pass._id, pass.id, "no second payment while one is unused");

@@ -13,10 +13,18 @@ const TRY_AGAIN = "The picture could not be made just now. You have not lost you
 // Off until the owner has added both the FASHN key and a price.
 function settings() {
   const price = Number(process.env.TRYON_PRICE);
-  return process.env.FASHN_API_KEY && Number.isInteger(price) && price > 0 ? { enabled: true, price } : { enabled: false };
+  const pictures = Number(process.env.TRYON_PICTURES || 5);
+  const ok = process.env.FASHN_API_KEY && [price, pictures].every((value) => Number.isInteger(value) && value > 0);
+  return ok ? { enabled: true, price, pictures } : { enabled: false };
 }
 
-const show = ({ _id, state, price, sareeCode, error }) => ({ _id, state, price, sareeCode, error });
+// FASHN keeps a finished picture for an hour, so it can be shown again.
+const isRecent = ({ state, jobId, doneAt }) => ["ready", "done"].includes(state) && Boolean(jobId) && doneAt > new Date(Date.now() - HOUR);
+
+const show = (pass) => {
+  const { _id, state, price, sareeCode, error, pictures, used } = pass;
+  return { _id, state, price, sareeCode, error, used, left: pictures - used, recent: isRecent(pass) };
+};
 
 async function findSaree(code) {
   const saree = await Saree.findOne({ code: text(code, 40).toUpperCase(), ...publicFilter() });
@@ -39,8 +47,8 @@ async function findLostPayments(user) {
   }));
 }
 
-// What the customer can still use: paid passes, one being made, or one finished
-// so recently that the picture can be fetched again.
+// What the customer can still use: packs with pictures left, one being made, or
+// one whose last picture can still be fetched.
 async function passes(user) {
   await findLostPayments(user);
   const list = await TryOn.find({
@@ -51,14 +59,14 @@ async function passes(user) {
 }
 
 async function start(user, code) {
-  const { enabled, price } = settings();
+  const { enabled, price, pictures } = settings();
   if (!enabled) fail(503, "Try-on is not available yet.");
   const saree = await findSaree(code);
   const unused = await TryOn.findOne({ user: user._id, state: "ready" });
   if (unused) return { pass: show(unused) };
 
   const { keyId, razorpayOrder } = await createRazorpayOrder(price, `TRY${Date.now().toString(36)}${crypto.randomBytes(2).toString("hex")}`.toUpperCase());
-  const pass = await TryOn.create({ user: user._id, sareeCode: saree.code, price, razorpayOrderId: razorpayOrder.id });
+  const pass = await TryOn.create({ user: user._id, sareeCode: saree.code, price, pictures, razorpayOrderId: razorpayOrder.id });
   return { pass: show(pass), keyId, order: razorpayOrder };
 }
 
@@ -72,10 +80,10 @@ async function make(user, id, { code, agreed, photo }) {
   const startedAt = new Date();
   const claimed = await TryOn.findOneAndUpdate(
     { _id: id, user: user._id, state: "ready" },
-    { state: "working", sareeCode: saree.code, startedAt, agreedAt: startedAt, jobId: "", error: "" },
+    { state: "working", sareeCode: saree.code, startedAt, agreedAt: startedAt, jobId: "", doneAt: null, error: "" },
     { returnDocument: "after" }
   );
-  if (!claimed) fail(409, "This try-on is already being made, or has been used.");
+  if (!claimed) fail(409, "A picture is already being made, or this pack has been used.");
 
   try {
     const jobId = await startPicture(photo, saree.imageUrl);
@@ -88,14 +96,14 @@ async function make(user, id, { code, agreed, photo }) {
 }
 
 async function giveBack(pass, error) {
-  const updated = await TryOn.findOneAndUpdate({ _id: pass._id, state: "working", startedAt: pass.startedAt }, { state: "ready", error }, { returnDocument: "after" });
+  const updated = await TryOn.findOneAndUpdate({ _id: pass._id, state: "working", startedAt: pass.startedAt }, { state: "ready", jobId: "", error }, { returnDocument: "after" });
   return show(updated || (await TryOn.findById(pass._id)));
 }
 
 async function result(user, id) {
   const pass = await TryOn.findOne({ _id: id, user: user._id });
   if (!pass) fail(404, "We could not find this try-on.");
-  if (!["working", "done"].includes(pass.state)) return show(pass);
+  if (pass.state !== "working" && !isRecent(pass)) return show(pass);
   const stuck = Date.now() - pass.startedAt > STUCK_AFTER_MS;
   if (!pass.jobId) return stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
 
@@ -107,21 +115,25 @@ async function result(user, id) {
     return pass.state === "working" && stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
   }
   if (found.image) {
-    await TryOn.updateOne({ _id: id, state: "working" }, { state: "done", doneAt: new Date() });
-    return { ...show(pass), state: "done", image: found.image };
+    // Counted once, however many times the picture is asked for.
+    await TryOn.updateOne(
+      { _id: id, state: "working", jobId: pass.jobId },
+      { $inc: { used: 1 }, state: pass.used + 1 >= pass.pictures ? "done" : "ready", doneAt: new Date() }
+    );
+    return { ...show(await TryOn.findById(id)), image: found.image };
   }
-  if (pass.state === "done") return show(pass);
+  if (pass.state !== "working") return show(pass);
   if (found.problem) return giveBack(pass, found.problem);
   // Made, but deleted before the customer ever saw it.
   if (found.expired) return giveBack(pass, "Your last picture was deleted before you saw it. Please make it again.");
   return stuck ? giveBack(pass, TRY_AGAIN) : show(pass);
 }
 
-// Only a pass that has not produced a picture can be refunded.
+// Only a pack that has not produced a picture can be refunded.
 async function refund(user, id) {
   const unclear = { state: "refunding", startedAt: { $lt: new Date(Date.now() - UNCLEAR_AFTER_MS) } };
   const claimed = await TryOn.findOneAndUpdate(
-    { _id: id, user: user._id, $or: [{ state: "ready" }, unclear] },
+    { _id: id, user: user._id, used: 0, $or: [{ state: "ready" }, unclear] },
     { state: "refunding", startedAt: new Date() },
     { returnDocument: "after" }
   );

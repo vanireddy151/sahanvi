@@ -29,7 +29,8 @@ async function startPicture(personPhoto, sareePhoto) {
       product_image: sareePhoto,
       prompt: PROMPT,
       resolution: "1k",
-      generation_mode: "quality",
+      // 1 credit a picture. "quality" costs 2, more than a pack of five earns.
+      generation_mode: "balanced",
       output_format: "jpeg",
       return_base64: true
     }
