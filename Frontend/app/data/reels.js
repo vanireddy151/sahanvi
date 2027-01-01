@@ -15,5 +15,12 @@ export const reels = [
     title: "Elegance in Every Thread",
     text: "A dreamy blush peach organza saree with delicate floral embroidery in pastel hues. Its multicolour floral border, intricate threadwork and scalloped lace add a touch of timeless charm.",
     code: ""
+  },
+  {
+    id: "DbnfWxfMHDG",
+    poster: "/assets/reels/crimson-kanchi.jpg",
+    title: "Royal Heritage in Rich Crimson",
+    text: "An embodiment of royal heritage and timeless craftsmanship. This rich crimson Kanchi Pattu saree is woven with delicate golden buttis throughout the drape and framed by an opulent zari border. Perfect for grand weddings, festive celebrations and heirloom collections.",
+    code: ""
   }
 ];

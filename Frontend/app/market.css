@@ -130,6 +130,14 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-tagline { margin: 6px 0 0; color: #4a372c; font: 400 clamp(17px, 1.5vw, 21px)/1.4 Georgia, "Times New Roman", serif; }
 .sv-weaver .sv-heading { align-items: flex-end; margin-bottom: 30px; }
 .sv-weaves { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(16px, 2vw, 32px); }
+/* Two rows that move sideways. The next cards peek in at the edge. */
+.sv-weaves.is-moving { position: relative; grid-template: auto auto / none; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * clamp(16px, 2vw, 32px)) / 4); margin-inline: calc(var(--sv-pad) * -1); padding-inline: var(--sv-pad); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--sv-pad); scrollbar-width: none; }
+.sv-weaves.is-moving::-webkit-scrollbar { display: none; }
+.is-moving .sv-weave-tile { scroll-snap-align: start; }
+.sv-row-controls { display: flex; justify-content: center; gap: 10px; margin-top: 24px; }
+.sv-row-controls button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #dfcfb6; border-radius: 50%; background: #fff; color: var(--indigo); cursor: pointer; }
+.sv-row-controls button:hover { background: var(--indigo); color: #fff; }
+.sv-row-controls svg { width: 20px; }
 .sv-weave { display: block; width: 100%; height: 100%; }
 .sv-weave-photo { display: block; aspect-ratio: 1 / 1.04; overflow: hidden; margin-bottom: 14px; border-radius: var(--curve); background: #efe3d0; }
 .sv-weave-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -373,10 +381,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-banner p { margin: 10px 0 18px; font-size: 17px; }
   .sv-product, .sv-cart, .sv-shop, .sv-dash { grid-template-columns: minmax(0, 1fr); }
   .sv-weaves, .sv-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }
-  /* Home page: two rows that swipe sideways. The next cards peek in at the edge. */
-  .sv-weaver .sv-weaves { grid-template: auto auto / none; grid-auto-flow: column; grid-auto-columns: clamp(140px, 41vw, 260px); gap: 22px 14px; margin-inline: calc(var(--sv-pad) * -1); padding-inline: var(--sv-pad); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--sv-pad); scrollbar-width: none; }
-  .sv-weaver .sv-weaves::-webkit-scrollbar { display: none; }
-  .sv-weaver .sv-weave-tile { scroll-snap-align: start; }
+  .sv-weaves.is-moving { grid-template-columns: none; grid-auto-columns: clamp(140px, 41vw, 260px); gap: 22px 14px; }
   .sv-product { padding-top: 0; }
   .sv-gallery-main { border-radius: 0; }
   .sv-gallery { margin-inline: calc(var(--sv-pad) * -1); }
@@ -449,7 +454,8 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 /* Instagram videos */
 .sv-reels { padding: clamp(44px, 5.5vw, 80px) var(--sv-pad); background: var(--mist); }
 .sv-reel-slider { position: relative; max-width: 1080px; margin: 34px auto 0; padding-inline: 72px; text-align: left; }
-.sv-reel-slider article { display: grid; grid-template-columns: 390px minmax(0, 1fr); align-items: center; gap: clamp(32px, 5vw, 72px); animation: sv-slide-in .4s ease; }
+.sv-reel-slider article { display: grid; grid-template-columns: 390px minmax(0, 1fr); align-items: start; gap: clamp(32px, 5vw, 72px); animation: sv-slide-in .4s ease; }
+.sv-reel-slider article > div { padding-top: 44px; }
 @keyframes sv-slide-in { from { opacity: 0; transform: translateX(28px); } }
 .sv-reel-arrow { position: absolute; top: 340px; display: grid; place-items: center; width: 50px; height: 50px; padding: 0; border: 1px solid #dfcfb6; border-radius: 50%; background: #fff; color: var(--indigo); transform: translateY(-50%); cursor: pointer; }
 .sv-reel-arrow:hover { background: var(--indigo); color: #fff; }
@@ -473,6 +479,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-reel-cover, .sv-reel-frame { height: 630px; max-width: 400px; margin-inline: auto; }
   .sv-reel-slider { padding-inline: 0; }
   .sv-reel-slider article { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .sv-reel-slider article > div { padding-top: 0; }
   .sv-reel-arrow { top: 315px; width: 44px; height: 44px; z-index: 1; }
   .sv-reel-arrow.is-prev { left: -8px; }
   .sv-reel-arrow.is-next { right: -8px; }
