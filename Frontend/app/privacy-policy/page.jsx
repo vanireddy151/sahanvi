@@ -8,31 +8,61 @@ export default function PrivacyPage() {
       <main className="policy-page">
         <article className="policy-panel">
           <h1>Privacy Policy</h1>
-          <p>At Sahanvi Handloom Sarees, we are committed to safeguarding your privacy and protecting your personal information with care, security, and confidentiality.</p>
+          <p>This policy explains what Sahanvi Handloom Sarees collects, why, and who can see it. It covers both buyers and sellers.</p>
 
-          <h2>Information We Collect</h2>
+          <h2>If You Buy</h2>
+          <p>We collect:</p>
           <ul>
-            <li>Full name, phone number, and email address</li>
-            <li>Shipping and billing address</li>
-            <li>Payment and transaction details</li>
-            <li>Identification proof where required for verification</li>
-            <li>Messages or order details shared with our support team</li>
+            <li>Your name, email address, mobile number and password. We store the password only in a scrambled form that we cannot read.</li>
+            <li>Your delivery address and the sarees you order.</li>
+            <li>The payment reference from Razorpay. You enter your card, UPI or bank details with Razorpay, and we do not receive or store them.</li>
+            <li>Return requests, and messages you send us.</li>
           </ul>
+          <p>We use these to take payment, deliver your order, send you updates, handle returns and refunds, and answer your questions.</p>
 
-          <h2>How We Use Your Information</h2>
-          <p>We use your details to process orders, confirm payments, arrange delivery, respond to support requests, maintain internal records, and improve your shopping experience.</p>
+          <h2 id="sellers">If You Sell</h2>
+          <p>We also collect:</p>
+          <ul>
+            <li>Your shop name, business details, experience, pickup address and mobile number.</li>
+            <li>Your PAN number and a photo of the PAN card, and your GSTIN if you have one.</li>
+            <li>Your bank account details and a photo of a cancelled cheque or passbook.</li>
+            <li>Photos of your sarees, and your weaver card or Silk or Handloom Mark number if you give one.</li>
+          </ul>
+          <p>We use these to check who you are, approve your shop, pay you, and keep the records the law requires. We do not ask for your Aadhaar card. Please do not send it.</p>
+          <p>PAN and bank account numbers are stored encrypted. The photos of your PAN card and cheque or passbook are kept private, and only the Sahanvi team can open them. Buyers can see your shop name, craft, town and saree listings, but not your phone number, full address, PAN or bank details.</p>
 
-          <h2>Data Protection</h2>
-          <p>Your information will not be sold, rented, or traded. We may share only the details required for order fulfillment with trusted logistics, payment, or service partners.</p>
+          <h2>Who We Share Information With</h2>
+          <p>We do not sell or rent your information. We share only what is needed, with:</p>
+          <ul>
+            <li><b>The seller of your saree:</b> your name, mobile number and delivery address, so they can send your order. Our <a className="sv-link" href="/terms-conditions#sellers">seller rules</a> do not allow them to use these for anything else.</li>
+            <li><b>Couriers:</b> your name, mobile number and address, for delivery.</li>
+            <li><b>Razorpay:</b> buyers&apos; payment and contact details, and sellers&apos; details where needed to pay them.</li>
+            <li><b>Companies that run our website:</b> hosting, database, photo storage and email services that store or send information for us.</li>
+            <li><b>Government authorities:</b> where the law requires it, such as for tax.</li>
+          </ul>
+          <p>Some of these companies may store information outside India.</p>
 
-          <h2>Cookies & Website Tracking</h2>
-          <p>Our website may use cookies to understand browsing behaviour, improve website functionality, and remember shopping preferences. You may disable cookies in your browser settings.</p>
+          <h2>Photos of Customers</h2>
+          <p>Photos in Client Diaries are shown with the customer&apos;s permission. Write to us if you want yours removed.</p>
 
-          <h2>Third-Party Links</h2>
-          <p>External links may appear on our website. Sahanvi Handloom Sarees is not responsible for the privacy practices, content, or policies of third-party websites.</p>
+          <h2>Cookies and Your Browser</h2>
+          <p>Our website does not use advertising or tracking cookies. It saves your sign-in, cart and wishlist in your own browser so they are there when you return. Signing out removes the sign-in, and clearing your browser data removes the rest. Razorpay&apos;s payment window may use its own cookies.</p>
+
+          <h2>How Long We Keep Information</h2>
+          <p>We keep your account details while your account is open. We keep order, payment and tax records for as long as the law requires, even if you close your account.</p>
+
+          <h2>Your Choices</h2>
+          <p>You can ask us for a copy of your information, ask us to correct or delete it, or withdraw your permission. Write to orders@sahanvi.com from your registered email address. We may have to keep some records, such as tax and payment records, where the law requires it.</p>
+
+          <h2>Safety</h2>
+          <p>We limit who can see your information and protect it in storage, but no website can promise complete safety. If something goes wrong that affects your information, we will tell you and the authorities as the law requires.</p>
+
+          <h2>Other Websites</h2>
+          <p>Our website links to others, such as Instagram and Facebook. Their own privacy policies apply there.</p>
 
           <h2>Contact Us</h2>
-          <p>For privacy questions or data requests, please contact orders@sahanvi.com. Effective Date: 1 January 2022.</p>
+          <p>For privacy questions, requests or complaints, email orders@sahanvi.com or call +91 9704888933 / +91 9949779227.</p>
+          <p>Last updated: 1 January 2027.</p>
         </article>
       </main>
       <Footer />

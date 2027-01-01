@@ -51,6 +51,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-iconbtn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--sv-ink); cursor: pointer; }
 .sv-iconbtn:hover { color: var(--edge); }
 
+.policy-page h3 { margin: 24px 0 8px; font-size: 20px; font-weight: 700; color: var(--sv-ink); }
+.policy-page h2[id] { scroll-margin-top: 130px; }
+
 /* Header */
 .sv-header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 3px solid var(--edge); font-size: 16px; }
 .sv-topline { display: flex; justify-content: space-between; gap: 16px; padding: 5px var(--sv-pad); background: var(--indigo); color: #fff; font-size: 14.5px; }

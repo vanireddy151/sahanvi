@@ -106,7 +106,7 @@ export default function ApplicationForm({ value = {}, onSubmit }) {
 
       <fieldset>
         <legend>3. Identity</legend>
-        <p>Only the Sahanvi team can see these. Please do not send your Aadhaar card; we do not need it.</p>
+        <p>Only the Sahanvi team can see these. Please do not send your Aadhaar card; we do not need it. <a className="sv-link" href="/privacy-policy#sellers" target="_blank">How we protect your details</a></p>
         <div className="sv-form-pair">
           <label>PAN number<input name="pan" maxLength={10} pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]" title="10 characters, like ABCDE1234F" autoComplete="off" required /></label>
           <label>Name on the PAN card<input name="panName" defaultValue={old.panName} required /></label>
@@ -125,7 +125,7 @@ export default function ApplicationForm({ value = {}, onSubmit }) {
         <div className="sv-uploads">{photo("bankProof", "Cancelled cheque or passbook (required)", "document")}</div>
       </fieldset>
 
-      <div className="sv-checks"><label><input type="checkbox" name="agreed" required /><span>These details are correct, I will sell only genuine handloom or premium fancy sarees and say truthfully which each one is, and I accept the <a className="sv-link" href="/terms-conditions" target="_blank">terms</a>.</span></label></div>
+      <div className="sv-checks"><label><input type="checkbox" name="agreed" required /><span>These details are correct, I will sell only genuine handloom or premium fancy sarees and say truthfully which each one is, and I accept the <a className="sv-link" href="/terms-conditions#sellers" target="_blank">seller rules and terms</a>.</span></label></div>
       <div className="sv-row"><button className="sv-btn" type="submit" disabled={busy || uploading}>{uploading ? "Photos uploading…" : busy ? "Sending…" : "Send application"}</button></div>
       <p role="alert" className="sv-error">{status}</p>
     </form>
