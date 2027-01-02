@@ -1,0 +1,13 @@
+# Free servers sleep when nobody visits. This keeps scheduled posts on time.
+name: Keep the server awake
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: curl --silent --show-error --fail --max-time 120 --retry 2 --output /dev/null https://sahanvi-2.onrender.com/api/health
