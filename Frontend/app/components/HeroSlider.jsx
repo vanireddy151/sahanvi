@@ -58,6 +58,10 @@ export default function HeroSlider({ slides, title, text, href, action }) {
     element?.scrollTo({ left: element.clientWidth * (index % slides.length), behavior: calm ? "auto" : "smooth" });
   };
 
+  // A photo can bring its own words; the others share `title` and `text`.
+  const shown = slides.find((_, index) => (order ? order[index] : index) === active);
+  const words = shown?.title ? shown : { title, text };
+
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPlaying(false);
   }, []);
@@ -81,8 +85,8 @@ export default function HeroSlider({ slides, title, text, href, action }) {
       </div>
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyScript(slides.length) }} />
       <div className="sv-banner-copy">
-        <h1>{title}</h1>
-        <p>{text}</p>
+        <h1 key={words.title}>{words.title}</h1>
+        <p key={words.text}>{words.text}</p>
         <Link href={href}>{action}</Link>
       </div>
       {slides.length > 1 ? (
