@@ -284,3 +284,14 @@ test("disconnecting turns waiting posts into drafts", async () => {
   assert.equal((await SocialPost.findById(data._id)).state, "draft");
   assert.equal((await call("GET", "/account")).data.connected, false);
 });
+
+test("the admin sees which settings are missing, but never what they hold", async () => {
+  const before = { ...process.env };
+  process.env.META_APP_ID = "";
+  process.env.META_APP_SECRET = "not-a-secret";
+  const { data } = await call("GET", "/account");
+  Object.assign(process.env, before);
+  assert.equal(data.appReady, false);
+  assert.deepEqual(data.keys, { META_APP_ID: "missing", META_APP_SECRET: "wrong", BANK_DATA_KEY: "ok" });
+  assert.doesNotMatch(JSON.stringify(data), /not-a-secret|test-bank-key/);
+});

@@ -5,6 +5,20 @@ import { api } from "../../lib/session";
 import { day } from "../Dashboard";
 import { goConnect } from "./helpers";
 
+const keyHelp = {
+  META_APP_ID: "This should be only a long number.",
+  META_APP_SECRET: "This should be 32 letters and numbers. Press Show in Meta before you copy it.",
+  BANK_DATA_KEY: "This is too short."
+};
+
+function Keys({ keys }) {
+  return (
+    <ul className="sv-keys">
+      {Object.entries(keys).map(([name, state]) => <li key={name} className={state === "ok" ? "is-ok" : undefined}><b>{name}</b> {state === "ok" ? "Found" : state === "wrong" ? `Found, but it does not look right. ${keyHelp[name]}` : "Not found on the server"}</li>)}
+    </ul>
+  );
+}
+
 // What is connected, and how to connect it.
 export default function Accounts({ account, onChange, say }) {
   const [busy, setBusy] = useState(false);
@@ -40,6 +54,7 @@ export default function Accounts({ account, onChange, say }) {
           <li>In its Facebook Login settings, add this under &quot;Valid OAuth Redirect URIs&quot;:<br /><code>{account.returnUrl}</code></li>
           <li>On Render, add the app&apos;s ID and secret as <b>META_APP_ID</b> and <b>META_APP_SECRET</b>.</li>
         </ol>
+        {account.keys ? <><h3>What your server has now</h3><Keys keys={account.keys} /><p>After saving in Render, wait about 3 minutes and refresh this page.</p></> : null}
       </div>
     );
   }
@@ -48,6 +63,7 @@ export default function Accounts({ account, onChange, say }) {
       <div className="sv-connect">
         <h2>Connect Instagram and Facebook</h2>
         <p>You sign in on Facebook&apos;s own page. Sahanvi never sees your password.</p>
+        {account.keys && Object.values(account.keys).some((state) => state !== "ok") ? <Keys keys={account.keys} /> : null}
         <button type="button" className="sv-btn" disabled={busy} onClick={connect}>{busy ? "Opening Facebook…" : "Connect now"}</button>
       </div>
     );

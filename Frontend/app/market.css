@@ -880,3 +880,8 @@ html:has(.sv-picker[open]) { overflow: hidden; }
   .sv-plan-post { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; }
   .sv-plan-post > img { width: 76px; height: 92px; }
 }
+.sv-connect h3 { margin: 22px 0 8px; font-size: 19px; }
+.sv-connect .sv-keys { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+.sv-keys li { margin: 0; padding: 10px 14px; border-left: 5px solid #b3261e; background: #fff; }
+.sv-keys li b { margin-right: 8px; }
+.sv-keys li.is-ok { border-color: #2e7d4f; }

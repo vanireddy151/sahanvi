@@ -15,6 +15,12 @@ const clean = (value) => (value || "").replace(/["'\s]/g, "");
 const appId = () => clean(process.env.META_APP_ID);
 const appSecret = () => clean(process.env.META_APP_SECRET);
 const appReady = () => Boolean(appId() && appSecret());
+// Which settings the server can see. Only yes or no, never what they hold.
+const keysFound = () => ({
+  META_APP_ID: /^\d{8,20}$/.test(appId()) ? "ok" : appId() ? "wrong" : "missing",
+  META_APP_SECRET: /^[a-f0-9]{32}$/i.test(appSecret()) ? "ok" : appSecret() ? "wrong" : "missing",
+  BANK_DATA_KEY: (process.env.BANK_DATA_KEY || "").length >= 32 ? "ok" : process.env.BANK_DATA_KEY ? "wrong" : "missing"
+});
 const returnUrl = () => `${frontendUrl().replace(/\/$/, "")}/admin/connect`;
 
 // `unclear` means Meta may have done it anyway; `retry` means trying again can help.
@@ -141,7 +147,7 @@ async function disconnect() {
 async function status() {
   const account = await SocialAccount.findOne({ key: "main" }).select("+pageToken").lean();
   const on = Boolean(account?.pageToken) && appReady();
-  const base = { appReady: appReady(), returnUrl: returnUrl(), connected: on };
+  const base = { appReady: appReady(), keys: keysFound(), returnUrl: returnUrl(), connected: on };
   if (!on) return base;
   const { pages, pageId, pageName, instagramId, instagramName, adAccounts, adAccountId, userTokenUntil, problem, permissions } = account;
   return {
