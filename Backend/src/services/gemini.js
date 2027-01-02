@@ -60,4 +60,11 @@ async function makePicture(personPhoto, sareePhotos) {
   ]);
 }
 
-module.exports = { makePicture, isOurPhoto, geminiKey };
+// The same for a shop photo, with no customer in it.
+async function makeStyledPicture(prompt, sareePhotos) {
+  const [whole, ...closeUps] = sareePhotos;
+  const photos = await Promise.all([download(whole), ...closeUps.map((url) => download(url).catch(() => null))]);
+  return askGoogle([{ type: "text", text: prompt }, ...photos.filter(Boolean).map((photo) => imagePart(photo, "image/jpeg"))]);
+}
+
+module.exports = { makePicture, makeStyledPicture, isOurPhoto, geminiKey };

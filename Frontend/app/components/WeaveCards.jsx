@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { collectionPhotos } from "../data/collectionPhotos";
 import { api } from "../lib/session";
 import { imageSrc, typePath } from "../lib/shop";
 import AutoRow from "./AutoRow";
@@ -13,7 +14,7 @@ const smaller = (url) => imageSrc(url).replace("/image/upload/v", "/image/upload
 // Photos of the sarees of one type that are in stock now, newest first. They
 // change one after another; `delay` keeps the cards from changing together.
 function StockPhotos({ sarees, delay }) {
-  const wholes = sarees.map((saree) => saree.imageUrl);
+  const wholes = sarees.flatMap((saree) => [saree.imageUrl, saree.styledImages?.[0]]);
   const closeUps = sarees.flatMap((saree) => [saree.bodyImageUrl, saree.borderImageUrl, saree.palluImageUrl]);
   const photos = [...new Set([...wholes, ...closeUps].filter(Boolean))].slice(0, MOST_PHOTOS);
   const [shown, setShown] = useState(0);
@@ -37,8 +38,9 @@ function StockPhotos({ sarees, delay }) {
   return photos.map((photo, index) => (index <= loaded.current ? <img key={photo} className={index === shown % photos.length ? "is-shown" : ""} src={smaller(photo)} alt="" loading="lazy" /> : null));
 }
 
-// Collections with sarees in stock. A new saree appears here by itself as soon
-// as it goes live, and a collection leaves when its last saree is sold.
+// A card for every collection, the ones with sarees in stock first. Those show
+// the real photos of what is on sale, so a new saree appears by itself as soon
+// as it goes live; the others show a Sahanvi photo and say "Coming soon".
 export default function WeaveCards({ types, sarees: initial, moving = false }) {
   const [sarees, setSarees] = useState(initial);
   useEffect(() => {
@@ -47,14 +49,13 @@ export default function WeaveCards({ types, sarees: initial, moving = false }) {
   }, [initial]);
 
   if (!sarees) return <div className="sv-weaves" aria-busy="true"><div className="sv-skeleton" /><div className="sv-skeleton" /></div>;
-  const live = types.map((type) => [type, sarees.filter((saree) => saree.type === type)]).filter(([, own]) => own.length);
-  if (!live.length) return <p>New sarees are on their way from the loom.</p>;
+  const all = types.map((type) => [type, sarees.filter((saree) => saree.type === type)]).sort(([, a], [, b]) => Boolean(b.length) - Boolean(a.length));
 
-  const cards = live.map(([type, own], index) => (
+  const cards = all.map(([type, own], index) => (
     <Link key={type} href={typePath(type)} className="sv-weave-tile">
-      <span className="sv-weave-photo"><StockPhotos sarees={own} delay={(index % 4) * 700} /></span>
+      <span className="sv-weave-photo">{own.length ? <StockPhotos sarees={own} delay={(index % 4) * 700} /> : <img className="is-shown" src={collectionPhotos[type]} alt="" loading="lazy" />}</span>
       <b>{type}</b>
-      <small>{own.length} saree{own.length === 1 ? "" : "s"} in stock</small>
+      <small>{own.length ? `${own.length} saree${own.length === 1 ? "" : "s"} in stock` : "Coming soon"}</small>
     </Link>
   ));
   // Two moving rows need enough cards to be worth moving.

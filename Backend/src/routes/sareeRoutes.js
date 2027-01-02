@@ -5,6 +5,7 @@ const uploadMemory = require("../middleware/uploadMemory");
 const { publicFilter, expireHolds } = require("../services/orders");
 const { uploadImage, sareeFields, publicSaree, PUBLIC_VENDOR } = require("../services/sarees");
 const { handle, fail, text } = require("../utils/http");
+const { makeStyled } = require("../services/styled");
 
 const router = express.Router();
 
@@ -28,6 +29,10 @@ router.post("/upload-image", requireAdmin, uploadMemory.single("image"), handle(
   if (!req.file) fail(400, "An image file is required.");
   const result = await uploadImage(req.file.buffer, "sahanvi/sarees");
   res.status(201).json({ url: result.secure_url, publicId: result.public_id });
+}));
+
+router.post("/styled-photo", requireAdmin, handle(async (req, res) => {
+  res.status(201).json(await makeStyled(req.body, { isAdmin: true }));
 }));
 
 const adminExtras = (body) => ({

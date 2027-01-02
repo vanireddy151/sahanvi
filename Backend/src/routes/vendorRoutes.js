@@ -10,6 +10,7 @@ const uploadMemory = require("../middleware/uploadMemory");
 const orders = require("../services/orders");
 const { uploadImage, sareeFields, parseStock, parsePrice } = require("../services/sarees");
 const { withdraw } = require("../services/payouts");
+const { makeStyled } = require("../services/styled");
 const { bandsFor } = require("../services/commission");
 const { folderFor, readProfile, readBank, readApplication, checkGstMatchesPan } = require("../services/applications");
 const { open } = require("../utils/secretBox");
@@ -97,6 +98,10 @@ router.post("/me/withdraw", handle(async (req, res) => {
   const amount = await withdraw(req.vendor);
   if (!amount) fail(409, "There is nothing to withdraw yet.");
   res.json({ amount, message: `Withdrawal of ₹${amount.toLocaleString("en-IN")} requested. It will be paid to your account ending ${req.vendor.bank.last4}.` });
+}));
+
+router.post("/me/styled-photo", requireApprovedVendor, handle(async (req, res) => {
+  res.status(201).json(await makeStyled(req.body, { id: req.vendor._id }));
 }));
 
 const newCode = () => `SV${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}`.toUpperCase();

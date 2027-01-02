@@ -7,6 +7,7 @@ import { colours, occasions, stockDetailFields } from "../data/sareeOptions";
 import { compressImage } from "../lib/imageCompression";
 import { api } from "../lib/session";
 import { imageSrc } from "../lib/shop";
+import StyledPhotos from "./StyledPhotos";
 
 const categories = { ...menus, "Sahanvi Vintage": ["Sahanvi Vintage"] };
 const photos = [["imageUrl", "Full saree", "full"], ["palluImageUrl", "Pallu", "pallu"], ["borderImageUrl", "Border", "border"], ["bodyImageUrl", "Body", "body"]];
@@ -112,6 +113,8 @@ export default function SareeForm({ saree, isAdmin = false, uploadPath, onSave, 
           {isAdmin ? <label><input {...check("isNewArrival")} />Show in new arrivals</label> : null}
         </div>
       </fieldset>
+
+      <StyledPhotos form={form} path={uploadPath.replace("upload-image", "styled-photo")} onChange={(images) => set("styledImages", images)} />
 
       <div className="sv-row">
         <button className="sv-btn" type="submit" disabled={busy || saving}>{busy ? "Photos uploading…" : saving ? "Saving…" : isAdmin ? "Save saree" : "Send for review"}</button>

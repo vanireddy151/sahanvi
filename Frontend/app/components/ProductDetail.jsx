@@ -24,7 +24,7 @@ export default function ProductDetail({ code, initial }) {
   if (error) return <div className="sv-empty"><h1>This saree did not load</h1><p>{error}</p><a className="sv-btn" href="">Try again</a></div>;
   if (!saree) return <div className="sv-empty" aria-busy="true"><p>Loading saree…</p></div>;
 
-  const photos = [["Full saree", saree.imageUrl], ["Pallu", saree.palluImageUrl], ["Border", saree.borderImageUrl], ["Body", saree.bodyImageUrl]].filter(([, url]) => url);
+  const photos = [["Full saree", saree.imageUrl], ["Pallu", saree.palluImageUrl], ["Border", saree.borderImageUrl], ["Body", saree.bodyImageUrl], ...(saree.styledImages || []).map((url, index) => [`Styled by AI${index ? ` ${index + 1}` : ""}`, url])].filter(([, url]) => url);
   const details = [
     ["Kind", saree.kind],
     ["Fabric", saree.fabric],
@@ -50,6 +50,7 @@ export default function ProductDetail({ code, initial }) {
     <div className="sv-product">
       <div className="sv-gallery">
         <div className="sv-gallery-main"><img src={imageSrc(photos[active]?.[1])} alt={`${saree.name}, ${photos[active]?.[0].toLowerCase()}`} /></div>
+        {photos[active]?.[0].startsWith("Styled") ? <p className="sv-styled-note">This photo was made by AI from the saree&apos;s real photos. Please check the colour and border in the real photos.</p> : null}
         {photos.length > 1 ? (
           <div className="sv-thumbs">
             {photos.map(([label, url], index) => (

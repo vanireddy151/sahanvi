@@ -36,6 +36,11 @@ function parseImage(value) {
   return url;
 }
 
+// Only pictures our own styled-photo maker saved, so a real photo cannot be
+// passed off as one, or the other way round.
+const isStyled = (url) => /^https:\/\/res\.cloudinary\.com\/.+sahanvi\/styled\//.test(url);
+const parseStyled = (value) => [...new Set((Array.isArray(value) ? value : []).map((url) => text(url, 500)).filter(isStyled))].slice(0, 3);
+
 function parseStock(value) {
   const stock = Number(value === undefined || value === "" ? 1 : value);
   if (!Number.isInteger(stock) || stock < 0) fail(400, "Stock must be a whole number, 0 or more.");
@@ -70,7 +75,11 @@ function sareeFields(body) {
     fallPico: parseBoolean(body.fallPico),
     customBlouseStitching: parseBoolean(body.customBlouseStitching)
   };
-  for (const key of IMAGES) fields[key] = parseImage(body[key]);
+  for (const key of IMAGES) {
+    fields[key] = parseImage(body[key]);
+    if (isStyled(fields[key])) fail(400, "Please use a real photo of the saree here. Styled photos have their own place.");
+  }
+  fields.styledImages = parseStyled(body.styledImages);
   for (const key of LISTS) fields[key] = parseList(body[key]);
   if (!fields.name) fail(400, "Please enter the saree name.");
   if (!KINDS.includes(fields.kind)) fail(400, "Please choose handloom or premium fancy.");

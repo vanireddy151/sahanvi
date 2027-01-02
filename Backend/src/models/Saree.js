@@ -53,6 +53,11 @@ const sareeSchema = new mongoose.Schema(
       trim: true,
       default: ""
     },
+    // Made by AI from the photos above, and always shown to buyers as such.
+    styledImages: {
+      type: [String],
+      default: []
+    },
     description: {
       type: String,
       trim: true,

@@ -19,6 +19,8 @@ import { apiUrl } from "./lib/api";
 import { fetchSarees } from "./lib/shop";
 
 
+const featured = ["Kanjivaram Silks", "Pochampally", "Banaras Silks", "Gadwal Pattu", "Paithani Silk", "Ikkat", "Organza", "Uppada Silk", "Mysore Silk", "Patola Silk", "Chanderi Silk", "Tussar", "Kalamkari", "Jamdani Silk", "Linen Silk", "Kota Silk"];
+
 // `focus` keeps the face and saree in view when the photo is cropped.
 // The first two always open the banner, in this order; the rest are shuffled.
 // `title` and `text` give a photo its own words.
@@ -68,7 +70,7 @@ export default async function HomePage() {
 
         <section className="sv-section sv-weaver">
           <div className="sv-heading"><div><h2>Our Weaver Collections</h2><p className="sv-tagline">Welcome to the world of elegance and craftsmanship</p></div><Link className="sv-link" href="/collections">See all collections</Link></div>
-          <WeaveCards types={allMenuItems} sarees={sarees} moving />
+          <WeaveCards types={allMenuItems.filter((type) => featured.includes(type) || sarees?.some((saree) => saree.type === type))} sarees={sarees} moving />
         </section>
 
         <Fabrics />
