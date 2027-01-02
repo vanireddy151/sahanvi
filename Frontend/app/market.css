@@ -296,8 +296,6 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-checklist label { display: flex; align-items: flex-start; gap: 10px; }
 .sv-checklist input { flex: none; width: 18px; height: 18px; margin: 4px 0 0; accent-color: var(--edge); }
 .sv-form > .sv-checks { display: block; }
-.sv-sellrates { margin-top: 48px; }
-.sv-page .sv-sellrates h2 { margin-bottom: 10px; font-size: 25px; }
 .sv-dash .sv-checks label { display: flex; align-items: center; gap: 10px; }
 .sv-apply { background: var(--mist); scroll-margin-top: 120px; }
 .sv-apply h2 { margin-bottom: 18px; }

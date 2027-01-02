@@ -10,18 +10,13 @@ const uploadMemory = require("../middleware/uploadMemory");
 const orders = require("../services/orders");
 const { uploadImage, sareeFields, parseStock, parsePrice } = require("../services/sarees");
 const { withdraw } = require("../services/payouts");
-const { bandsFor, standardBands } = require("../services/commission");
+const { bandsFor } = require("../services/commission");
 const { folderFor, readProfile, readBank, readApplication, checkGstMatchesPan } = require("../services/applications");
 const { open } = require("../utils/secretBox");
 const { sendEmail, frontendUrl } = require("../utils/email");
 const { handle, fail, text } = require("../utils/http");
 
 const router = express.Router();
-
-// Shown on the public "Sell on Sahanvi" page.
-router.get("/terms", handle(async (req, res) => {
-  res.json({ commissionBands: await standardBands() });
-}));
 
 router.use(requireUser);
 

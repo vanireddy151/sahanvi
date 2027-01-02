@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 
@@ -65,7 +64,7 @@ export default function TermsPage() {
 
           <h3>Commission, GST and payment</h3>
           <ul>
-            <li>Sahanvi keeps a commission based on each saree&apos;s price before GST. The current rates are on the <Link className="sv-link" href="/sell">Sell on Sahanvi</Link> page, and yours are in your dashboard.</li>
+            <li>Sahanvi keeps a commission based on each saree&apos;s price before GST. Your rates are in your seller dashboard, under Payments, from the day you apply. Ask us if you want to know them before that.</li>
             <li>Sahanvi may change the rates. A change applies only to orders paid after it.</li>
             <li>The GST the customer pays is passed on to you. You are responsible for paying it to the government and filing your returns.</li>
             <li>You can withdraw your money after the saree is delivered and the customer&apos;s 24-hour return period has ended, if no return is open.</li>

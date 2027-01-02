@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import { BandList } from "../components/CommissionBands";
 import ApplicationForm from "../components/ApplicationForm";
 import { api, getSession, saveSession } from "../lib/session";
 
@@ -18,12 +17,10 @@ const steps = [
 export default function SellPage() {
   const [session, setSession] = useState(undefined);
   const [vendor, setVendor] = useState(null);
-  const [terms, setTerms] = useState(null);
   useEffect(() => {
     const current = getSession();
     setSession(current);
     if (current?.user.role === "vendor") api("/api/vendors/me").then(setVendor).catch(() => {});
-    api("/api/vendors/terms").then(setTerms).catch(() => {});
   }, []);
 
   async function apply(application) {
@@ -44,7 +41,6 @@ export default function SellPage() {
         </div>
         <section className="sv-section">
           <ol className="sv-steps">{steps.map(([title, text]) => <li key={title}><h2>{title}</h2><p>{text}</p></li>)}</ol>
-          {terms ? <div className="sv-sellrates"><h2>Our commission, by saree price</h2><BandList bands={terms.commissionBands} /></div> : null}
         </section>
         <section className="sv-section sv-apply" id="apply">
           <h2>Apply to sell</h2>
