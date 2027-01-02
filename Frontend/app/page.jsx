@@ -73,8 +73,6 @@ export default async function HomePage() {
           <WeaveCards types={allMenuItems.filter((type) => featured.includes(type) || sarees?.some((saree) => saree.type === type))} sarees={sarees} moving />
         </section>
 
-        <Fabrics />
-
         {arrivals.length ? (
           <section className="sv-section">
             <div className="sv-heading"><h2>New arrivals</h2><Link className="sv-link" href="/new-arrivals">See all</Link></div>
@@ -107,6 +105,8 @@ export default async function HomePage() {
             <Link className="sv-link" href="/about">About Sahanvi</Link>
           </div>
         </section>
+
+        <Fabrics />
 
         {testimonials.length ? (
           <section className="sv-section">

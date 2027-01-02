@@ -31,5 +31,12 @@ export const reels = [
     text: "Every fold tells a story of heritage, every colour radiates timeless grace. From rich silk weaves to vibrant floral motifs, discover our handcrafted collection, designed to make your special moments unforgettable.",
     code: "",
     ask: "Ask about these sarees"
+  },
+  {
+    id: "DdwNiLvpCz3",
+    poster: "/assets/reels/crimson-gold-birds.jpg",
+    title: "Golden Blooms on Vibrant Crimson",
+    text: "Watch the flow of this vibrant crimson drape, with gold floral embroidery that comes alive under the light. Made for the modern woman who loves tradition with a touch of contemporary luxury.",
+    code: ""
   }
 ];

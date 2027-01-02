@@ -471,7 +471,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 }
 .sv-reel-dots { display: flex; justify-content: center; margin-top: 20px; }
 .sv-reel-dots button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
-.sv-reel-dots button::before { content: ""; width: 11px; height: 11px; border: 1.5px solid var(--indigo); border-radius: 50%; }
+.sv-reel-pause { color: var(--indigo); }
+.sv-reel-pause svg { width: 19px; }
+.sv-reel-dots button:not(.sv-reel-pause)::before { content: ""; width: 11px; height: 11px; border: 1.5px solid var(--indigo); border-radius: 50%; }
 .sv-reel-dots [aria-current="true"]::before { background: var(--indigo); }
 .sv-reel-cover, .sv-reel-frame { display: block; width: 100%; height: 680px; border: 0; border-radius: var(--curve); overflow: hidden; background: #fff; }
 .sv-reel-cover { position: relative; padding: 0; background: var(--indigo-deep); cursor: pointer; }
