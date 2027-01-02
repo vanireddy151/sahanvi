@@ -27,5 +27,11 @@ export const diaries = [
       "“I absolutely loved wearing this saree! The beautiful design, elegant fabric, and perfect finish made me feel confident and graceful. I received so many compliments throughout the event. Thank you, Sahanvi by Swapnavani, for making my special day even more memorable.”",
       "— Happy Client"
     ]
+  },
+  {
+    _id: "green-checks-black-border",
+    imageUrl: "/assets/diaries/green-checks-black-border.jpg",
+    caption: "A Sahanvi client at home in a light green and cream checked saree with a black border",
+    words: ["“Absolutely loved the saree! The fabric, colour, and finish are beautiful.”", "— Happy Client"]
   }
 ];
