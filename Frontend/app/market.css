@@ -352,7 +352,7 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-dash .sv-toast.is-open { transform: translate(-50%, 0); visibility: visible; }
 
 /* Footer */
-.sv-footer { padding: 48px var(--sv-pad) 56px; background: var(--mist); border-top: 1px solid var(--sv-line); font-size: 16.5px; }
+.sv-footer { padding: 48px var(--sv-pad) 14px; background: var(--mist); border-top: 1px solid var(--sv-line); font-size: 16.5px; }
 .sv-footer-grid { display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); gap: 32px; }
 .sv-footer-logo { height: 84px; width: auto; margin-bottom: 12px; }
 .sv-footer h2, .sv-page .sv-footer h2 { margin: 0 0 8px; font-family: inherit; font-size: 17px; font-weight: 700; }
@@ -731,6 +731,7 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 .sv-page .sv-styled-note { margin: 10px 4px 0; color: var(--sv-soft); font-size: 15.5px; }
 @media (max-width: 860px) { .sv-styled-check { grid-template-columns: 1fr 1fr; } .sv-styled-check > div { grid-column: 1 / -1; } }
 
-.sv-footer .sv-footer-credit { margin: 36px 0 0; padding-top: 20px; border-top: 1px solid var(--sv-line); color: var(--sv-soft); font-size: 15px; text-align: center; }
+.sv-footer .sv-footer-credit { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 32px; margin: 24px 0 0; padding-top: 12px; border-top: 1px solid var(--sv-line); color: var(--sv-soft); font-size: 14.5px; }
 .sv-footer-credit b { color: var(--indigo); font-weight: 600; }
-.sv-footer .sv-footer-credit p { margin: 0 0 6px; }
+.sv-footer .sv-footer-credit p { margin: 0; }
+@media (max-width: 860px) { .sv-footer .sv-footer-credit { justify-content: center; font-size: 13px; text-align: center; } }
