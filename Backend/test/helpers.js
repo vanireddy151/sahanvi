@@ -11,7 +11,9 @@ Object.assign(process.env, {
   RAZORPAY_KEY_SECRET: "rzp-secret",
   RAZORPAY_WEBHOOK_SECRET: "hook-secret",
   RESEND_API_KEY: "",
-  RETURN_WINDOW_HOURS: "24"
+  RETURN_WINDOW_HOURS: "24",
+  META_APP_ID: "meta-app",
+  META_APP_SECRET: "meta-secret"
 });
 
 const { Writable } = require("stream");
@@ -28,7 +30,7 @@ cloudinary.uploader.upload_stream = (options, done) =>
     write: (chunk, encoding, next) => next(),
     final: (next) => {
       const id = `${options.folder}/file${(uploads.count += 1)}`;
-      done(null, { public_id: id, format: "jpg", secure_url: `${uploads.photo}?${id}` });
+      done(null, { public_id: id, format: "jpg", width: 1200, height: 1600, secure_url: `${uploads.photo}?${id}` });
       next();
     }
   });
@@ -58,7 +60,55 @@ function fakeGoogle(options) {
   return reply({ status: "completed", steps: [{ type: "thought" }, { type: "model_output", content: [{ type: "image", mime_type: "image/jpeg", data: body.input[1].data }] }] });
 }
 
+// Stand-in for Instagram and Facebook. `answer` lets a test reply to one call
+// itself: return a body, an Error to throw, or nothing for the normal reply.
+const meta = { calls: [], live: { instagram: [], facebook: [] }, comments: {}, leads: [], container: "FINISHED", answer: null, currency: "INR" };
+function fakeMeta(url, options = {}) {
+  const { pathname, searchParams } = new URL(url);
+  const path = pathname.replace(/^\/v[\d.]+\//, "");
+  const method = options.method || "GET";
+  const params = Object.fromEntries(method === "GET" ? searchParams : options.body);
+  const call = { method, path, params };
+  meta.calls.push(call);
+  const reply = (body, status = 200) => new Response(JSON.stringify(body), { status });
+  const make = (kind) => reply({ id: `${kind}_${meta.calls.length}` });
+  const own = meta.answer?.(call);
+  if (own instanceof Error) throw own;
+  if (own) return reply(own, own.error ? 400 : 200);
+  const last = path.split("/").at(-1);
+  if (path === "oauth/access_token") return reply({ access_token: params.grant_type ? "long-user" : "short-user", expires_in: 5183944 });
+  if (path === "me/permissions") return reply({ data: ["pages_show_list", "pages_read_engagement", "pages_manage_posts", "pages_manage_engagement", "pages_read_user_content", "instagram_basic", "instagram_content_publish", "instagram_manage_comments", "ads_management", "ads_read", "leads_retrieval", "pages_manage_ads"].map((permission) => ({ permission, status: "granted" })) });
+  if (path === "me/accounts") return reply({ data: [{ id: "900", name: "Other Page", access_token: "page-900" }, { id: "901", name: "Sahanvi by Swapnavani", access_token: "page-901", instagram_business_account: { id: "801", username: "sahanvibyswapnavani" } }] });
+  if (path === "me/adaccounts") return reply({ data: [{ id: "act_7", name: "Sahanvi Ads", currency: meta.currency }] });
+  if (path === "search") return reply({ data: [{ key: "1018", type: "region", name: "Telangana" }, { key: "1030", type: "city", name: "Hyderabad", region: "Telangana" }] });
+  if (path === "801/media" && method === "POST") return make("box");
+  if (path.startsWith("box_")) return reply({ status_code: meta.container });
+  const publish = (place, item) => {
+    const id = `${place}_${meta.live[place].length + 1}`;
+    meta.live[place].push({ id, ...item, timestamp: new Date().toISOString(), created_time: new Date().toISOString() });
+    return reply({ id });
+  };
+  if (path === "801/media_publish") {
+    const made = meta.calls.find((item, index) => item.path === "801/media" && `box_${index + 1}` === params.creation_id);
+    return publish("instagram", { caption: made?.params.caption || "", made: made?.params });
+  }
+  if (path === "801/media") return reply({ data: meta.live.instagram });
+  if (path === "901/photos") return params.published === "false" ? make("pic") : publish("facebook", { message: params.caption });
+  if (path === "901/feed" && method === "POST") return publish("facebook", { message: params.message });
+  if (path === "901/videos" && method === "POST") return publish("facebook", { description: params.description });
+  if (path === "901/feed" || path === "901/videos") return reply({ data: meta.live.facebook });
+  if (last === "comments") return method === "POST" ? make("note") : reply({ data: meta.comments[path.split("/")[0]] || [] });
+  if (last === "adimages") return reply({ images: { bytes: { hash: "img-hash" } } });
+  if (last === "leads") return reply({ data: meta.leads });
+  if (last === "insights") return reply({ data: [{ spend: "123.45", reach: "900", clicks: "30" }] });
+  if (method === "POST" && ["campaigns", "adsets", "adcreatives", "ads", "leadgen_forms"].includes(last)) return make(last);
+  if (method === "GET" && path.startsWith("ads_")) return reply({ effective_status: "PENDING_REVIEW" });
+  if (method === "GET") return reply({ permalink: `https://www.instagram.com/p/${path}/`, permalink_url: `/901/posts/${path}`, like_count: 12, comments_count: 3, likes: { summary: { total_count: 5 } }, comments: { summary: { total_count: 2 } }, access_token: `page-${path}` });
+  return reply({ success: true });
+}
+
 globalThis.fetch = async (url, options) => {
+  if (String(url).startsWith("https://graph.facebook.com/")) return fakeMeta(String(url), options);
   if (String(url).startsWith("https://generativelanguage.googleapis.com/")) return fakeGoogle(options);
   if (String(url).startsWith("https://res.cloudinary.com/")) return new Response(`photo ${url}`, { status: google.down ? 500 : 200 });
   if (!String(url).startsWith("https://api.razorpay.com/")) return realFetch(url, options);
@@ -190,4 +240,4 @@ async function buy(call, customer, codes) {
   return { checkout: checkout.data, paid };
 }
 
-module.exports = { start, uploads, applicationFor, verifyBank, makeUser, makeVendor, makeLiveSaree, makeOwnSaree, signedPayment, buy, shop, delivery, listing, razorpayOrders, route, google };
+module.exports = { start, uploads, applicationFor, verifyBank, makeUser, makeVendor, makeLiveSaree, makeOwnSaree, signedPayment, buy, shop, delivery, listing, razorpayOrders, route, google, meta };

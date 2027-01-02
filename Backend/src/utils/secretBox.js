@@ -1,11 +1,11 @@
 const crypto = require("crypto");
 
-// AES-256-GCM for vendor bank account numbers. There is deliberately no
+// AES-256-GCM for bank account numbers and social media access keys. There is deliberately no
 // fallback key: without BANK_DATA_KEY the server refuses to store them.
 function key() {
   const secret = process.env.BANK_DATA_KEY || "";
   if (secret.length < 32) {
-    throw Object.assign(new Error("Bank details cannot be saved yet: BANK_DATA_KEY is not set on the server."), { status: 503 });
+    throw Object.assign(new Error("These details cannot be saved safely yet: BANK_DATA_KEY is not set on the server."), { status: 503 });
   }
   return crypto.createHash("sha256").update(secret).digest();
 }

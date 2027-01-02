@@ -71,7 +71,20 @@ For sellers without an account ID, a withdrawal is a request: the admin pays by 
 | `GEMINI_API_KEY` | no | From Google AI Studio, on a project with billing on, for the "See it on you" try-on. It stays hidden until this and the price are set. |
 | `TRYON_PRICE` | no | What a customer pays for a pack of try-on pictures, in whole rupees. |
 | `TRYON_PICTURES` | no | Pictures in a pack. Default 5. Each costs about $0.034 at Google. |
+| `META_APP_ID`, `META_APP_SECRET` | no | From your app at developers.facebook.com, for the Post planner, Ads and comments. Nothing is posted until both are set and an admin presses Connect. Needs `BANK_DATA_KEY`. |
+| `META_LOGIN_CONFIG_ID` | no | Only if the Meta app uses "Facebook Login for Business": the ID of its login configuration. |
+| `ADS_MAX_TOTAL` | no | The most one ad may cost, in whole rupees. Default 25000. |
 | `RETURN_WINDOW_HOURS` | no | Default 24, matching the return policy page. |
+
+### Posting and ads
+
+Instagram has no scheduling of its own, so this server posts when the time comes, checking every minute. If it was off, the post goes out when it wakes, up to 12 hours late; after that the admin is asked first. `.github/workflows/keep-awake.yml` calls the server every 10 minutes, because free Render servers sleep. GitHub runs it a little late at times, and stops it after 60 days without a commit, so an always-on server is safer.
+
+Before the last step of each post the server saves that it is about to post. If no answer comes back, it looks on Instagram or Facebook before trying again, so nothing is posted twice.
+
+Ads are made switched off, with a fixed total budget and end date, and switched on only once complete. If a step fails, the unfinished ad is deleted.
+
+Sales leads come from messages, unfinished payments, the Trial Room, comments that ask about buying, and ad forms.
 
 ### Try it locally
 

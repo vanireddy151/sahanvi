@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import { getCameFrom } from "../lib/cameFrom";
 import { api, getCart, getSession, saveCart, saveSession } from "../lib/session";
 import { loadRazorpay } from "../lib/razorpay";
 import { gstFor, imageSrc, money } from "../lib/shop";
@@ -55,7 +56,7 @@ export default function CartPage() {
       await loadRazorpay();
       const checkout = await api("/api/payments/checkout", {
         method: "POST",
-        body: { delivery, items: cart.map(({ code, quantity }) => ({ code, quantity })), retryOf: sessionStorage.getItem("sahanvi-last-try") || "" }
+        body: { delivery, items: cart.map(({ code, quantity }) => ({ code, quantity })), cameFrom: getCameFrom(), retryOf: sessionStorage.getItem("sahanvi-last-try") || "" }
       });
       sessionStorage.setItem("sahanvi-last-try", checkout.order.id);
       if (checkout.total !== subtotal + gst && !window.confirm(`The total is now ${money(checkout.total)}. Continue?`)) {

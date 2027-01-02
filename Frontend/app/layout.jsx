@@ -1,4 +1,5 @@
 import { Italiana, Mukta, Rozha_One } from "next/font/google";
+import CameFrom from "./components/CameFrom";
 import TrialTray from "./components/TrialTray";
 import { recoverScript } from "./lib/recover";
 import "../styles.css";
@@ -23,7 +24,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${body.variable} ${display.variable} ${elegant.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: recoverScript }} /></head>
-      <body>{children}<TrialTray /></body>
+      <body>{children}<TrialTray /><CameFrom /></body>
     </html>
   );
 }

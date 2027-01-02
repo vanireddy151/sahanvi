@@ -20,6 +20,10 @@ export default function PrivacyPage() {
           </ul>
           <p>If you buy without signing in, we create an account with your email and mobile number when you pay, so you can follow your order.</p>
           <p>We use these to take payment, deliver your order, send you updates, handle returns and refunds, and answer your questions.</p>
+          <p>If you ask about a saree, start to pay but do not finish, or try sarees in the Digital Trial Room, our team may call, message or email you once or twice to offer help with buying. They see your name, contact details and the sarees, never your Trial Room photo or pictures. Tell us if you do not want this, and we will stop.</p>
+
+          <h2 id="social">If You Meet Us on Instagram or Facebook</h2>
+          <p>If you comment on our posts to ask about buying, our team sees your profile name and comment in our own system so that they can reply. If you fill in a form on one of our ads, Meta gives us the name, phone number and answer you entered, and we use them only to contact you about sarees.</p>
 
           <h2 id="sellers">If You Sell</h2>
           <p>We also collect:</p>
@@ -53,7 +57,7 @@ export default function PrivacyPage() {
           <p>Photos in Client Diaries are shown with the customer&apos;s permission. Write to us if you want yours removed.</p>
 
           <h2>Cookies and Your Browser</h2>
-          <p>Our website does not use advertising or tracking cookies. It saves your sign-in, cart and wishlist in your own browser so they are there when you return. Signing out removes the sign-in, and clearing your browser data removes the rest. Razorpay&apos;s payment window may use its own cookies, and so may Instagram if you play one of its videos on our site.</p>
+          <p>Our website does not use advertising or tracking cookies. It saves your sign-in, cart, wishlist and chosen Trial Room sarees in your own browser so they are there when you return. If you come from one of our posts or ads, it remembers which one until you close the page, and adds that to your message or order. Signing out removes the sign-in, and clearing your browser data removes the rest. Razorpay&apos;s payment window may use its own cookies, and so may Instagram if you play one of its videos on our site.</p>
 
           <h2>How Long We Keep Information</h2>
           <p>We keep your account details while your account is open. We keep order, payment and tax records for as long as the law requires, even if you close your account.</p>
@@ -69,7 +73,7 @@ export default function PrivacyPage() {
 
           <h2>Contact Us</h2>
           <p>For privacy questions, requests or complaints, email orders@sahanvi.com or call +91 91605 59999.</p>
-          <p>Last updated: 1 January 2027.</p>
+          <p>Last updated: 2 January 2027.</p>
         </article>
       </main>
       <Footer />

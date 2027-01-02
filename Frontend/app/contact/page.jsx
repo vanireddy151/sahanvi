@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import OrbitCard from "../components/OrbitCard";
+import { getCameFrom } from "../lib/cameFrom";
 import { api } from "../lib/session";
 
 export default function ContactPage() {
@@ -23,7 +24,7 @@ export default function ContactPage() {
     setBusy(true);
     setStatus("");
     try {
-      await api("/api/inquiries", { method: "POST", body: Object.fromEntries(new FormData(form)) });
+      await api("/api/inquiries", { method: "POST", body: { ...Object.fromEntries(new FormData(form)), cameFrom: getCameFrom() } });
       form.reset();
       setSubject("");
       setStatus("Thank you. Your message has reached us and we will reply soon.");

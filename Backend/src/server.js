@@ -6,8 +6,12 @@ const { checkPayouts } = require("./services/payouts");
 const { checkRefunds } = require("./services/refunds");
 const { giveLabels } = require("./services/labels");
 const { failStuckLooks } = require("./services/tryon");
+const { publishDue } = require("./services/socialPosts");
+const { refresh } = require("./routes/marketingRoutes");
 
 const MONEY_CHECK_MINUTES = 5;
+const POST_CHECK_MINUTES = 1;
+const MARKETING_REFRESH_MINUTES = 20;
 
 const port = process.env.PORT || 5000;
 
@@ -32,6 +36,12 @@ const startServer = async () => {
         console.error("Money check failed:", error.message);
       }
     }, MONEY_CHECK_MINUTES * 60 * 1000);
+
+    // Posts that came due while the server was asleep go out straight away.
+    const post = () => publishDue().catch((error) => console.error("Posting failed:", error.message));
+    post();
+    setInterval(post, POST_CHECK_MINUTES * 60 * 1000);
+    setInterval(() => refresh().catch((error) => console.error("Marketing:", error.message)), MARKETING_REFRESH_MINUTES * 60 * 1000);
 
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);

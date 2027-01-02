@@ -7,7 +7,10 @@ function fail(status, message) {
 
 const text = (value, max = 500) => String(value ?? "").trim().slice(0, max);
 
+// Which post or ad brought a visitor; anything else is ignored.
+const readSource = (value) => (/^(facebook|ad)-[a-f0-9]{24}$/.test(value || "") ? value : "");
+
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 
-module.exports = { handle, fail, text, escapeHtml };
+module.exports = { handle, fail, text, readSource, escapeHtml };

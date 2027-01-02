@@ -32,7 +32,9 @@ const inquirySchema = new mongoose.Schema(
       required: true,
       trim: true,
       maxlength: 3000
-    }
+    },
+    // The post or ad that brought them, such as "facebook-<id>".
+    cameFrom: { type: String, default: "" }
   },
   { timestamps: true }
 );

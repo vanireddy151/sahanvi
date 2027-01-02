@@ -6,11 +6,14 @@ import { BandEditor, BandList } from "../components/CommissionBands";
 import { checks } from "../data/application";
 import OrderLabel, { OrderSearch, orderMatches } from "../components/OrderLabel";
 import SareeForm from "../components/SareeForm";
+import Ads from "../components/marketing/Ads";
+import Leads, { isDue } from "../components/marketing/Leads";
+import Planner from "../components/marketing/Planner";
 import { compressImage } from "../lib/imageCompression";
 import { api, getSession, signOut } from "../lib/session";
 import { imageSrc, money } from "../lib/shop";
 
-const keys = ["orders", "payouts", "sarees", "sellers", "messages", "diaries"];
+const keys = ["orders", "leads", "planner", "ads", "payouts", "sarees", "sellers", "messages", "diaries"];
 
 export default function AdminPage() {
   const [data, setData] = useState(null);
@@ -21,12 +24,13 @@ export default function AdminPage() {
   const [bandsFor, setBandsFor] = useState("");
   const [query, setQuery] = useState("");
   const [find, setFind] = useState("");
+  const [adStart, setAdStart] = useState(null);
   const section = useSection(keys);
 
   async function load() {
     try {
-      const [orders, sarees, sellers, messages, diaries, commission] = await Promise.all([api("/api/admin/orders"), api("/api/admin/sarees"), api("/api/admin/vendors"), api("/api/inquiries"), api("/api/testimonials"), api("/api/admin/commission")]);
-      setData({ orders, sarees, sellers, messages, diaries, commission });
+      const [orders, sarees, sellers, messages, diaries, commission, leads] = await Promise.all([api("/api/admin/orders"), api("/api/admin/sarees"), api("/api/admin/vendors"), api("/api/inquiries"), api("/api/testimonials"), api("/api/admin/commission"), api("/api/marketing/leads").catch((problem) => { if (problem.status === 404) return []; throw problem; })]);
+      setData({ orders, sarees, sellers, messages, diaries, commission, leads });
       setError("");
     } catch (problem) {
       if (problem.status === 401) signOut("/login?returnTo=/admin");
@@ -67,6 +71,7 @@ export default function AdminPage() {
   const payouts = parts.filter((part) => part.vendor);
   const ready = payouts.filter((part) => ["requested", "failed"].includes(part.payoutState));
   const needsAction = data.orders.filter((order) => order.paymentStatus !== "paid" || order.fulfilments.some((part) => (!part.vendor && part.status === "to_dispatch") || part.returnRequest?.status === "requested" || refundOpen(part)) || (!order.fulfilments.length && order.dispatchStatus !== "dispatched"));
+  const forSale = data.sarees.filter((saree) => saree.reviewStatus !== "pending" && saree.reviewStatus !== "rejected" && saree.stock > 0);
   const toReview = data.sarees.filter((saree) => saree.reviewStatus === "pending");
   const applied = data.sellers.filter((seller) => seller.status === "pending");
   const shown = data.sarees.filter((saree) => [saree.name, saree.code, saree.type, saree.vendor?.shopName].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a, b) => (b.reviewStatus === "pending") - (a.reviewStatus === "pending"));
@@ -118,7 +123,7 @@ export default function AdminPage() {
 
   return (
     <Dashboard name="Sahanvi" role="Admin" active={section} message={message}
-      sections={[["orders", "Orders", needsAction.length], ["payouts", "Seller payouts", ready.length], ["sarees", "Sarees", toReview.length], ["sellers", "Sellers", applied.length], ["messages", "Messages"], ["diaries", "Client diaries"]]}>
+      sections={[["orders", "Orders", needsAction.length], ["leads", "Sales leads", data.leads.filter((lead) => lead.status === "new" || isDue(lead)).length], ["planner", "Post planner"], ["ads", "Ads"], ["payouts", "Seller payouts", ready.length], ["sarees", "Sarees", toReview.length], ["sellers", "Sellers", applied.length], ["messages", "Messages"], ["diaries", "Client diaries"]]}>
 
       {section === "orders" ? (
         <>
@@ -294,6 +299,10 @@ export default function AdminPage() {
           ))}
         </>
       ) : null}
+
+      {section === "leads" ? <Leads leads={data.leads} sarees={data.sarees} say={setMessage} onReload={load} onChange={(lead) => setData((old) => ({ ...old, leads: old.leads.map((one) => (one._id === lead._id ? lead : one)) }))} /> : null}
+      {section === "planner" ? <Planner sarees={forSale} say={setMessage} onAdvertise={(post) => { setAdStart(post); window.location.hash = "ads"; }} /> : null}
+      {section === "ads" ? <Ads sarees={forSale} start={adStart} onStarted={() => setAdStart(null)} say={setMessage} /> : null}
 
       {section === "diaries" ? (
         <>

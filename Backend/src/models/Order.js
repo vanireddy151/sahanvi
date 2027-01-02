@@ -36,6 +36,8 @@ const orderSchema = new mongoose.Schema(
       index: true
     },
     holdExpiresAt: Date,
+    // The post or ad that brought the customer, such as "facebook-<id>".
+    cameFrom: { type: String, default: "", index: true },
     status: { type: String, default: "Order placed" },
     // Used only by orders placed before the marketplace; newer ones track
     // delivery on Fulfilment.

@@ -6,7 +6,7 @@ const Fulfilment = require("../models/Fulfilment");
 const { attachGuest } = require("./guests");
 const { giveLabels } = require("./labels");
 const { bandsFor, rateFor } = require("./commission");
-const { fail, text } = require("../utils/http");
+const { fail, text, readSource } = require("../utils/http");
 const { sendEmail, frontendUrl } = require("../utils/email");
 
 const GST_RATE = 0.05;
@@ -144,6 +144,7 @@ async function startCheckout(user, body) {
       total: subtotal + gst,
       razorpayOrderId: razorpayOrder.id,
       paymentStatus: "awaiting_payment",
+      cameFrom: readSource(body.cameFrom),
       holdExpiresAt: new Date(Date.now() + HOLD_MINUTES * 60 * 1000),
       status: "Awaiting payment"
     });
