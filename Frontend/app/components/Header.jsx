@@ -132,7 +132,6 @@ export default function Header() {
           {social.map(([name, href, drawing]) => <a key={name} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">{drawing}</svg></a>)}
         </div>
         <p>Pan-India shipping &middot; Custom blouse stitching &middot; 24-hour returns</p>
-        <Link href="/sell">Sell on Sahanvi</Link>
       </div>
 
       <div className="sv-bar">
