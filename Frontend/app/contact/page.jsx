@@ -56,7 +56,7 @@ export default function ContactPage() {
             <p>Flat-406 Vaishnovi TNR, Vasavi Colony, Saroor Nagar, Hyderabad, Telangana</p>
           </aside>
           <a className="sv-contact-card" href="https://www.instagram.com/sahanvibyswapnavani/" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/contact/sahanvi-card.jpg" width="1280" height="744" alt="Sahanvi by Swapnavani visiting card" />
+            <img src="/assets/contact/sahanvi-card-stand.jpg" width="1150" height="1400" alt="Sahanvi by Swapnavani visiting card on a stand" />
             <span>Follow us on Instagram <b>@sahanvibyswapnavani</b></span>
           </a>
           </div>
