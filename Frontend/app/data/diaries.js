@@ -33,5 +33,14 @@ export const diaries = [
     imageUrl: "/assets/diaries/green-checks-black-border.jpg",
     caption: "A Sahanvi client at home in a light green and cream checked saree with a black border",
     words: ["“Absolutely loved the saree! The fabric, colour, and finish are beautiful.”", "— Happy Client"]
+  },
+  {
+    _id: "red-pink-kanchi",
+    imageUrl: "/assets/diaries/red-pink-kanchi.jpg",
+    caption: "A Sahanvi client in a red Kanchi Pattu saree with a wide pink and gold border",
+    words: [
+      "“Saree chaala beautiful ga undi! Colour combination and zari work chaala baagunndhi. Saree vesukunnappudu chaala special ga anipinchindi. Thank you so much for this lovely Kanchi Pattu saree!”",
+      "— Our Happy Client"
+    ]
   }
 ];
