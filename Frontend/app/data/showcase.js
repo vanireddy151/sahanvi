@@ -3,6 +3,7 @@
 const photo = (name, alt) => ({ src: `/assets/showcase/${name}.jpg`, alt });
 
 export const showcase = [
+  photo("red-navy-gold", "Bright red saree with a wide navy border, woven pink bands and gold flowers, worn with a gold and pearl necklace"),
   photo("purple-gold-checks", "Purple saree with gold checks, a gold border and a pink edge, worn with traditional jewellery"),
   photo("orange-gold-drape", "Dark saree with a bright orange and gold pallu and temple jewellery"),
   photo("red-zari-stripes", "Red saree with fine gold stripes and a gold border, draped from a clay pot to show its orange and gold pallu"),
