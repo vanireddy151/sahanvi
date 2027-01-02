@@ -596,10 +596,8 @@ html:has(.sv-filter[open]) { overflow: hidden; }
 .sv-trial-band > * { position: relative; }
 /* "Experience", sewn in red thread and a little slanted */
 .sv-thread-word { position: relative; display: block; width: clamp(250px, 24vw, 370px); margin: 0 0 2px -6px; transform: rotate(-7deg); transform-origin: 0 100%; filter: drop-shadow(0 2px 1.5px rgb(74 20 10 / .38)); }
-.sv-thread-word .is-word { display: block; width: 100%; height: auto; clip-path: inset(-20% 100% -20% 0); }
-.sv-thread-word .is-needle { position: absolute; left: 92.7%; top: -4%; width: 15.5%; transform: translateX(-595%); }
-.sv-thread-word.is-sewing .is-word { clip-path: inset(-20% 0 -20% 0); transition: clip-path 3s cubic-bezier(.45, .1, .4, 1); }
-.sv-thread-word.is-sewing .is-needle { transform: none; transition: transform 3s cubic-bezier(.45, .1, .4, 1); }
+.sv-thread-word .is-word { display: block; width: 100%; height: auto; }
+.sv-thread-word .is-needle { position: absolute; left: 92.7%; top: -4%; width: 15.5%; }
 .sv-page .sv-trial-band h2 { font-size: clamp(32px, 3.6vw, 52px); }
 .sv-page .sv-trial-band p { margin: 8px 0 0; font-size: 20px; }
 .sv-trial-band ol { display: flex; justify-content: center; gap: clamp(12px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
@@ -741,7 +739,3 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 .sv-footer .sv-footer-credit p { margin: 0; }
 @media (max-width: 860px) { .sv-footer .sv-footer-credit { justify-content: center; font-size: 13px; text-align: center; } }
 @media (max-width: 1100px) { .sv-thread-word { margin-inline: auto; transform-origin: 50% 100%; } }
-@media (prefers-reduced-motion: reduce) {
-  .sv-thread-word .is-word { clip-path: none; }
-  .sv-thread-word .is-needle { transform: none; }
-}
