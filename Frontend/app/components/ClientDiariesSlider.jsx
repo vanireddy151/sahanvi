@@ -57,6 +57,7 @@ export default function ClientDiariesSlider({ testimonials }) {
           <div className={`happy-customer-card${item.words ? " has-words" : ""}`} key={item._id}>
             <img src={resolveImageUrl(item.imageUrl)} alt={item.caption || "A Sahanvi client"} />
             {item.words ? <div className="sv-diary-words">{item.words.map((line) => <p key={line}>{line}</p>)}</div> : null}
+            {item.short ? <p className="sv-diary-short">{item.short}</p> : null}
           </div>
         ))}
       </div>
