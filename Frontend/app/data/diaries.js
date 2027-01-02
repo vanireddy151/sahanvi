@@ -42,5 +42,14 @@ export const diaries = [
       "“Saree chaala beautiful ga undi! Colour combination and zari work chaala baagunndhi. Saree vesukunnappudu chaala special ga anipinchindi. Thank you so much for this lovely Kanchi Pattu saree!”",
       "— Our Happy Client"
     ]
+  },
+  {
+    _id: "pista-green-gold",
+    imageUrl: "/assets/diaries/pista-green-gold.jpg",
+    caption: "A Sahanvi client in a light green saree with a gold border and a green bead necklace",
+    words: [
+      "“Beautiful saree with an elegant colour and gorgeous detailing. The fabric, border and overall finish are amazing. Loved the traditional yet premium look. Completely satisfied!”",
+      "— Happy Client"
+    ]
   }
 ];
