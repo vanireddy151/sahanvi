@@ -422,8 +422,8 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-diary-words p { margin: 0; color: #3b2115; font: 400 17px/1.5 Georgia, "Times New Roman", serif; }
 .sv-diary-words p + p { padding-top: 14px; border-top: 1px solid var(--zari); font-size: 15.5px; color: #6b4a34; }
 @media (max-width: 960px) {
-  .happy-customer-card.has-words { flex-basis: 520px; }
-  .sv-diary-words { padding-top: 26px; padding-bottom: 12px; }
+  .happy-customer-card.has-words { flex-basis: 580px; }
+  .sv-diary-words { padding: 24px 22px 12px; }
   .sv-diary-words p { font-size: 15.5px; }
   .sv-diary-words p + p { font-size: 14.5px; }
 }
