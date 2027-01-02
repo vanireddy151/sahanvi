@@ -9,7 +9,7 @@ import { api } from "../lib/session";
 import { imageSrc } from "../lib/shop";
 
 const categories = { ...menus, "Sahanvi Vintage": ["Sahanvi Vintage"] };
-const photos = [["imageUrl", "Full saree"], ["palluImageUrl", "Pallu"], ["borderImageUrl", "Border"], ["bodyImageUrl", "Body"]];
+const photos = [["imageUrl", "Full saree", "full"], ["palluImageUrl", "Pallu", "pallu"], ["borderImageUrl", "Border", "border"], ["bodyImageUrl", "Body", "body"]];
 const withCurrent = (options, value) => (value && !options.includes(value) ? [value, ...options] : options);
 
 const blank = { category: "Heritage Sarees", type: menus["Heritage Sarees"][0], kind: "", name: "", code: "", price: "", stock: 1, colour: "", occasion: "", fabric: "", description: "", length: "6.3 meters with blouse", blouseStatus: "Unstitched", fallPico: false, customBlouseStitching: false, isNewArrival: true };
@@ -65,11 +65,12 @@ export default function SareeForm({ saree, isAdmin = false, uploadPath, onSave, 
     <form className="sv-form sv-sareeform" onSubmit={submit}>
       <fieldset>
         <legend>Photos</legend>
-        <p>Use daylight and a plain background. The full saree photo is required; close-ups help it sell.</p>
+        <p>Take real photos of the saree you are selling, like the examples. Fold it neatly with the border showing, on a plain background in daylight. You can place a few flowers or bangles beside it. Hold the phone upright and fill the picture with the saree.</p>
+        <p>Customers see these photos on the home page, in the collections and on the saree&apos;s own page.</p>
         <div className="sv-uploads">
-          {photos.map(([name, label]) => (
+          {photos.map(([name, label, example]) => (
             <label key={name} className="sv-upload">
-              <span className="sv-upload-box">{uploading[name] ? "Uploading…" : form[name] ? <img src={imageSrc(form[name])} alt={`${label} photo`} /> : "Add photo"}</span>
+              <span className="sv-upload-box">{uploading[name] ? "Uploading…" : form[name] ? <img src={imageSrc(form[name])} alt={`${label} photo`} /> : <><img className="is-example" src={`/assets/photo-guide/${example}.jpg`} alt="" /><em>Add photo</em></>}</span>
               {label}{name === "imageUrl" ? " (required)" : ""}
               <input type="file" accept="image/*" disabled={uploading[name]} onChange={(event) => upload(name, event.target.files?.[0])} />
               {errors[name] ? <span className="sv-error" role="alert">{errors[name]}</span> : null}
