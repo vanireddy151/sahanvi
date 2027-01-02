@@ -6,6 +6,7 @@ import { trialSteps } from "../data/trialSteps";
 import { money } from "../lib/shop";
 import { addChosen, useOffer } from "../lib/trialRoom";
 import { Icon } from "./Header";
+import ThreadWord from "./ThreadWord";
 
 // The button and the pictures link are hidden until the Trial Room is open.
 export function TryOnButton({ code }) {
@@ -24,7 +25,7 @@ export function TryOnBand() {
   return (
     <section className="sv-trial-band">
       <div className="sv-trial-pitch">
-        <span>New</span>
+        <ThreadWord />
         <h2>Digital Trial Room</h2>
         <p>{offer?.enabled ? `See yourself in any ${offer.pictures} sarees you like.` : "See yourself in our sarees. Opening soon."}</p>
       </div>
