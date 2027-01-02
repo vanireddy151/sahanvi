@@ -5,6 +5,8 @@ const fulfilmentSchema = new mongoose.Schema(
   {
     order: { type: mongoose.Schema.Types.ObjectId, ref: "Order", required: true, index: true },
     orderNumber: { type: String, required: true },
+    // Short number written on the parcel, such as SH10001. See services/labels.js.
+    labelNumber: { type: String },
     vendor: { type: mongoose.Schema.Types.ObjectId, ref: "Vendor", default: null, index: true },
     items: [
       {
@@ -65,5 +67,6 @@ const fulfilmentSchema = new mongoose.Schema(
 );
 
 fulfilmentSchema.index({ order: 1, vendor: 1 }, { unique: true });
+fulfilmentSchema.index({ labelNumber: 1 }, { unique: true, partialFilterExpression: { labelNumber: { $type: "string" } } });
 
 module.exports = mongoose.model("Fulfilment", fulfilmentSchema);

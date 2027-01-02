@@ -39,6 +39,7 @@ function Parcel({ part, onChange }) {
         </div>
       ))}
       <ol className="sv-track">{["Packing", "On its way", "Delivered"].map((label, index) => <li key={label} className={index <= reached ? "is-done" : ""} aria-current={index === reached ? "step" : undefined}>{label}</li>)}</ol>
+      {part.labelNumber ? <p>Label number <b>{part.labelNumber}</b></p> : null}
       {part.trackingNumber ? <p>{part.courierName}, tracking number <b>{part.trackingNumber}</b></p> : null}
       {["to_dispatch", "dispatched"].includes(part.status) ? <p className="sv-note"><b>Before you open the parcel:</b> record one video without cuts, from the sealed parcel until the saree is fully out. We can only accept a return with this video.</p> : null}
       {part.status === "dispatched" ? <button type="button" className="sv-btn" onClick={() => window.confirm("Confirm that this parcel has reached you?") && send("received")}>I have received this</button> : null}

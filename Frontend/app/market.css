@@ -690,3 +690,14 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 .sv-return input[type="file"] { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 2px dashed var(--zari); border-radius: 10px; background: var(--mist); }
 .sv-form .sv-tryon-agree { display: flex; font-weight: 400; }
 .sv-form .sv-tryon-agree input { width: 20px; }
+
+/* Parcel labels */
+.sv-label-row b { font-size: 21px; letter-spacing: 1px; }
+.sv-dash .sv-order-search { display: grid; gap: 6px; max-width: 520px; margin: 0 0 22px; font-weight: 500; }
+
+/* Contact page card */
+.sv-contact-side { display: grid; gap: 28px; }
+.sv-contact-card { display: block; text-align: center; }
+.sv-contact-card img { display: block; width: 100%; height: auto; margin-bottom: 14px; border-radius: 10px; box-shadow: 0 14px 34px rgb(53 23 12 / .3); transition: transform .3s ease; }
+.sv-contact-card:hover img { transform: translateY(-4px); }
+.sv-contact-card b { color: var(--edge); text-decoration: underline; text-underline-offset: 4px; }

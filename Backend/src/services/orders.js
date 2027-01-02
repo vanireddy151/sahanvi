@@ -4,6 +4,7 @@ const Saree = require("../models/Saree");
 const Vendor = require("../models/Vendor");
 const Fulfilment = require("../models/Fulfilment");
 const { attachGuest } = require("./guests");
+const { giveLabels } = require("./labels");
 const { bandsFor, rateFor } = require("./commission");
 const { fail, text } = require("../utils/http");
 const { sendEmail, frontendUrl } = require("../utils/email");
@@ -186,6 +187,8 @@ async function createFulfilments(order) {
       },
       { upsert: true }
     );
+    // A paid order must go through even if this fails; the server tries again later.
+    await giveLabels({ order: order._id }).catch((error) => console.error("Labels:", error.message));
 
     if (result.upsertedCount && vendor) {
       sendEmail({
@@ -268,6 +271,7 @@ async function dispatch(filter, body) {
     paragraphs: [
       `Hello ${order?.customerName}, your order is on its way with ${courierName}.`,
       `Tracking number: ${trackingNumber}`,
+      `Label number on your parcel: ${fulfilment.labelNumber || fulfilment.orderNumber}`,
       "IMPORTANT: when it arrives, record one video without cuts, from the sealed parcel until the saree is fully out of its packing. We can only accept a return with this video.",
       "If anything is wrong, do not drape or use the saree. Keep it in its Sahanvi packing and ask for a return from your orders page within 24 hours of delivery.",
       "Please also confirm delivery from your orders page."

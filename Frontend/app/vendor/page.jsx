@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Dashboard, DispatchForm, Pill, day, useSection } from "../components/Dashboard";
 import { BandList } from "../components/CommissionBands";
+import OrderLabel, { OrderSearch, orderMatches } from "../components/OrderLabel";
 import SareeForm from "../components/SareeForm";
 import SellerFields, { readSeller } from "../components/SellerFields";
 import { api, getSession, signOut } from "../lib/session";
@@ -18,6 +19,7 @@ export default function VendorPage() {
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState(null);
   const [withdrawing, setWithdrawing] = useState(false);
+  const [find, setFind] = useState("");
   const section = useSection(keys);
 
   async function load() {
@@ -62,6 +64,7 @@ export default function VendorPage() {
 
   const approved = vendor.status === "approved";
   const toSend = orders.filter((order) => order.status === "to_dispatch");
+  const foundOrders = orders.filter((order) => orderMatches(find, { ...order.order, orderNumber: order.orderNumber }, [order]));
   const owed = (...states) => orders.filter((order) => states.includes(order.payoutState)).reduce((sum, order) => sum + order.vendorAmount, 0);
 
   async function saveSaree(form) {
@@ -85,7 +88,7 @@ export default function VendorPage() {
       {section === "orders" ? (
         <>
           <h1>Orders</h1>
-          {!orders.length ? <div className="sv-empty"><h2>No orders yet</h2><p>When someone buys your saree, their address and a dispatch form appear here.</p></div> : orders.map((order) => (
+          {!orders.length ? <div className="sv-empty"><h2>No orders yet</h2><p>When someone buys your saree, their address and a dispatch form appear here.</p></div> : <><OrderSearch value={find} onChange={setFind} found={foundOrders.length} />{foundOrders.map((order) => (
             <article className="sv-job" key={order._id}>
               <header><h2>{order.orderNumber}</h2><span>{day(order.createdAt)}</span><Pill value={order.status} /></header>
               <div className="sv-job-body">
@@ -93,10 +96,11 @@ export default function VendorPage() {
                 <div><h3>Send to</h3><p>{order.order?.customerName}<br />{order.order?.address}<br /><a href={`tel:${order.order?.customerPhone}`}>{order.order?.customerPhone}</a></p></div>
                 <div><h3>We pay you</h3><p className="sv-amount">{money(order.vendorAmount)}</p><p>{money(order.subtotal)} less {money(order.commission)} service fee, plus {money(order.gst)} GST for you to pay</p></div>
               </div>
-              {order.status === "to_dispatch" ? <p>Pack it in Sahanvi&apos;s packing style and seal the parcel well. The customer records a video while opening it.</p> : null}
+              {order.status === "to_dispatch" ? <p>Pack it in Sahanvi&apos;s packing style and seal the parcel well. Print the label and stick it on the parcel, or write the label number on it. The customer records a video while opening it.</p> : null}
+              <OrderLabel part={order} seller={vendor} to={{ name: order.order?.customerName, address: order.order?.address, phone: order.order?.customerPhone }} />
               {order.status === "to_dispatch" ? <DispatchForm onSubmit={(body) => act(`/api/vendors/me/orders/${order._id}/dispatch`, { method: "POST", body })} /> : <p>{order.courierName}, tracking number <b>{order.trackingNumber}</b></p>}
             </article>
-          ))}
+          ))}</>}
         </>
       ) : null}
 

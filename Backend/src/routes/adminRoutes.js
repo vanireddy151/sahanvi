@@ -128,7 +128,7 @@ router.get("/orders", handle(async (req, res) => {
     .sort({ createdAt: -1 })
     .select("-razorpaySignature")
     .lean();
-  const fulfilments = await Fulfilment.find().populate("vendor", "shopName bank status routeAccountId").lean();
+  const fulfilments = await Fulfilment.find().populate("vendor", "shopName bank status routeAccountId pickupAddress phone").lean();
   res.json(
     paid.map((order) => ({
       ...order,

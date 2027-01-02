@@ -4,6 +4,7 @@ const app = require("./app");
 const connectDB = require("./config/db");
 const { checkPayouts } = require("./services/payouts");
 const { checkRefunds } = require("./services/refunds");
+const { giveLabels } = require("./services/labels");
 const { failStuckLooks } = require("./services/tryon");
 
 const MONEY_CHECK_MINUTES = 5;
@@ -18,12 +19,15 @@ const startServer = async () => {
     console.log("AUTH_SECRET configured:", Boolean(process.env.AUTH_SECRET));
 
     await connectDB();
+    // Orders from before labels existed.
+    await giveLabels().catch((error) => console.error("Labels:", error.message));
 
     setInterval(async () => {
       try {
         await checkPayouts();
         await checkRefunds();
         await failStuckLooks();
+        await giveLabels();
       } catch (error) {
         console.error("Money check failed:", error.message);
       }

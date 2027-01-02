@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Dashboard, DispatchForm, Pill, day, useSection } from "../components/Dashboard";
 import { BandEditor, BandList } from "../components/CommissionBands";
 import { checks } from "../data/application";
+import OrderLabel, { OrderSearch, orderMatches } from "../components/OrderLabel";
 import SareeForm from "../components/SareeForm";
 import { compressImage } from "../lib/imageCompression";
 import { api, getSession, signOut } from "../lib/session";
@@ -19,6 +20,7 @@ export default function AdminPage() {
   const [bank, setBank] = useState(null);
   const [bandsFor, setBandsFor] = useState("");
   const [query, setQuery] = useState("");
+  const [find, setFind] = useState("");
   const section = useSection(keys);
 
   async function load() {
@@ -68,6 +70,7 @@ export default function AdminPage() {
   const toReview = data.sarees.filter((saree) => saree.reviewStatus === "pending");
   const applied = data.sellers.filter((seller) => seller.status === "pending");
   const shown = data.sarees.filter((saree) => [saree.name, saree.code, saree.type, saree.vendor?.shopName].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a, b) => (b.reviewStatus === "pending") - (a.reviewStatus === "pending"));
+  const foundOrders = data.orders.filter((order) => orderMatches(find, order, order.fulfilments));
   const total = (list, value) => list.reduce((sum, item) => sum + value(item), 0);
 
   async function saveSaree(form) {
@@ -125,7 +128,7 @@ export default function AdminPage() {
             <div><dt>Collected from customers</dt><dd>{money(total(data.orders, (order) => order.total || order.subtotal))}</dd></div>
             <div><dt>Service fees earned</dt><dd>{money(total(payouts.filter((part) => part.payoutState !== "cancelled"), (part) => part.commission))}</dd></div>
           </dl>
-          {!data.orders.length ? <div className="sv-empty"><h2>No orders yet</h2></div> : data.orders.map((order) => (
+          {!data.orders.length ? <div className="sv-empty"><h2>No orders yet</h2></div> : <><OrderSearch value={find} onChange={setFind} found={foundOrders.length} />{foundOrders.map((order) => (
             <article className="sv-job" key={order._id}>
               <header><h2>{order.orderNumber || order.razorpayOrderId}</h2><span>{day(order.createdAt)}</span><b>{money(order.total || order.subtotal)}</b>{order.paymentStatus !== "paid" ? <Pill value={order.paymentStatus} /> : null}</header>
               <p>{order.customerName}, <a href={`tel:${order.customerPhone}`}>{order.customerPhone}</a>, {order.address}</p>
@@ -134,6 +137,7 @@ export default function AdminPage() {
                 <div className="sv-part" key={part._id}>
                   <div className="sv-row"><b>{part.vendor?.shopName || "Sahanvi stock"}</b><Pill value={part.status} /></div>
                   {part.items.map((item) => <div className="sv-mini" key={item.code}><img src={imageSrc(item.image)} alt="" /><div><b>{item.name}</b><span>{item.code}, quantity {item.quantity}</span></div><b>{money(item.unitPrice * item.quantity)}</b></div>)}
+                  <OrderLabel part={part} seller={part.vendor} to={{ name: order.customerName, address: order.address, phone: order.customerPhone }} />
                   {part.trackingNumber ? <p>{part.courierName}, tracking number <b>{part.trackingNumber}</b></p> : null}
                   {part.status === "to_dispatch" && !part.vendor ? <DispatchForm onSubmit={(body) => act(`/api/admin/fulfilments/${part._id}/dispatch`, body)} /> : null}
                   {part.status === "dispatched" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => window.confirm("Have you checked with the courier that this was delivered? This starts the seller's payout.") && act(`/api/admin/fulfilments/${part._id}/delivered`)}>Mark as delivered</button> : null}
@@ -155,7 +159,7 @@ export default function AdminPage() {
                   {order.dispatchStatus === "dispatched" ? <p>{order.courierName}, tracking number <b>{order.trackingNumber}</b></p> : <DispatchForm onSubmit={(body) => act(`/api/admin/orders/${order._id}/dispatch`, body)} />}</div>
               ) : null}
             </article>
-          ))}
+          ))}</>}
         </>
       ) : null}
 
