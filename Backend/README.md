@@ -78,7 +78,7 @@ For sellers without an account ID, a withdrawal is a request: the admin pays by 
 
 ### Posting and ads
 
-Instagram has no scheduling of its own, so this server posts when the time comes, checking every minute. If it was off, the post goes out when it wakes, up to 12 hours late; after that the admin is asked first. `.github/workflows/keep-awake.yml` calls the server every 10 minutes, because free Render servers sleep. GitHub runs it a little late at times, and stops it after 60 days without a commit, so an always-on server is safer.
+Instagram has no scheduling of its own, so this server posts when the time comes, checking every minute. If it was off, the post goes out when it wakes, up to 12 hours late; after that the admin is asked first. Free Render servers sleep when nobody visits, so the server visits its own public address every 10 minutes. `.github/workflows/keep-awake.yml` is only a spare to wake it if it does stop: GitHub often skips its runs for hours, and stops them after 60 days without a commit. An always-on server is safer than both.
 
 Before the last step of each post the server saves that it is about to post. If no answer comes back, it looks on Instagram or Facebook before trying again, so nothing is posted twice.
 

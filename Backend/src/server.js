@@ -12,6 +12,8 @@ const { refresh } = require("./routes/marketingRoutes");
 const MONEY_CHECK_MINUTES = 5;
 const POST_CHECK_MINUTES = 1;
 const MARKETING_REFRESH_MINUTES = 20;
+// Free Render servers sleep after 15 minutes without a visit.
+const STAY_AWAKE_MINUTES = 10;
 
 const port = process.env.PORT || 5000;
 
@@ -42,6 +44,14 @@ const startServer = async () => {
     post();
     setInterval(post, POST_CHECK_MINUTES * 60 * 1000);
     setInterval(() => refresh().catch((error) => console.error("Marketing:", error.message)), MARKETING_REFRESH_MINUTES * 60 * 1000);
+
+    // A visit to our own public address, which Render fills in by itself.
+    const publicUrl = process.env.RENDER_EXTERNAL_URL;
+    if (publicUrl) {
+      setInterval(() => {
+        fetch(`${publicUrl}/api/health`, { signal: AbortSignal.timeout(30000) }).catch((error) => console.error("Stay awake:", error.message));
+      }, STAY_AWAKE_MINUTES * 60 * 1000);
+    }
 
     app.listen(port, () => {
       console.log(`Server running on port ${port}`);
