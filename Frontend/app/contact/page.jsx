@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import OrbitCard from "../components/OrbitCard";
 import { api } from "../lib/session";
 
 export default function ContactPage() {
@@ -55,10 +56,11 @@ export default function ContactPage() {
             <p><a href="mailto:orders@sahanvi.com">orders@sahanvi.com</a></p>
             <p>Flat-406 Vaishnovi TNR, Vasavi Colony, Saroor Nagar, Hyderabad, Telangana</p>
           </aside>
-          <a className="sv-contact-card" href="https://www.instagram.com/sahanvibyswapnavani/" target="_blank" rel="noopener noreferrer">
-            <img src="/assets/contact/sahanvi-card-stand.jpg" width="1150" height="1400" alt="Sahanvi by Swapnavani visiting card on a stand" />
-            <span>Follow us on Instagram <b>@sahanvibyswapnavani</b></span>
-          </a>
+          <div className="sv-contact-card">
+            <OrbitCard />
+            <small>Drag the card to turn it</small>
+            <a href="https://www.instagram.com/sahanvibyswapnavani/" target="_blank" rel="noopener noreferrer">Follow us on Instagram <b>@sahanvibyswapnavani</b></a>
+          </div>
           </div>
         </div>
       </main>
