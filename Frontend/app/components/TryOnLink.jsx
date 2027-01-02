@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { trialSteps } from "../data/trialSteps";
 import { money } from "../lib/shop";
-import { addChosen, useOffer } from "../lib/trialRoom";
+import { addChosen, getChosen, saveChosen, useChosen, useOffer } from "../lib/trialRoom";
 import { Icon } from "./Header";
 import PickerPopup from "./PickerPopup";
 import ThreadWord from "./ThreadWord";
@@ -20,6 +20,21 @@ export function TryOnButton({ code }) {
       <Icon name="camera" /><span><b>See it on you</b>Take your photo: {offer.pictures} sarees for {money(offer.price)}</span>
     </button>
   );
+}
+
+// On a saree card: tap to put the saree in the Trial Room, tap again to take it out.
+export function TryOnCardButton({ saree }) {
+  const offer = useOffer();
+  const chosen = useChosen();
+  if (!offer?.enabled) return null;
+  const on = chosen.includes(saree.code);
+  function toggle() {
+    const codes = getChosen();
+    if (on) saveChosen(codes.filter((code) => code !== saree.code));
+    else if (codes.length < offer.pictures) saveChosen([...codes, saree.code]);
+    else window.dispatchEvent(new Event("sahanvi-trial-full"));
+  }
+  return <button type="button" className={`sv-save sv-card-try${on ? " is-in" : ""}`} aria-pressed={on} title={on ? "In your Trial Room" : "Try it on you"} aria-label={`${saree.name}: ${on ? "in your Trial Room" : "add to the Trial Room"}`} onClick={toggle}><Icon name="camera" /></button>;
 }
 
 export function TryOnBand() {

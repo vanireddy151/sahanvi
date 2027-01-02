@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { addToCart, getCart, getWishlist, toggleWishlist } from "../lib/session";
 import { imageSrc, money } from "../lib/shop";
 import { Icon } from "./Header";
+import { TryOnCardButton } from "./TryOnLink";
 
 export default function ProductCard({ saree }) {
   const [saved, setSaved] = useState(false);
@@ -29,6 +30,7 @@ export default function ProductCard({ saree }) {
       ) : (
         <button type="button" className="sv-save sv-card-bag" aria-label={`Add ${saree.name} to cart`} onClick={() => { addToCart(saree); setInCart(true); }}><Icon name="bag" /></button>
       )}
+      {saree.soldOut ? null : <TryOnCardButton saree={saree} />}
     </article>
   );
 }

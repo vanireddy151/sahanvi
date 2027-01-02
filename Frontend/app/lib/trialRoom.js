@@ -7,6 +7,7 @@ import { api } from "./session";
 // they are still there after signing in. The photo goes when the tab is closed.
 const CODES = "sahanvi-trial-sarees";
 const PHOTO = "sahanvi-trial-photo";
+const CHANGED = "sahanvi-trial-change";
 
 export function getChosen() {
   try {
@@ -16,7 +17,10 @@ export function getChosen() {
     return [];
   }
 }
-export const saveChosen = (codes) => localStorage.setItem(CODES, JSON.stringify(codes));
+export function saveChosen(codes) {
+  localStorage.setItem(CODES, JSON.stringify(codes));
+  window.dispatchEvent(new Event(CHANGED));
+}
 export const addChosen = (code) => saveChosen([code, ...getChosen().filter((other) => other !== code)]);
 
 export const getPhoto = () => sessionStorage.getItem(PHOTO) || "";
@@ -29,11 +33,39 @@ export function savePhoto(photo) {
   }
 }
 
+// The chosen saree codes, kept the same on every card, strip and tab.
+export function useChosen() {
+  const [codes, setCodes] = useState([]);
+  useEffect(() => {
+    const sync = () => setCodes(getChosen());
+    sync();
+    window.addEventListener(CHANGED, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHANGED, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+  return codes;
+}
+
+// Asked once for the whole page, however many saree cards need it.
+let asking = null;
+function askOffer() {
+  asking ??= api("/api/tryon/config").catch(() => {
+    asking = null;
+    return { enabled: false };
+  });
+  return asking;
+}
+
 // null while asking; { enabled: false } until the shop has opened the Trial Room.
 export function useOffer() {
   const [offer, setOffer] = useState(null);
   useEffect(() => {
-    api("/api/tryon/config").then(setOffer).catch(() => setOffer({ enabled: false }));
+    let open = true;
+    askOffer().then((answer) => open && setOffer(answer));
+    return () => { open = false; };
   }, []);
   return offer;
 }
