@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { trialSteps } from "../data/trialSteps";
 import { money } from "../lib/shop";
 import { addChosen, useOffer } from "../lib/trialRoom";
 import { Icon } from "./Header";
+import PickerPopup from "./PickerPopup";
 import ThreadWord from "./ThreadWord";
 
 // The button and the pictures link are hidden until the Trial Room is open.
@@ -22,6 +24,7 @@ export function TryOnButton({ code }) {
 
 export function TryOnBand() {
   const offer = useOffer();
+  const [choosing, setChoosing] = useState(false);
   return (
     <section className="sv-trial-band">
       <div className="sv-trial-pitch">
@@ -34,7 +37,8 @@ export function TryOnBand() {
         <li><span className="sv-step is-camera"><img src={trialSteps.photo} alt="A woman standing and facing the camera" /><i><Icon name="camera" /></i></span><b>Take your photo</b></li>
         <li><span className="sv-step">{trialSteps.result ? <img src={trialSteps.result} alt="The same woman, now wearing the midnight blue saree, in a picture made by AI" /> : <span><Icon name="user" />Your picture</span>}</span><b>See the result</b></li>
       </ol>
-      <Link className="sv-btn" href="/try-on">{offer?.enabled ? "Try it now" : "Visit the Trial Room"}</Link>
+      {offer?.enabled ? <button type="button" className="sv-btn" aria-haspopup="dialog" onClick={() => setChoosing(true)}>Try it now</button> : <Link className="sv-btn" href="/try-on">Visit the Trial Room</Link>}
+      {choosing ? <PickerPopup most={offer.pictures} onClose={() => setChoosing(false)} /> : null}
     </section>
   );
 }

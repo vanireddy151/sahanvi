@@ -5,10 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import { compressImage } from "../lib/imageCompression";
 import { loadRazorpay } from "../lib/razorpay";
 import { api, getSession, signOut } from "../lib/session";
-import { imageSrc, money } from "../lib/shop";
+import { money } from "../lib/shop";
 import { getChosen, getPhoto, saveChosen, savePhoto, useOffer } from "../lib/trialRoom";
 import Camera from "./Camera";
 import { Icon } from "./Header";
+import SareePicker from "./SareePicker";
 
 const CHECK_EVERY = 3000;
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -65,9 +66,9 @@ function LookCard({ look, onDelete }) {
 export default function TrialRoom({ sarees: initial }) {
   const offer = useOffer();
   const looksTitle = useRef(null);
+  const photoStep = useRef(null);
   const [session, setSession] = useState(null);
   const [sarees, setSarees] = useState(initial);
-  const [type, setType] = useState("");
   const [chosen, setChosen] = useState([]);
   const [photo, setPhoto] = useState("");
   const [camera, setCamera] = useState(false);
@@ -95,6 +96,11 @@ export default function TrialRoom({ sarees: initial }) {
     if (session && offer?.enabled) load().catch((error) => (error.status === 401 ? signOut("/login?returnTo=/try-on") : setStatus(error.message)));
   }, [session, offer]);
 
+  // Coming from the popup, where the sarees are already chosen.
+  useEffect(() => {
+    if (offer?.enabled && new URLSearchParams(window.location.search).get("step") === "photo") photoStep.current?.scrollIntoView({ block: "start" });
+  }, [offer]);
+
   useEffect(() => {
     if (!making) return undefined;
     const timer = setInterval(() => load().catch(() => {}), CHECK_EVERY);
@@ -106,7 +112,6 @@ export default function TrialRoom({ sarees: initial }) {
 
   // Only as many as can still be made, in case a pack has fewer left.
   const picked = chosen.slice(0, most);
-  const types = [...new Set((sarees || []).map((saree) => saree.type))].sort();
 
   function toggle(code) {
     const next = picked.includes(code) ? picked.filter((other) => other !== code) : [...picked, code];
@@ -182,26 +187,10 @@ export default function TrialRoom({ sarees: initial }) {
     <div className="sv-trial">
       <form onSubmit={make}>
         <section>
-          <div className="sv-heading">
-            <h2>1. Choose your sarees</h2>
-            <p role="status">{picked.length} of {most} chosen</p>
-            {types.length > 1 ? <label>Show <select value={type} onChange={(event) => setType(event.target.value)}><option value="">All sarees</option>{types.map((name) => <option key={name}>{name}</option>)}</select></label> : null}
-          </div>
-          <div className="sv-pick">
-            {(sarees || []).filter((saree) => !type || saree.type === type).map((saree) => {
-              const on = picked.includes(saree.code);
-              return (
-                <button type="button" key={saree.code} aria-pressed={on} disabled={!on && picked.length >= most} onClick={() => toggle(saree.code)}>
-                  <img src={imageSrc(saree.imageUrl)} alt="" loading="lazy" />
-                  {on ? <span><Icon name="check" /></span> : null}
-                  <b>{saree.name}</b>{money(saree.price)}
-                </button>
-              );
-            })}
-          </div>
+          <SareePicker sarees={sarees || []} picked={picked} most={most} onToggle={toggle}><h2>1. Choose your sarees</h2></SareePicker>
         </section>
 
-        <section className="sv-trial-photo">
+        <section className="sv-trial-photo" ref={photoStep}>
           <div>
             <h2>2. Take your photo</h2>
             <p>Stand facing the camera in good light, and see yourself beautifully draped in a Sahanvi saree.</p>

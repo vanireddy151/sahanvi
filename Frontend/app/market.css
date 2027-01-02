@@ -614,9 +614,9 @@ html:has(.sv-filter[open]) { overflow: hidden; }
 .sv-trial { padding: 8px var(--sv-pad) 72px; }
 .sv-trial section { padding: 26px 0 34px; border-top: 1px solid var(--sv-line); }
 .sv-trial section > h2, .sv-trial-photo h2 { margin-bottom: 14px; }
-.sv-trial .sv-heading { align-items: center; justify-content: flex-start; margin-bottom: 20px; }
-.sv-trial .sv-heading p { margin: 0 auto 0 0; color: var(--sv-soft); }
-.sv-trial select { min-height: 44px; }
+.sv-trial .sv-heading, .sv-picker .sv-heading { align-items: center; justify-content: flex-start; margin-bottom: 20px; }
+.sv-trial .sv-heading p, .sv-picker .sv-heading p { margin: 0 auto 0 0; color: var(--sv-soft); }
+.sv-trial select, .sv-picker select { min-height: 44px; }
 .sv-pick { display: grid; align-items: start; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; max-height: 620px; padding: 4px; overflow-y: auto; }
 .sv-pick button { position: relative; padding: 0 0 8px; border: 0; border-radius: 16px; background: none; color: inherit; font-size: 16px; text-align: left; cursor: pointer; }
 .sv-pick img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 16px; background: var(--mist); }
@@ -738,3 +738,19 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 .sv-footer .sv-footer-credit p { margin: 0; }
 @media (max-width: 860px) { .sv-footer .sv-footer-credit { justify-content: center; font-size: 13px; text-align: center; } }
 @media (max-width: 1100px) { .sv-thread-word { margin-inline: auto; transform-origin: 50% 100%; } }
+
+/* Popup to choose sarees before the Trial Room */
+.sv-trial-photo { scroll-margin-top: 130px; }
+html:has(.sv-picker[open]) { overflow: hidden; }
+.sv-page .sv-trial-band .sv-picker, .sv-picker { position: fixed; inset: 0; width: min(920px, calc(100vw - 24px)); height: fit-content; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; border-radius: var(--curve); background: #fff; color: var(--sv-ink); overflow: hidden; text-align: left; }
+.sv-picker[open] { display: flex; flex-direction: column; }
+.sv-picker::backdrop { background: rgb(53 23 12 / .62); }
+.sv-picker-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 22px 26px 16px; border-bottom: 2px solid var(--zari); background: var(--mist); }
+.sv-page .sv-trial-band .sv-picker h2 { font-size: clamp(24px, 2.6vw, 34px); }
+.sv-page .sv-trial-band .sv-picker p { margin: 6px 0 0; font-size: 17px; }
+.sv-picker-head button { display: grid; flex: none; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid #dfcfb6; border-radius: 10px; background: #fff; color: var(--sv-ink); cursor: pointer; }
+.sv-picker-body { flex: 1; min-height: 200px; padding: 16px 26px; overflow-y: auto; overscroll-behavior: contain; }
+.sv-picker .sv-pick { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); max-height: none; padding: 4px; overflow: visible; }
+.sv-picker-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 26px; border-top: 1px solid var(--sv-line); font-weight: 600; }
+.sv-page .sv-trial-band .sv-picker .sv-btn { min-height: 50px; padding: 8px 32px; font-size: 18px; box-shadow: none; }
+@media (max-width: 640px) { .sv-picker .sv-pick { grid-template-columns: 1fr 1fr; } .sv-picker-head, .sv-picker-body, .sv-picker-foot { padding-inline: 18px; } }
