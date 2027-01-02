@@ -115,8 +115,12 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-banner-back { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; object-fit: cover; filter: blur(4px) brightness(.5); transform: scale(8.8); transform-origin: 4% 4%; }
 .sv-banner-photo { position: absolute; inset: 0 auto 0 0; width: 42%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
 .sv-banner-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 12%, rgb(53 23 12 / .5) 44%, rgb(53 23 12 / .35)); }
-.sv-banner-copy { position: absolute; inset: 0 var(--sv-pad) 0 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
-.sv-page .sv-banner h1 { max-width: 19ch; font-size: clamp(34px, 4.1vw, 60px); }
+.sv-banner-copy { position: absolute; inset: 0 11% 0 36%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; }
+.sv-page .sv-banner h1 { max-width: 8.3em; font: 400 clamp(46px, 6vw, 92px)/1.04 var(--font-elegant), Georgia, serif; color: #f1e3cb; }
+.sv-banner-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; color: #e9c98d; font: 400 clamp(22px, 2vw, 31px)/1 var(--font-elegant), Georgia, serif; letter-spacing: 3px; }
+.sv-banner-brand svg { width: clamp(50px, 4.6vw, 72px); height: auto; }
+.sv-banner-vine { position: absolute; top: 0; right: 0; height: 100%; color: #e9d6b4; opacity: .34; pointer-events: none; }
+.sv-banner-vine .is-far { opacity: .45; }
 .sv-banner p { max-width: 48ch; margin: 18px 0 30px; font-size: 19px; }
 .sv-banner-copy h1, .sv-banner-copy p { animation: sv-words-in .6s ease; }
 @keyframes sv-words-in { from { opacity: 0; transform: translateY(12px); } }
@@ -378,9 +382,11 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
   .sv-banner { height: min(78vh, 640px); }
   .sv-banner-back { position: absolute; top: 0; left: 0; width: 12.5%; height: 12.5%; object-fit: cover; filter: blur(4px) brightness(.5); transform: scale(8.8); transform-origin: 4% 4%; }
   .sv-banner-photo { width: 100%; -webkit-mask-image: none; mask-image: none; }
-  .sv-banner-slide::after { background: linear-gradient(transparent 32%, rgb(53 23 12 / .88) 82%); }
+  .sv-banner-slide::after { background: linear-gradient(transparent 30%, rgb(53 23 12 / .74) 58%, rgb(53 23 12 / .94) 84%); }
   .sv-banner-copy { inset: auto 20px 52px; }
-  .sv-page .sv-banner h1 { font-size: clamp(28px, 7.6vw, 42px); }
+  .sv-page .sv-banner h1 { font-size: clamp(39px, 11.2vw, 60px); -webkit-text-stroke: .6px currentColor; text-shadow: 0 1px 14px rgb(35 14 6 / .8); }
+  .sv-banner p { text-shadow: 0 1px 10px rgb(35 14 6 / .8); text-wrap: balance; }
+  .sv-banner-brand, .sv-banner-vine { display: none; }
   .sv-banner p { margin: 10px 0 18px; font-size: 17px; }
   .sv-product, .sv-cart, .sv-dash { grid-template-columns: minmax(0, 1fr); }
   .sv-weaves, .sv-grid { grid-template-columns: 1fr 1fr; gap: 26px 14px; }

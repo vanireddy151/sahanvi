@@ -60,7 +60,7 @@ export default async function HomePage() {
       <main>
         <HeroSlider
           slides={banner}
-          title="Handloom sarees from the people who weave them"
+          title="Grace, Woven by Hand"
           text="Kanjivaram, Gadwal, Pochampally and premium fancy sarees, chosen by Sahanvi."
           href="/collections"
           action="Explore collection"
