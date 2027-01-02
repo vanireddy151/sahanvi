@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import Flower from "./Flower";
 import Vine from "./Vine";
 
 const SECONDS = 6;
@@ -88,7 +87,7 @@ export default function HeroSlider({ slides, title, text, href, action }) {
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: earlyScript(slides.length) }} />
       <Vine />
       <div className="sv-banner-copy">
-        <span className="sv-banner-brand"><Flower fill="none" />{words.title.includes("Sahanvi") ? null : "Sahanvi"}</span>
+        <span className="sv-banner-brand" aria-hidden="true" />
         <h1 key={words.title}>{words.title}</h1>
         <p key={words.text}>{words.text}</p>
         <Link href={href}>{action}</Link>
