@@ -18,5 +18,14 @@ export const diaries = [
       "Some sarees are made for the moments we hold sacred.",
       "Royal blue, softly woven motifs and a glowing cream border, worn with grace and devotion on a blessed day at home."
     ]
+  },
+  {
+    _id: "navy-silver-motifs",
+    imageUrl: "/assets/diaries/navy-silver-motifs.jpg",
+    caption: "A Sahanvi client at an event in a navy blue saree with silver motifs and a silver border",
+    words: [
+      "“I absolutely loved wearing this saree! The beautiful design, elegant fabric, and perfect finish made me feel confident and graceful. I received so many compliments throughout the event. Thank you, Sahanvi by Swapnavani, for making my special day even more memorable.”",
+      "— Happy Client"
+    ]
   }
 ];
