@@ -682,3 +682,9 @@ html:has(.sv-camera[open]) { overflow: hidden; }
   .sv-banner-brand { width: 104px; margin-bottom: 10px; }
   .sv-banner p { margin: 10px 0 18px; }
 }
+
+/* Return request */
+.sv-return small { display: block; margin-top: 6px; }
+.sv-return input[type="file"] { display: block; width: 100%; margin-top: 6px; padding: 12px; border: 2px dashed var(--zari); border-radius: 10px; background: var(--mist); }
+.sv-form .sv-tryon-agree { display: flex; font-weight: 400; }
+.sv-form .sv-tryon-agree input { width: 20px; }

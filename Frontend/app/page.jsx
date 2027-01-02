@@ -100,7 +100,7 @@ export default async function HomePage() {
               <div><dt>Trusted sellers</dt><dd>Every seller and saree is checked by us.</dd></div>
               <div><dt>Honest labels</dt><dd>Handloom or premium fancy, always stated.</dd></div>
               <div><dt>Safe and tracked</dt><dd>Secure Razorpay payment, tracking by email.</dd></div>
-              <div><dt>Easy returns</dt><dd>Ask within 24 hours. Approved refunds in 7 days.</dd></div>
+              <div><dt>Fair returns</dt><dd>Record your parcel opening. Ask within 24 hours.</dd></div>
             </dl>
             <Link className="sv-link" href="/about">About Sahanvi</Link>
           </div>

@@ -39,7 +39,7 @@ function readBands(input) {
   return input.map((band, index) => {
     const last = index === input.length - 1;
     const rate = band?.rate === "" || band?.rate == null ? NaN : Number(band.rate);
-    if (!(rate >= 0 && rate <= 90)) fail(400, "Each commission must be between 0 and 90 percent.");
+    if (!(rate >= 0 && rate <= 90)) fail(400, "Each service fee must be between 0 and 90 percent.");
     if (last) return { upTo: null, rate };
     const upTo = Number(band.upTo);
     if (!Number.isInteger(upTo) || upTo <= previous) fail(400, "Each price limit must be a whole number, higher than the one before it.");

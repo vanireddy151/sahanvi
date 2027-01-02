@@ -118,7 +118,7 @@ test("a payout needs delivery, the return window, and a verified account, and ha
 test("an open or approved return blocks the payout", async () => {
   const part = await dispatched(b);
   await post(`/api/payments/fulfilments/${part._id}/received`, customer);
-  const ask = () => post(`/api/payments/fulfilments/${part._id}/return`, customer, { reasonType: "Damaged product", reason: "Torn" });
+  const ask = () => post(`/api/payments/fulfilments/${part._id}/return`, customer, { reasonType: "Damaged product", reason: "Torn", unused: true, videoId: `sahanvi/returns/${part._id}/opening` });
   assert.equal((await ask()).status, 201);
   assert.equal((await ask()).status, 409);
   await Fulfilment.updateOne({ _id: part._id }, { "payout.releaseAt": new Date(Date.now() - 1000) });

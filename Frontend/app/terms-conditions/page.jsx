@@ -57,14 +57,15 @@ export default function TermsPage() {
 
           <h3>Orders and dispatch</h3>
           <ul>
-            <li>Pack the saree safely, send it to the address shown in your dashboard, and enter the real courier name and tracking number.</li>
+            <li>Pack every saree in Sahanvi&apos;s packing style, clean and neatly folded, with its tags. Ask us for the packing details before your first order.</li>
+            <li>Seal the parcel well, send it to the address shown in your dashboard, and enter the real courier name and tracking number.</li>
             <li>Mark an order as dispatched only after you have handed it to the courier.</li>
             <li>Use the customer&apos;s name, phone number and address only to deliver that order. Do not share them or use them for marketing.</li>
           </ul>
 
-          <h3>Commission, GST and payment</h3>
+          <h3>Service fee, GST and payment</h3>
           <ul>
-            <li>Sahanvi keeps a commission based on each saree&apos;s price before GST. Your rates are in your seller dashboard, under Payments, from the day you apply. Ask us if you want to know them before that.</li>
+            <li>Sahanvi keeps a service fee based on each saree&apos;s price before GST. Your rates are in your seller dashboard, under Payments, from the day you apply. Ask us if you want to know them before that.</li>
             <li>Sahanvi may change the rates. A change applies only to orders paid after it.</li>
             <li>The GST the customer pays is passed on to you. You are responsible for paying it to the government and filing your returns.</li>
             <li>You can withdraw your money after the saree is delivered and the customer&apos;s 24-hour return period has ended, if no return is open.</li>
@@ -72,7 +73,7 @@ export default function TermsPage() {
 
           <h3>Returns</h3>
           <ul>
-            <li>Customers can ask for a return within 24 hours of delivery. Sahanvi decides whether to approve it.</li>
+            <li>Customers can ask for a return within 24 hours of delivery, with a video of them opening the parcel. The saree must not be used or draped, and must be in its original packing. Sahanvi decides whether to approve it.</li>
             <li>While a return is being reviewed, you cannot withdraw the money for that order. If it is approved, the customer is refunded and you are not paid for it.</li>
           </ul>
 

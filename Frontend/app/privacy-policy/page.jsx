@@ -16,7 +16,7 @@ export default function PrivacyPage() {
             <li>Your name, email address, mobile number and password. We store the password only in a scrambled form that we cannot read.</li>
             <li>Your delivery address and the sarees you order.</li>
             <li>The payment reference from Razorpay. You enter your card, UPI or bank details with Razorpay, and we do not receive or store them.</li>
-            <li>Return requests, and messages you send us.</li>
+            <li>Return requests, with the video of you opening the parcel, and messages you send us. Only the Sahanvi team can watch the video.</li>
           </ul>
           <p>If you buy without signing in, we create an account with your email and mobile number when you pay, so you can follow your order.</p>
           <p>We use these to take payment, deliver your order, send you updates, handle returns and refunds, and answer your questions.</p>

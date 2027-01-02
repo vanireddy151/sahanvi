@@ -5,6 +5,7 @@ const Order = require("../models/Order");
 const Fulfilment = require("../models/Fulfilment");
 const { requireAdmin } = require("../middleware/auth");
 const orders = require("../services/orders");
+const { videoLink } = require("../services/returnVideo");
 const { standardBands, saveStandardBands, readBands } = require("../services/commission");
 const payouts = require("../services/payouts");
 const { sendRefund } = require("../services/refunds");
@@ -166,6 +167,12 @@ router.post("/fulfilments/:id/dispatch", handle(async (req, res) => {
 router.post("/fulfilments/:id/delivered", handle(async (req, res) => {
   await orders.markDelivered({ _id: req.params.id }, "admin");
   res.json({ message: "Marked as delivered." });
+}));
+
+router.get("/fulfilments/:id/return-video", handle(async (req, res) => {
+  const fulfilment = await Fulfilment.findById(req.params.id).select("returnRequest");
+  if (!fulfilment?.returnRequest?.video?.id) fail(404, "There is no video for this return.");
+  res.json({ url: videoLink(fulfilment.returnRequest.video) });
 }));
 
 router.post("/fulfilments/:id/return", handle(async (req, res) => {

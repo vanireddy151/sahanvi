@@ -25,12 +25,12 @@ export function BandEditor({ bands, onSave, onCancel }) {
       {rows.map((row, index) => (
         <div className="sv-inline" key={index}>
           {index === last ? <span className="sv-band-rest">{last ? "Any higher price" : "Any price"}</span> : <label>Saree price up to ₹<input type="number" min="1" step="1" required value={row.upTo ?? ""} onChange={(event) => change(index, "upTo", event.target.value)} /></label>}
-          <label>Commission %<input type="number" min="0" max="90" step="0.1" required value={row.rate} onChange={(event) => change(index, "rate", event.target.value)} /></label>
+          <label>Service fee %<input type="number" min="0" max="90" step="0.1" required value={row.rate} onChange={(event) => change(index, "rate", event.target.value)} /></label>
           {index !== last ? <button type="button" className="sv-link" onClick={() => setRows(rows.filter((_, at) => at !== index))}>Remove</button> : null}
         </div>
       ))}
       <div className="sv-row">
-        <button className="sv-btn" type="submit">Save commission</button>
+        <button className="sv-btn" type="submit">Save service fee</button>
         {rows.length < 10 ? <button type="button" className="sv-link" onClick={() => setRows([...rows.slice(0, last), { upTo: "", rate: "" }, rows[last]])}>Add a price band</button> : null}
         <button type="button" className="sv-link" onClick={onCancel}>Cancel</button>
       </div>

@@ -91,8 +91,9 @@ export default function VendorPage() {
               <div className="sv-job-body">
                 <div>{order.items.map((item) => <div className="sv-mini" key={item.code}><img src={imageSrc(item.image)} alt="" /><div><b>{item.name}</b><span>{item.code}, quantity {item.quantity}</span></div></div>)}</div>
                 <div><h3>Send to</h3><p>{order.order?.customerName}<br />{order.order?.address}<br /><a href={`tel:${order.order?.customerPhone}`}>{order.order?.customerPhone}</a></p></div>
-                <div><h3>We pay you</h3><p className="sv-amount">{money(order.vendorAmount)}</p><p>{money(order.subtotal)} less {money(order.commission)} commission, plus {money(order.gst)} GST for you to pay</p></div>
+                <div><h3>We pay you</h3><p className="sv-amount">{money(order.vendorAmount)}</p><p>{money(order.subtotal)} less {money(order.commission)} service fee, plus {money(order.gst)} GST for you to pay</p></div>
               </div>
+              {order.status === "to_dispatch" ? <p>Pack it in Sahanvi&apos;s packing style and seal the parcel well. The customer records a video while opening it.</p> : null}
               {order.status === "to_dispatch" ? <DispatchForm onSubmit={(body) => act(`/api/vendors/me/orders/${order._id}/dispatch`, { method: "POST", body })} /> : <p>{order.courierName}, tracking number <b>{order.trackingNumber}</b></p>}
             </article>
           ))}
@@ -144,10 +145,10 @@ export default function VendorPage() {
           {!vendor.bank?.last4 ? <p>Add your <a className="sv-link" href="#shop">bank details</a> to withdraw.</p> : !vendor.bank.verified ? <p>You can withdraw once Sahanvi has verified your bank account.</p> : null}
           <p>You can withdraw once the saree is delivered and the customer's 1-day return period is over.</p>
           <p>Each payment includes the GST the customer paid. You pay that GST to the government.</p>
-          <h2>Your commission, by saree price</h2>
+          <h2>Your service fee, by saree price</h2>
           <BandList bands={vendor.commissionBands} />
           {orders.length ? (
-            <div className="sv-tablewrap"><table><thead><tr><th>Order</th><th>Sale</th><th>Commission</th><th>GST</th><th>We pay you</th><th>Status</th></tr></thead>
+            <div className="sv-tablewrap"><table><thead><tr><th>Order</th><th>Sale</th><th>Service fee</th><th>GST</th><th>We pay you</th><th>Status</th></tr></thead>
               <tbody>{orders.map((order) => <tr key={order._id}><td>{order.orderNumber}</td><td>{money(order.subtotal)}</td><td>{money(order.commission)}<small>{[...new Set(order.items.map((item) => `${item.commissionRate}%`))].join(", ")}</small></td><td>{money(order.gst)}</td><td><b>{money(order.vendorAmount)}</b></td><td><Pill value={order.payoutState} label={{ failed: "Delayed, we are on it", ready: "Available" }[order.payoutState]} />{order.payout?.paidAt ? <small>{day(order.payout.paidAt)}, reference {order.payout.reference}, account ending {order.payout.accountLast4}</small> : order.payoutState === "return_window" ? <small>Available after {new Date(order.payout.releaseAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</small> : null}</td></tr>)}</tbody></table></div>
           ) : <div className="sv-empty"><p>Your earnings from each order will be listed here.</p></div>}
         </>

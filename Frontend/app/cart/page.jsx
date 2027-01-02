@@ -169,6 +169,7 @@ export default function CartPage() {
                   <button className="sv-btn" type="submit" disabled={busy || gone.length > 0}>Pay {money(subtotal + gst)}</button>
                   {gone.length ? <p className="sv-error">Remove the unavailable saree to continue.</p> : null}
                   <p>Paid securely through Razorpay.</p>
+                  <p>Returns need a video of you opening the parcel, and the saree unused and not draped. <Link className="sv-link" href="/return-exchange-policy">Return policy</Link></p>
                 </form>
               )}
               <p role="status" className="sv-status">{status}</p>

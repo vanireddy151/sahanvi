@@ -82,7 +82,7 @@ export default function ProductDetail({ code, initial }) {
         {services.length ? <p>Ask us about {services.join(" and ")} for this saree. <Link className="sv-link" href="/contact">Contact us</Link></p> : null}
 
         <h2>Delivery and returns</h2>
-        <p>Free shipping across India, with tracking by email. If something is wrong, ask for a return within 24 hours of delivery and we refund approved returns within 7 days. Sarees with stitching, fall or pico work cannot be returned. <Link className="sv-link" href="/return-exchange-policy">Read the policy</Link></p>
+        <p>Free shipping across India, with tracking by email. If something is wrong, ask for a return within 24 hours of delivery and we refund approved returns within 7 days. <b>Record a video as you open the parcel:</b> we can only accept a return with this video, and only if the saree is not used or draped and is in its Sahanvi packing. Sarees with stitching, fall or pico work cannot be returned. <Link className="sv-link" href="/return-exchange-policy">Read the policy</Link></p>
       </div>
     </div>
   );

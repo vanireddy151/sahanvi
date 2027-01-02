@@ -33,6 +33,8 @@ const fulfilmentSchema = new mongoose.Schema(
       status: { type: String, enum: ["", "requested", "approved", "rejected"], default: "" },
       reasonType: { type: String, default: "" },
       reason: { type: String, default: "" },
+      // The customer opening the parcel. Empty on returns from before it was needed.
+      video: { id: { type: String, default: "" }, format: { type: String, default: "" } },
       requestedAt: Date,
       resolvedAt: Date,
       note: { type: String, default: "" }

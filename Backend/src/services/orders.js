@@ -268,7 +268,9 @@ async function dispatch(filter, body) {
     paragraphs: [
       `Hello ${order?.customerName}, your order is on its way with ${courierName}.`,
       `Tracking number: ${trackingNumber}`,
-      "When it arrives, please confirm delivery from your orders page."
+      "IMPORTANT: when it arrives, record one video without cuts, from the sealed parcel until the saree is fully out of its packing. We can only accept a return with this video.",
+      "If anything is wrong, do not drape or use the saree. Keep it in its Sahanvi packing and ask for a return from your orders page within 24 hours of delivery.",
+      "Please also confirm delivery from your orders page."
     ],
     button: { url: `${frontendUrl()}/profile`, label: "View your order" }
   });

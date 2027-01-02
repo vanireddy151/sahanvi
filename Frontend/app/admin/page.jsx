@@ -87,8 +87,8 @@ export default function AdminPage() {
 
   async function saveBands(seller, commissionBands) {
     const saved = seller
-      ? await act(`/api/admin/vendors/${seller._id}`, { commissionBands }, "PATCH", `Commission saved for ${seller.shopName}. It applies to new orders.`)
-      : await act("/api/admin/commission", { bands: commissionBands }, "PUT", "Standard commission saved. It applies to new orders.");
+      ? await act(`/api/admin/vendors/${seller._id}`, { commissionBands }, "PATCH", `Service fee saved for ${seller.shopName}. It applies to new orders.`)
+      : await act("/api/admin/commission", { bands: commissionBands }, "PUT", "Standard service fee saved. It applies to new orders.");
     if (saved) setBandsFor("");
   }
 
@@ -123,7 +123,7 @@ export default function AdminPage() {
           <dl className="sv-figures">
             <div><dt>Orders</dt><dd>{data.orders.length}</dd></div>
             <div><dt>Collected from customers</dt><dd>{money(total(data.orders, (order) => order.total || order.subtotal))}</dd></div>
-            <div><dt>Commission earned</dt><dd>{money(total(payouts.filter((part) => part.payoutState !== "cancelled"), (part) => part.commission))}</dd></div>
+            <div><dt>Service fees earned</dt><dd>{money(total(payouts.filter((part) => part.payoutState !== "cancelled"), (part) => part.commission))}</dd></div>
           </dl>
           {!data.orders.length ? <div className="sv-empty"><h2>No orders yet</h2></div> : data.orders.map((order) => (
             <article className="sv-job" key={order._id}>
@@ -139,7 +139,8 @@ export default function AdminPage() {
                   {part.status === "dispatched" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => window.confirm("Have you checked with the courier that this was delivered? This starts the seller's payout.") && act(`/api/admin/fulfilments/${part._id}/delivered`)}>Mark as delivered</button> : null}
                   {part.returnRequest?.status ? (
                     <div className="sv-note"><b>Return {part.returnRequest.status}: {part.returnRequest.reasonType}</b><br />{part.returnRequest.reason}
-                      {part.returnRequest.status === "requested" ? <div className="sv-row"><button type="button" className="sv-btn" onClick={() => window.confirm("Approve this return? The seller will not be paid for it, and you then refund the customer.") && act(`/api/admin/fulfilments/${part._id}/return`, { decision: "approved" })}>Approve return</button><button type="button" className="sv-link" onClick={() => { const note = window.prompt("Reason the customer will see:"); if (note) act(`/api/admin/fulfilments/${part._id}/return`, { decision: "rejected", note }); }}>Reject</button></div> : null}
+                      {part.returnRequest.video?.id ? <div><button type="button" className="sv-btn sv-btn-quiet" onClick={() => api(`/api/admin/fulfilments/${part._id}/return-video`).then(({ url }) => { window.location.href = url; }).catch((error) => window.alert(error.message))}>Get the opening video</button></div> : <p>No opening video was sent.</p>}
+                      {part.returnRequest.status === "requested" ? <div className="sv-row"><button type="button" className="sv-btn" onClick={() => window.confirm("Have you watched the opening video? Approve this return? The seller will not be paid for it, and you then refund the customer.") && act(`/api/admin/fulfilments/${part._id}/return`, { decision: "approved" })}>Approve return</button><button type="button" className="sv-link" onClick={() => { const note = window.prompt("Reason the customer will see:"); if (note) act(`/api/admin/fulfilments/${part._id}/return`, { decision: "rejected", note }); }}>Reject</button></div> : null}
                       {part.refund?.dueBy && !part.refund.refundedAt && part.returnRequest.status !== "rejected" ? <p className={new Date(part.refund.dueBy) < new Date() ? "sv-error" : ""}><b>Refund by {day(part.refund.dueBy)}</b></p> : null}
                       {part.refund?.error ? <p className="sv-error">{part.refund.error}</p> : null}
                       {refundOpen(part) ? <div><button type="button" className="sv-btn" onClick={() => window.confirm(`Refund ${money(part.subtotal + part.gst)} to ${order.customerName} now? Check that the saree has come back to you.`) && act(`/api/admin/fulfilments/${part._id}/refund`)}>Refund {money(part.subtotal + part.gst)}</button></div> : null}
@@ -172,7 +173,7 @@ export default function AdminPage() {
               <header><h2>{part.vendor.shopName}</h2><span>{part.orderNumber}</span><Pill value={part.payoutState} /></header>
               <div className="sv-job-body">
                 <div><h3>Pay seller</h3><p className="sv-amount">{money(part.vendorAmount)}</p></div>
-                <div><h3>How it is worked out</h3><p>Sale {money(part.subtotal)}<br />Commission ({[...new Set(part.items.map((item) => `${item.commissionRate}%`))].join(", ")}): {money(part.commission)}<br />GST, passed to seller: {money(part.gst)}</p></div>
+                <div><h3>How it is worked out</h3><p>Sale {money(part.subtotal)}<br />Service fee ({[...new Set(part.items.map((item) => `${item.commissionRate}%`))].join(", ")}): {money(part.commission)}<br />GST, passed to seller: {money(part.gst)}</p></div>
                 <div><h3>Bank</h3>{part.vendor.bank?.last4 ? <><p>Account ending {part.vendor.bank.last4} <Pill value={part.vendor.bank.verified ? "approved" : "pending"} label={part.vendor.bank.verified ? "Verified" : "Not verified"} /></p>{ready.includes(part) ? bankDetails(part.vendor) : null}</> : <p>Not added yet</p>}</div>
               </div>
               {part.payoutState === "failed" ? <p className="sv-note">{part.payout.error}</p> : null}
@@ -219,9 +220,9 @@ export default function AdminPage() {
         <>
           <h1>Sellers</h1>
           <section className="sv-job">
-            <header><h2>Standard commission, by saree price</h2>{bandsFor !== "standard" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => setBandsFor("standard")}>Change</button> : null}</header>
+            <header><h2>Standard service fee, by saree price</h2>{bandsFor !== "standard" ? <button type="button" className="sv-btn sv-btn-quiet" onClick={() => setBandsFor("standard")}>Change</button> : null}</header>
             {bandsFor === "standard" ? <BandEditor bands={data.commission} onSave={(bands) => saveBands(null, bands)} onCancel={() => setBandsFor("")} /> : <BandList bands={data.commission} />}
-            <p>Used for every seller unless you set a different commission for them below.</p>
+            <p>Used for every seller unless you set a different service fee for them below.</p>
           </section>
           {!data.sellers.length ? <div className="sv-empty"><h2>No sellers yet</h2><p>Share your page sahanvi.com/sell with weavers. Their applications arrive here.</p></div> : [...applied, ...data.sellers.filter((seller) => seller.status !== "pending")].map((seller) => (
             <article className="sv-job" key={seller._id}>
@@ -264,7 +265,7 @@ export default function AdminPage() {
                 <label>Razorpay account ID, for instant withdrawals<input name="routeAccountId" defaultValue={seller.routeAccountId} placeholder="acc_" /></label><button type="submit" className="sv-btn sv-btn-quiet">Save</button>
               </form>
               <div className="sv-part">
-                <h3>{seller.commissionBands.length ? "Own commission" : "Commission"}</h3>
+                <h3>{seller.commissionBands.length ? "Own service fee" : "Service fee"}</h3>
                 {bandsFor === seller._id ? <BandEditor bands={seller.commissionBands.length ? seller.commissionBands : data.commission} onSave={(bands) => saveBands(seller, bands)} onCancel={() => setBandsFor("")} /> : (
                   <>
                     {seller.commissionBands.length ? <BandList bands={seller.commissionBands} /> : <p>Standard</p>}

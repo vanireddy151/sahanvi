@@ -32,6 +32,12 @@ cloudinary.uploader.upload_stream = (options, done) =>
       next();
     }
   });
+cloudinary.config({ cloud_name: "demo", api_key: "key", api_secret: "secret" });
+// Every video "arrives" except one with "missing" in its name.
+cloudinary.api.resource = async (id) => {
+  if (id.includes("missing")) throw new Error("not found");
+  return { public_id: id, format: "mp4" };
+};
 cloudinary.utils.private_download_url = (id) => `${uploads.photo}?private=${id}`;
 
 const realFetch = globalThis.fetch;

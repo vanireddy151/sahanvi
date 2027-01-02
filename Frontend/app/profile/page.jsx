@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import ReturnForm from "../components/ReturnForm";
 import { MyLooksLink } from "../components/TryOnLink";
 import { api, getSession, signOut } from "../lib/session";
 import { imageSrc, money } from "../lib/shop";
 
-const reasons = ["Damaged product", "Wrong product received", "Quality concern", "Colour mismatch", "Other"];
 const day = (value) => new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
 function Parcel({ part, onChange }) {
@@ -40,16 +40,13 @@ function Parcel({ part, onChange }) {
       ))}
       <ol className="sv-track">{["Packing", "On its way", "Delivered"].map((label, index) => <li key={label} className={index <= reached ? "is-done" : ""} aria-current={index === reached ? "step" : undefined}>{label}</li>)}</ol>
       {part.trackingNumber ? <p>{part.courierName}, tracking number <b>{part.trackingNumber}</b></p> : null}
+      {["to_dispatch", "dispatched"].includes(part.status) ? <p className="sv-note"><b>Before you open the parcel:</b> record one video without cuts, from the sealed parcel until the saree is fully out. We can only accept a return with this video.</p> : null}
       {part.status === "dispatched" ? <button type="button" className="sv-btn" onClick={() => window.confirm("Confirm that this parcel has reached you?") && send("received")}>I have received this</button> : null}
       {returned ? <p>{{ requested: `Return requested. If approved, we refund you by ${day(part.refund?.dueBy)}.`, approved: part.refund?.refundedAt ? `Refunded on ${day(part.refund.refundedAt)}.` : `Return approved. Your refund will reach you by ${day(part.refund?.dueBy)}.`, rejected: "Return not approved." }[returned]} {part.returnRequest.note}</p> : null}
-      {canReturn && !asking ? <p>Something wrong? You can ask for a return until {new Date(part.returnUntil).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.</p> : null}
+      {canReturn && !asking ? <p>Something wrong? Do not drape or use the saree. You can ask for a return, with your opening video, until {new Date(part.returnUntil).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.</p> : null}
       {canReturn && !asking ? <button type="button" className="sv-link" onClick={() => setAsking(true)}>Request a return</button> : null}
       {asking ? (
-        <form className="sv-form" onSubmit={(event) => { event.preventDefault(); send("return", Object.fromEntries(new FormData(event.currentTarget))); }}>
-          <label>Reason<select name="reasonType" required>{reasons.map((reason) => <option key={reason}>{reason}</option>)}</select></label>
-          <label>What happened?<textarea name="reason" rows="3" required /></label>
-          <div className="sv-row"><button className="sv-btn" type="submit">Send request</button><button type="button" className="sv-link" onClick={() => setAsking(false)}>Cancel</button></div>
-        </form>
+        <ReturnForm partId={part._id} onCancel={() => setAsking(false)} onSent={(text) => { setMessage(text); setAsking(false); onChange(); }} />
       ) : null}
       <p role="status" className="sv-status">{message}</p>
     </div>

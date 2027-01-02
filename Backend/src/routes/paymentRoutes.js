@@ -7,6 +7,7 @@ const orders = require("../services/orders");
 const { guestSession } = require("../services/guests");
 const { signatureMatches, paymentSigned } = require("../services/razorpay");
 const tryon = require("../services/tryon");
+const { uploadPermit, readVideo } = require("../services/returnVideo");
 const { handleTransferEvent } = require("../services/payouts");
 const { refundDueBy, handleRefundEvent } = require("../services/refunds");
 const { handle, fail, text } = require("../utils/http");
@@ -75,11 +76,23 @@ router.post("/fulfilments/:id/received", requireUser, handle(async (req, res) =>
   res.json({ message: "Thank you for confirming." });
 }));
 
+const canStillReturn = (fulfilment) =>
+  fulfilment.status === "delivered" && fulfilment.returnUntil > new Date() && !fulfilment.returnRequest?.status;
+
+router.post("/fulfilments/:id/return-video", requireUser, rateLimit({ max: 15, minutes: 15 }), handle(async (req, res) => {
+  const fulfilment = await ownFulfilment(req);
+  if (!canStillReturn(fulfilment)) fail(409, "The return window for this order has closed, or a return was already requested.");
+  res.json(uploadPermit(fulfilment._id));
+}));
+
 router.post("/fulfilments/:id/return", requireUser, handle(async (req, res) => {
   const fulfilment = await ownFulfilment(req);
   const reasonType = text(req.body.reasonType, 80);
   const reason = text(req.body.reason, 1500);
   if (!reasonType || !reason) fail(400, "Please tell us the reason for the return.");
+  if (!canStillReturn(fulfilment)) fail(409, "The return window for this order has closed, or a return was already requested.");
+  if (!req.body.unused) fail(400, "We can only accept a saree that has not been used or draped, in its original Sahanvi packing.");
+  const video = await readVideo(fulfilment._id, req.body.videoId);
 
   const updated = await Fulfilment.findOneAndUpdate(
     {
@@ -88,7 +101,7 @@ router.post("/fulfilments/:id/return", requireUser, handle(async (req, res) => {
       returnUntil: { $gt: new Date() },
       "returnRequest.status": { $in: ["", null] }
     },
-    { returnRequest: { status: "requested", reasonType, reason, requestedAt: new Date() }, "refund.dueBy": refundDueBy(new Date()) }
+    { returnRequest: { status: "requested", reasonType, reason, video, requestedAt: new Date() }, "refund.dueBy": refundDueBy(new Date()) }
   );
   if (!updated) fail(409, "The return window for this order has closed, or a return was already requested.");
   res.status(201).json({ message: "Return request received." });

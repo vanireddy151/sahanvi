@@ -151,7 +151,7 @@ test("a pending transfer is completed by the signed webhook", async () => {
   assert.equal((await reload(part)).payout.state, "paid");
 });
 
-const askReturn = (part) => post(`/api/payments/fulfilments/${part._id}/return`, customer, { reasonType: "Damaged product", reason: "Torn" });
+const askReturn = (part) => post(`/api/payments/fulfilments/${part._id}/return`, customer, { reasonType: "Damaged product", reason: "Torn", unused: true, videoId: `sahanvi/returns/${part._id}/opening` });
 const refund = (part) => post(`/api/admin/fulfilments/${part._id}/refund`, admin);
 
 test("returns are accepted for one day, block withdrawal, and are refunded in full once", async () => {
