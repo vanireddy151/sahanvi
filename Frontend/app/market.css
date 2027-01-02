@@ -443,6 +443,9 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-showcase-grid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform .35s ease; }
 .sv-showcase-grid button:hover img { transform: scale(1.04); }
 .sv-showcase-grid button:focus-visible { outline-color: #fff; }
+.sv-showcase-grid .is-again { display: none; }
+.sv-showcase-pause { display: none; place-items: center; width: 44px; height: 44px; margin: 16px auto 0; padding: 0; border: 1px solid rgb(255 255 255 / .5); border-radius: 50%; background: none; color: #fff; cursor: pointer; }
+.sv-showcase-pause svg { width: 20px; }
 .sv-lightbox { max-width: min(94vw, 760px); padding: 0; border: 0; border-radius: var(--curve); background: #fffaf2; color: var(--sv-ink); }
 .sv-lightbox::backdrop { background: rgb(35 14 6 / .84); }
 .sv-lightbox img { display: block; max-width: 100%; max-height: calc(92vh - 64px); margin: 0 auto; }
@@ -450,9 +453,11 @@ body .checkout-primary, body .hero-button { background: var(--edge); color: #fff
 .sv-lightbox button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--indigo); font-weight: 600; cursor: pointer; }
 .sv-lightbox button:hover { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 860px) {
-  .sv-showcase-grid, .sv-showcase-grid.has-feature { grid-template-columns: 1fr 1fr; }
+  .sv-showcase-grid, .sv-showcase-grid.has-feature { position: relative; grid-template: repeat(2, auto) / none; grid-auto-flow: column; grid-auto-columns: clamp(150px, 43vw, 260px); gap: 12px; margin-inline: calc(var(--sv-pad) * -1); padding-inline: var(--sv-pad); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .sv-showcase-grid::-webkit-scrollbar { display: none; }
+  .sv-showcase-grid .is-again { display: block; }
   .has-feature button:first-child { grid-area: auto; aspect-ratio: 3 / 4; }
-  .sv-showcase-grid.is-odd button:first-child { grid-area: auto / span 2; aspect-ratio: 4 / 5; }
+  .sv-showcase-pause { display: grid; }
 }
 
 /* Instagram videos */
