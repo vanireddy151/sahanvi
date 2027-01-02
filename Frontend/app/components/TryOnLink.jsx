@@ -31,7 +31,7 @@ export function TryOnBand() {
       <ol>
         <li><span className="sv-step"><img src={trialSteps.choose} alt="A midnight blue saree with a gold border" /><i><Icon name="check" /></i></span><b>1. Choose your sarees</b></li>
         <li><span className="sv-step is-camera"><img src={trialSteps.photo} alt="A woman standing and facing the camera" /><i><Icon name="camera" /></i></span><b>2. Take your photo</b></li>
-        <li><span className="sv-step">{trialSteps.result ? <><img src={trialSteps.result} alt="The same woman, now wearing the midnight blue saree, in a picture made by AI" /><small>AI picture</small></> : <span><Icon name="user" />Your picture</span>}</span><b>3. See the result</b></li>
+        <li><span className="sv-step">{trialSteps.result ? <img src={trialSteps.result} alt="The same woman, now wearing the midnight blue saree, in a picture made by AI" /> : <span><Icon name="user" />Your picture</span>}</span><b>3. See the result</b></li>
       </ol>
       <Link className="sv-btn" href="/try-on">{offer?.enabled ? "Try it now" : "Visit the Trial Room"}</Link>
     </section>
