@@ -29,7 +29,10 @@ export default function Footer() {
           <a href="https://chat.whatsapp.com/FkYxepCjCd0Bon2kS2eMZB" target="_blank" rel="noopener noreferrer">WhatsApp group</a>
         </nav>
       </div>
-      <p className="sv-footer-credit">Website designed by <b>Inventor Heads Animation Studios Pvt Ltd.</b></p>
+      <div className="sv-footer-credit">
+        <p suppressHydrationWarning>Copyright &copy; {new Date().getFullYear()} <b>Sahanvi by Swapnavani</b>. All rights reserved.</p>
+        <p>Website designed by <b>Inventor Heads Animation Studios Pvt Ltd.</b></p>
+      </div>
     </footer>
   );
 }

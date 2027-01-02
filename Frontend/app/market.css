@@ -733,3 +733,4 @@ html:has(.sv-camera[open]) { overflow: hidden; }
 
 .sv-footer .sv-footer-credit { margin: 36px 0 0; padding-top: 20px; border-top: 1px solid var(--sv-line); color: var(--sv-soft); font-size: 15px; text-align: center; }
 .sv-footer-credit b { color: var(--indigo); font-weight: 600; }
+.sv-footer .sv-footer-credit p { margin: 0 0 6px; }
