@@ -595,9 +595,8 @@ html:has(.sv-filter[open]) { overflow: hidden; }
 @keyframes sv-gleam { 45%, 100% { transform: translateX(400%); } }
 .sv-trial-band > * { position: relative; }
 /* "Experience", sewn in red thread and a little slanted */
-.sv-thread-word { position: relative; display: block; width: clamp(250px, 24vw, 370px); margin: 0 0 2px -6px; transform: rotate(-7deg); transform-origin: 0 100%; filter: drop-shadow(0 2px 1.5px rgb(74 20 10 / .38)); }
+.sv-thread-word { position: relative; display: block; width: clamp(300px, 29vw, 470px); max-width: 100%; margin: 6px 0 4px -6px; transform: rotate(-6deg); transform-origin: 0 100%; filter: drop-shadow(0 2px 1.5px rgb(74 20 10 / .38)); }
 .sv-thread-word .is-word { display: block; width: 100%; height: auto; }
-.sv-thread-word .is-needle { position: absolute; left: 92.7%; top: -4%; width: 15.5%; }
 .sv-page .sv-trial-band h2 { font-size: clamp(32px, 3.6vw, 52px); }
 .sv-page .sv-trial-band p { margin: 8px 0 0; font-size: 20px; }
 .sv-trial-band ol { display: flex; justify-content: center; gap: clamp(12px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
