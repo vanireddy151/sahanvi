@@ -35,11 +35,16 @@ export function Icon({ name }) {
   );
 }
 
-const menuPhotos = [media.bannerPerson, media.bannerPerson2, media.homeSliderImage];
+const menuPhotos = ["/assets/menu-pink-gold.jpg", media.bannerPerson2, media.homeSliderImage];
 let lastPair = [];
 
-// Two different photos, and neither card repeats its photo from last time.
+// The first time a menu opens, the first photo is on the first card. After that
+// they shuffle: two different photos, and neither card repeats its last one.
 function pickPair() {
+  if (!lastPair.length) {
+    lastPair = menuPhotos.slice(0, 2);
+    return lastPair;
+  }
   const pairs = menuPhotos.flatMap((first) => menuPhotos.filter((second) => second !== first).map((second) => [first, second]));
   const fresh = pairs.filter(([first, second]) => first !== lastPair[0] && second !== lastPair[1]);
   lastPair = fresh[Math.floor(Math.random() * fresh.length)];
